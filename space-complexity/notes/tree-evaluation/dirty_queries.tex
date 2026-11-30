@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\tr}{tr}
+\title{Two reversible queries to a hidden TreeEval label}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+Let $K=2^\ell$. Give a parent its left child label $x$ for free.
+Hide the right child label $y$ behind two permutation queries. A
+two-query computation on a finite register $\Omega$, of size $D$, has
+the word $W_{xy}=A_xQ_y B_x R_y C_x$ (rightmost factor acts first).
+The local permutations may depend arbitrarily on $x$ and on the table.
+The query families $Q,R$ may differ. Randomness chooses the five
+families jointly, independently of the labels. Let $Z$ flip the answer
+bit, a fixed-point-free involution. We require
+$\mathbb E\, d(W_{xy},Z^{F(x,y)})\le\epsilon$ for every input, where
+$d$ is the fraction of register states on which two permutations differ.
+Worst-case starting-state error at most $\epsilon$ implies this condition.
+The bits represented by $\Omega$ are all dirty across the queries.
+
+\begin{theorem}
+For $F(i,j)={\bf1}[i=j\ne0]$, $\log_2 D=\Omega(\min(K,1/\epsilon))$
+up to an absolute additive constant, including $\Omega(K)$ at zero error.
+\end{theorem}
+\begin{proof}
+Absorb constants into the local factors so $Q_0=R_0=I$. Put
+$M_i=B_iB_0^{-1}$ and $L_{ij}=W_{ij}W_{i0}^{-1}$. Since
+$B_0R_jB_0^{-1}=Q_j^{-1} A_0^{-1}L_{0j}A_0$, substitution and
+bi-invariance give
+\[
+d(L_{ij},A_i[Q_j,M_i]A_i^{-1})=d(L_{0j},I),
+\qquad [Q,M]=QMQ^{-1}M^{-1}.
+\]
+The triangle inequality and $F(i,0)=F(0,j)=0$ now yield
+\[
+\mathbb E\,d([Q_j,M_i],A_i^{-1}Z^{F(i,j)}A_i)\le4\epsilon .
+\]
+All counterfactual inputs use the same random tape.
+
+Use $m=K-1$ at zero error and
+$m=\min(K-1,\lfloor 1/(16\epsilon)\rfloor)$ otherwise.
+For $S\subseteq[m]$, let $U_S$ be the ordered product of its $M_i$.
+The identity $[Q,UV]=[Q,U]U[Q,V]U^{-1}$ and the triangle inequality
+show that $[Q_j,U_S]$ is within expected distance $4m\epsilon$ of $I$
+if $j\notin S$, or of a conjugate of $Z$ if $j\in S$. The conjugate
+may depend on the tape and $S$.
+
+Identify permutations with matrices, with normalized Hilbert--Schmidt
+inner product. Every $U_S$ is a unit vector in dimension $d_0=D^2$.
+Let $H_j$ be the Hermitian part of conjugation by $Q_j$. Then
+$\langle U_S,H_jU_S\rangle$ is the fixed-point fraction of $[Q_j,U_S]$.
+Its expectation is at least $1-4m\epsilon$ for an absent index and at
+most $4m\epsilon$ for a present index. The $T_j=(2H_j-I)/3$ are
+Hermitian contractions. Give the absent indices sign $+1$ and the
+present ones sign $-1$. Testing on $U_S$ gives, for every sign vector,
+\[
+\mathbb E_{\rm tape}\Big\|\sum_j \sigma_j T_j\Big\|
+\ge(1-8m\epsilon)m/3\ge m/6.
+\]
+Average also over independent uniform signs. For fixed tape,
+\[
+\mathbb E_\sigma\tr\Big(\sum_j\sigma_j T_j\Big)^{2p}
+\le d_0(2pm)^p .
+\]
+Here the trace is unnormalized. Only words with every index occurring
+an even number of times survive averaging. They are covered by
+$(2p-1)!!\,m^p$ pairings and index assignments, and each has absolute
+trace at most $d_0$. The trace of the even power dominates the norm to
+the same power. Jensen's inequality gives $d_0\ge(m/(72p))^p$.
+Take $p=\lfloor m/144\rfloor$ for sufficiently large $m$.
+\end{proof}
+
+\paragraph{Exact binary translation queries.}
+Suppose the normalized $Q_j$ translate by vectors $v_j$ in an $s$-bit
+XOR register. Any exact Boolean table with zero anchor row and column
+has binary rank at most $s$. Indeed the normalization above gives
+$[Q_j,M_i]=Z_i^{F(i,j)}$, $Z_i=A_i^{-1}ZA_i$. Fix a nonzero row.
+If $F(i,j)=1$, the conjugate $M_i Q_j M_i^{-1}=Q_j Z_i$ is an
+involution, so $Q_j$ commutes with $Z_i$. If $F(i,j)=0$, $Q_j$
+commutes with $M_i$ and every $Q_k$, hence also with $Z_i=[Q_k,M_i]$
+for a column $k$ with $F(i,k)=1$. Consequently every binary dependency
+among the $v_j$ is also a dependency among the bits of row $i$, by
+conjugating the corresponding product of translations by $M_i$.
+Thus each row is a linear functional on the span of the $v_j$.
+Conversely, given $F(i,j)=a_i\cdot b_j$ of dimension $r$, XOR
+$a_i\cdot u$ into the target before and after adding $b_j$ to the
+dirty register $u$, then undo the translation. This uses $r$ dirty
+lookup bits and two right queries, with the left label known.
+
+\paragraph{Sharpness for randomized equality.}
+For $0<\epsilon<1/2$, take a public pairwise-collision hash $H$ into
+$q=2^{\lceil\log_2(1/\epsilon)\rceil}$ buckets, or use the identity if
+$q\ge K$. Use $a_x=e_{H(x)}$ for $x\ne0$, $a_0=0$, and the same
+rule for $b_y$. The dot-product protocol restores all lookup bits on
+every run. Only distinct nonzero labels in the same bucket cause an
+error. This matches the lower bound up to constants in dirty register
+bits for public coins. If a seed must be stored, a random binary
+Toeplitz matrix with $\ell$ columns and $\log_2 q$ rows uses
+$\ell+\log_2 q-1$ seed bits. For each nonzero difference its output
+is uniform: the first nonzero input coordinate gives a distinct
+successive pivot among the random diagonal entries in each row.
+
+\paragraph{Three probes with a known left label.}
+Split $y$ into halves and let $e(y)$ be the two one-hot vectors for
+these halves, over $\mathbb F_4$. Define
+$P_x(a,b)=\sum_{i,j}F(x,(i,j))a_i b_j$.
+At any dirty starting vector $w$, the leading quadratic coefficient
+of $P_x(w+t e(y))$ is $F(x,y)$. Use the three translations around
+$0\to1\to\omega\to0$, with $\omega\notin\{0,1\}$, evaluating at each
+distinct point. Multiply the evaluations by their Lagrange
+leading-coefficient weights and sum into the target. For a binary
+target take the binary coordinate of $1$. Every nonzero scaled
+translation is a unit translation conjugated by a register scaling.
+The register is restored and has $O(\sqrt K)$ dirty bits. Local scans
+cost polynomial time and $O(\ell)$ scratch bits.
+For fixed $r$-coordinate encodings with quadratic readouts,
+the $K-1$ independent equality rows imply
+$\binom{r+2}{2}\ge K-1$ by the dimension of quadratic polynomials.
+
+\paragraph{Full recursion.}
+Encode both halves of each label by one-hot vectors over $\mathbb F_8$.
+The quadrilinear map on the four blocks with coefficient
+$e(f(x,y))$ at the corresponding four indices evaluates to
+$e(f(x,y))$ on encoded children. On the line through the two dirty
+child registers with directions $e(x),e(y)$ its leading quartic
+coefficient is that same vector. Cycle through five distinct scalar
+points including zero and back to zero, advancing each child register
+once per transition. Accumulate the five Lagrange-weighted evaluations
+into the output. Each recursively requested scalar multiple multiplies
+the local output weights. Three shared vectors suffice: the child
+register being advanced is the output of its call; the other two are
+its restored scratch. Each level retains a constant-size phase,
+register ordering and scalar. Coordinate sums can be streamed over
+the explicit gate table. At the root use raw output bits as the
+quadrilinear coefficients instead of one-hot encodings.
+The resulting ordinary space is $O(h+\ell+\sqrt K)$ and time is
+$10^{O(h)}K^{O(1)}$. This interpolation tradeoff does not improve the
+worst-case ordinary-space bound.
+\end{document}

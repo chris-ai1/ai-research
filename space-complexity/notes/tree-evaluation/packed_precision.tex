@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Precision through arbitrary packed TreeEval gates}
+\author{}\date{}
+\begin{document}\maketitle
+Pack an $\ell$-bit word into $k=\lceil\ell/a\rceil$ digits from
+$D=\{0,\ldots,q-1\}$, where $q=2^a$ and $1\le a\le\ell$.
+Each output digit of a gate is an arbitrary table $f:D^{2k}\to D$.
+Write $v_2$ for the two-adic valuation, with $v_2(0)=+\infty$.
+\section{The canonical polynomial}
+For $m=2k$ the Newton polynomial is
+\[
+ P(x)=\sum_{0\le j_1,\ldots,j_m<q}c_{\mathbf j}
+       \prod_i\binom{x_i}{j_i},\qquad
+ c_{\mathbf j}=(\Delta_1^{j_1}\cdots\Delta_m^{j_m} f)(0).
+\]
+Here $\Delta_i$ is forward difference. The coefficients are integers.
+Binomial inversion gives the table on its grid.
+\begin{theorem}
+For the composition of these lifts through $b$ levels, boundary
+coordinates known modulo $2^{a+b(a-1)}$ determine the root modulo $q$.
+The precision bound is sharp in the worst case for these lifts.
+\end{theorem}
+\begin{proof}
+For $2^N\mid d$ and $N\ge a-1$, Vandermonde's identity expands
+$\binom{x+d}{j}-\binom{x}{j}$ into terms
+$\binom d i\binom x{j-i}$ for $1\le i\le j$.
+Since $i\binom d i=d\binom{d-1}{i-1}$ and $i<q$, every term is
+divisible by $2^{N-(a-1)}$. This holds also for negative integer
+arguments. Change one coordinate at a time in the products.
+A gate loses at most $a-1$ bits of precision. Iterate.
+
+For sharpness take $a\ge2$, $M=2^{a-1}$ and
+$g(x)={\bf1}[x\ge M]$ on the grid. Its Newton polynomial $G$
+has $c_0=0$, $c_M=1$. For $v_2(z)=N\ge a$ and $1\le j<q$,
+\[
+ v_2\binom z j=N-v_2(j).
+\]
+Indeed $\binom{z-1}{j-1}=\prod_{i=1}^{j-1}(z-i)/i$ is odd
+since $v_2(z-i)=v_2(i)$ for $i<2^N$. Only $j=M$ has valuation
+$a-1$ in this index range. Its term in $G(z)$ has strictly smaller
+valuation than the rest, so $v_2(G(z))=N-(a-1)$.
+Apply $G$ repeatedly to zero and to $2^{a+b(a-1)-1}$.
+Before each application the latter valuation is at least $a$;
+after the last it is $a-1$, whereas the first input stays zero.
+For $a=1$ use the identity gate. Unary gates can ignore a child.
+\end{proof}
+\section{A polynomial preserving all digit residues}
+\begin{theorem}
+Every $f$ has an integer-valued rational polynomial $P_{\rm per}$
+of individual degree less than $aq$ such that
+\[
+ P_{\rm per}(x)=f(x)\ (x\in D^m),\qquad
+ P_{\rm per}(x)\equiv f(x\bmod q)\pmod q\ (x\in\mathbb Z^m).
+\]
+Arbitrary composition of these lifts requires only $a$ bits of
+precision per wire digit.
+\end{theorem}
+\begin{proof}
+Extend $f$ periodically to an integer function $F$ on the lattice.
+For the coordinate shift $T_i$, $T_i^q F=F$. In characteristic
+two $(T_i-1)^q=T_i^q-1$. On the integer module of periodic functions
+$\Delta_i^q$ is therefore twice an integer linear combination of shifts.
+Its $a$th power vanishes modulo $q$. Use the Newton formula above with
+$F$ in the coefficients and $0\le j_i<aq$. For nonnegative $x$, full
+binomial inversion yields $F(x)$, and all discarded coefficients are
+multiples of $q$. On the original grid the discarded terms vanish
+exactly. For negative $x$, each retained binomial polynomial has a
+power-of-two period modulo $q$ on all integers: the Vandermonde argument
+works for a shift of $2^N$ with $N\ge a+\lfloor\log_2(aq)\rfloor$.
+Shift to nonnegative representatives. The composition claim follows
+by induction.
+\end{proof}
+This concerns precision of wire values. One may reduce each input
+digit before consulting the original table; evaluating the displayed
+binomials by division modulo $q$ would not be justified.
+
+\paragraph{The scalar restriction has bounded functional degree.}
+In particular the output residue on any integer affine line through
+any composed block is a $q$-periodic function of the line parameter.
+It therefore has a univariate Newton representative of degree below
+$aq$, independent of block height or number of boundary words. This
+is a statement about the residue function. The unevaluated composition
+as a formal polynomial may still have very high degree. The finite
+difference result is a special case of the theory of
+\href{https://arxiv.org/abs/2201.02763}{functional degrees studied by
+Clark and Schauz}.
+
+In fact for one scalar the sharp maximum degree is $E=q-1+(a-1)q/2$.
+To see the upper bound, work modulo $q$ on the cyclic shifts and
+write $u=T-1$, $M=q/2$. The relation $(1+u)^q=1$ replaces $u^q$
+by $-\sum_{1\le j<q}\binom qj u^j$.
+Give a nonzero term $c u^j$ weight $Mv_2(c)+j$.
+Here $v_2\binom qj=a-v_2(j)$ by the valuation calculation above.
+Each replacement preserves or increases weight, and decreases the
+exponent. Only the replacement indexed by $M$ preserves weight.
+Once the exponent is below $q$, every surviving term has weight at
+most $E$. Hence $u^{E+1}=0$. For $u^E$ the sole surviving branch
+takes the index $M$ exactly $a-1$ times, ending at an odd multiple
+of $2^{a-1}u^{q-1}$. This acts nontrivially on an indicator of one
+residue, since the shifted point indicators are independent.
+Its $E$th difference is nonzero somewhere, precluding a lower-degree
+representative there as a function on all integers.
+\section{What must survive a child call}
+Perturbing an input by $qA$ is now harmless at any depth. But even
+one fixed gate can conceal its value at zero from all the other residue
+classes. Use $f(u)={\bf1}[u=0]$ and compare the lines $u(t)=t$ and
+$u(t)=1$. Every lifted output modulo $q$ at $q\nmid t$ is zero on both;
+at zero the answers differ. This rules out decoding solely from those
+output residues, even adaptively.
+
+Suppose reversible preparation on $k$ arbitrary $w$-bit words ($w\ge a$)
+and $c$ initialized bits sets the low $a$ bits of each word to zero
+before adding a hidden label. There are $2^{wk}$ initial words and only
+$2^{(w-a)k+c}$ possible prepared states. Thus $c\ge ak$, tight by
+swapping the low bits into initialized storage. Any program locations
+or head positions carrying information across the call count towards
+$c$ by their logarithmic state count. The same bound holds for any
+prescribed residues. This bound concerns the simultaneous preparation
+of a full label; it leaves open protocols that use unknown residues or
+handle different coordinates at different times.
+
+Saving even one label independently at each of $h/b$ suspended blocks
+costs $\Theta((h/b)\ell)$ bits. For $h=\Theta(\ell)$ and
+$b=\lceil\sqrt{\log_2(\ell+2)}\rceil$ this exceeds the
+\href{https://www.wisdom.weizmann.ac.il/~/oded/COL3/tree-eval-take2.pdf}
+{Stoeckl--Goldreich space bound}. The polynomial construction therefore
+does not by itself improve worst-case ordinary space.
+\end{document}

@@ -21,6 +21,7 @@ The repository is organized by topic. Each topic has up to two subdirectories:
 | | Project | Paper |
 | --- | --- | --- |
 | Result | [LogCFL = UAuxPDA via Hoza's isolation for proof trees](space-complexity/results/logcfl-unambiguous/) | [LogCFL is unambiguous (PDF)](space-complexity/results/logcfl-unambiguous/paper.pdf) |
+| Notes | [Preliminary results on Tree Evaluation](space-complexity/notes/tree-evaluation/) | [Time–space tradeoff for arbitrary tables (PDF)](space-complexity/notes/tree-evaluation/generic_block_tradeoff.pdf) and five related proof notes |
 
 ## Algebraic complexity
 
