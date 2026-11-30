@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\title{Peak space in three proposed block simulations of TreeEval}
+\author{}\date{}
+\begin{document}\maketitle
+Let $h$ be the height of a complete binary tree, $\ell$ the label width,
+$K=2^\ell$, and $L=\log_2(\ell+2)$. The input length $n$ satisfies
+$\log n=\Theta(h+\ell)$. Bounds below concern the indicated algorithms
+and access models. They do not give a lower bound for unrestricted
+TreeEval.
+
+\section{What irregular blocking can achieve}
+Consider a partition into connected rooted blocks. At its frontier a
+block has one input per child block or original leaf. Consider the direct
+interpolation implementation which materializes one word of at least
+$\ell$ bits for each frontier input. Suppose it invokes \emph{each}
+child block at least $\ell$ times per invocation of its parent. These
+are features of the exhaustive, packed-digit Stoeckl--Goldreich
+implementation for large $\ell$: its interpolation degree at arity $r$
+is $rk(q-1)$ for $k$ digits from a grid of size $q$, with
+$k\log_2 q\ge\ell$, and $q-1\ge\log_2 q$.
+
+\begin{theorem}
+Even with irregular blocks and variable arity, the worst-case peak
+ordinary space of this implementation class for $h=\Theta(\ell)$ is
+$\Omega(\ell L/\log_2(L+2))$.
+\end{theorem}
+\begin{proof}
+Let $W\ge2$ be the largest frontier, and $d$ the largest number of
+blocks on a root-to-leaf path. The contracted tree has $2^h$ original
+leaves and fan-in at most $W$, so $d\log_2 W\ge h$. The workspace is
+at least $W\ell$. On a path with $d$ blocks, the last block is invoked
+at least $\ell^{d-1}$ times. A halting deterministic machine for one
+root bit with $s$ ordinary work bits, a constant number of heads and a
+read-only input of length $n$ has at most $2^{O(s+\log n)}$
+configurations. Hence $s+\log n=\Omega((d-1)\log\ell)$. This also
+accounts for proposals to encode loop counters implicitly while still
+executing all these calls. If $W\ge L/\log_2(L+2)$ the register bound
+suffices. Otherwise $\log W=O(\log(L+2))$ and the invocation bound
+suffices, since $\log n=O(\ell)$ in this regime. Uniform blocking
+attains the same order.
+\end{proof}
+
+\section{Pooling all frontier words into one commutative update}
+For a height-$b$ block put $r=2^b$ and $m=r\ell/2$. It can compute
+$\langle X,Y\rangle\bmod2$ on two $m$-bit strings: bottom sibling
+pairs compute the inner product of two $\ell$-bit words, and the
+remaining levels XOR the resulting bits. Embed each bit in a label
+with other coordinates zero.
+
+Suppose the block passes its frontier through one commutative additive
+sketch in a group of at most $2^s$ elements, then applies an arbitrary
+decoder. Public coins and table-dependent encodings are allowed. For
+fixed coins the result is a function of $U(X)+V(Y)$, since the updates
+commute. This even allows arbitrary joint encodings on each side.
+Alice sends $U(X)$, and Bob can simulate the decoder given $Y$ and
+the coins.
+
+\begin{theorem}
+If the guaranteed correlation with the correct sign is $\rho>0$,
+then $s\ge m-2\log_2(1/\rho)$. In particular constant success above
+one half requires $\Omega(2^b\ell)$ bits in this model.
+\end{theorem}
+\begin{proof}
+For a fixed tape let $C_a$ be the sets of $X$ producing each message.
+Under independent uniform $X,Y$, the absolute correlation is at most
+\[
+  2^{-2m}\sum_a\sum_y\left|\sum_{x\in C_a}(-1)^{x\cdot y}\right|
+   \le 2^{-m}\sum_a\sqrt{|C_a|}
+   \le 2^{(s-m)/2}.
+\]
+The middle step is Cauchy--Schwarz and orthogonality of the binary
+characters, and the last uses $\sum_a|C_a|=2^m$. Average over tapes.
+\end{proof}
+In the balanced regime this still costs $\Omega(2^b\ell)$ for
+$\rho=n^{-O(1)}$ and $b\to\infty$. The hypothesis of a single summary
+matters. The same block admits a streaming dirty-register solution:
+use words $a,b'$ of arbitrary initial contents and XOR the inner
+product at the four corners $(a,b'),(a+x,b'),(a+x,b'+y),(a,b'+y)$
+for each sibling pair. Translating around the square and returning to
+its starting point costs two calls per hidden label; bilinearity gives
+exactly $x\cdot y$. The workspace is reused for every pair.
+
+\section{Reusing one interpolation parameter down a block}
+An alternative is to keep only a traversal stack of words and pass the
+same field parameter $t$ through the internal gates. We examine the
+off-grid extension obtained by composing the canonical Boolean
+multilinear extensions at those gates. There is a fixed block, depending
+only on $b,\ell$, for which its line evaluations can be completely
+uninformative about its constant term over a small field.
+
+\begin{theorem}
+For all sufficiently large $\ell$ put $D=\lfloor\ell/2\rfloor$. One
+height-$b$ block has the following property over every field. Varying
+only the affine boundary lines, whose values at zero are Boolean,
+its univariate output includes every monomial $t^e$, $0\le e<D^b$.
+\end{theorem}
+\begin{proof}
+Use a spine of $b$ gates. In each right sibling subtree project one
+boundary word unchanged to the spine. A word on the spine has at least
+$D$ copies of the running scalar $z$. Its sibling supplies $D$ field
+coordinates and $\lceil\log_2D\rceil$ Boolean control bits selecting a
+digit $j\in\{0,\ldots,D-1\}$; there is room in one word. For valid
+controls the Boolean table returns, replicated in the running lanes,
+the AND of the first $D$ left bits and the first $j$ right bits.
+Fill unused control values arbitrarily. After fixing Boolean controls,
+the unique multilinear extension of this truth table is exactly the
+product of these distinct coordinates. Start with $z=1$, put all
+selected sibling data coordinates on the line $t$, and keep the
+controls constant. One step sends $t^k$ to $t^{Dk+j}$. Reading the
+$b$ digits of $e$ proves the claim, including leading zeros.
+\end{proof}
+
+Over a field of size $Q\le D^b$, take exponents $0$ and $Q-1$. At
+every nonzero point both outputs are one, while their constants differ.
+Even adaptive access to \emph{all} nonzero points cannot distinguish
+these two choices from the final line evaluations alone. Over any
+field, an exact fixed linear quadrature rule at $q<D^b$ nonzero points
+is impossible: exactness on the monomials would imply exactness on
+their span, which contains the product of $(t-t_i)$ over the queried
+points. This polynomial vanishes there and has a nonzero constant.
+This argument concerns composed extensions. Taking the canonical
+extension of the entire block avoids the degree explosion and leads
+back to the frontier-storage problem.
+
+\section{A quantitative target for a positive result}
+Here is a sufficient local primitive, phrased to include control storage.
+For $h=\Theta(\ell)$ take $b=\lceil\sqrt L\rceil$. Suppose an arbitrary
+height-$b$ block could implement the child's recursive interface on a
+common pool of $O(b\ell)$ bits, preserving all borrowed bits on every
+entry state and adding its answer to the designated output. Assume
+$O(b\ell)$ reusable local scratch, released before calling a child,
+and $O(L+b)$ bits of control retained across each child call. Include
+all needed parameters, register roles and restart data in this control
+bound. Assume the same interface at each depth, a uniform halting
+implementation, and leaf updates in $O(b\ell+h)$ space. Recursing on
+the blocks then gives
+\[
+   O\bigl(h+b\ell+\lceil h/b\rceil(L+b)\bigr)=O(\ell\sqrt L)
+\]
+ordinary space, including the tree path. This is
+$o(\ell L/\log L)$. More generally the same assembly bound holds for
+any $h,\ell$ with the stated primitive and is $O((h+\ell)\sqrt L)$ at
+this $b$ (use a short top block, or pad with projections). The clean
+depth-first algorithm's $b\ell$ stack does not satisfy the borrowed-bit
+interface. Both obstructions above leave room for multiple nonlinear
+updates and recomputation between child calls.
+
+\paragraph{References.}
+\href{https://www.wisdom.weizmann.ac.il/~/oded/COL3/tree-eval-take2.pdf}
+{Goldreich, Theorem 3}, gives the ordinary-space blocking bound and
+credits Stoeckl. The
+\href{https://eccc.weizmann.ac.il/report/2026/044/}{Asadi--Cleve
+withdrawal notice} identifies degree growth under composition as an
+error in their proposed time bound.
+\end{document}

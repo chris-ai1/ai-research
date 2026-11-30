@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\DeclareMathOperator{\tr}{tr}
+\title{Clean selector bits and the bias of a reversible table lookup}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{A single mask for a batch of hidden pairs}
+Let $K=2^\ell$. Suppose $t$ pairs of hidden labels $(x_i,y_i)$ are
+available as translations on two $\ell$-bit words, and $F_i$ are arbitrary
+explicit Boolean tables. For any initial dirty words $(a,b)$ there is a
+uniform public-coin protocol for $\bigoplus_{i=1}^t F_i(x_i,y_i)$ with
+correlation exactly $K^{-2}$, two calls to each label, and exact workspace
+restoration. The private workspace for an address and a local scan is
+$O(\ell+\log(t+1))$ and the public seed has $2\ell+1$ bits.
+
+Choose independent uniform words $r,u$ and a fair bit $e$. Flip the
+answer by $e$ if $(a,b)\ne(r,u)$. For each $i$, translate the two
+words by the hidden labels, toggle the answer by the table entry at
+the shifted words XORed with $(r,u)$, and undo the translations.
+In symbols the total update is
+\[
+ e\,{\bf1}[(a,b)\ne(r,u)]
+ \ \oplus\ \bigoplus_{i=1}^t F_i(a\oplus x_i\oplus r,\,
+                                     b\oplus y_i\oplus u).
+\]
+On the event $(a,b)=(r,u)$, of probability $K^{-2}$, every address
+is correct. Off that event the output is unbiased, since the table
+terms are independent of $e$. The comparison can control the initial
+toggle directly and need not survive a child call. The proof works
+for every input and dirty state, with no independence assumption on
+the hidden pairs. The same argument applies when all the table outputs
+are any fixed requested parities of word outputs.
+
+This is a batch of exact translation oracles followed by XOR
+aggregation. In a nested computation an unevaluated sibling may
+have to use a register that already contains a translated label.
+The batch proof uses the same incoming pair at every iteration.
+It gives no guarantee that all the required incoming pairs in a
+nested computation agree with the same public guess.
+
+\section*{The optimal correlation for one masked lookup}
+
+Let $K=2^\ell$ and write the target gate as a sign matrix
+$A\in\{-1,1\}^{K\times K}$. The row $x$ is available to the parent.
+The column $y$ is hidden. There are $s\ge1$ dirty bits, $c$ clean bits
+and a separate answer bit. Put $D=2^s$ and $B=2^c$. A random tape is
+public and independent of the labels. Fix its value for the moment.
+
+The parent reversibly prepares $(0,a)$, for an arbitrary dirty word $a$,
+as a pair $(j,b)\in[B]\times[D]$. It may also toggle the answer bit
+in this preparation. A child query applies a permutation $P_{j,y}$ to
+$b$, preserving $j$. The parent toggles the answer according to an
+arbitrary sign function $g_{xj}(P_{j,y}(b))$. The child query and
+preparation are then undone on the workspace, retaining the answer.
+This allows two marks, one before and one after the forward query.
+Neither the preparation nor the queries use the answer bit as a control.
+Table, row and tape may influence all local operations. The query depends
+on the row only through $j$. It may depend on the entire table.
+Initially take $P_{j,y}$ to be XOR by $u_{j,y}\in\mathbb F_2^s$.
+Local computations and the description of the table-specific protocol
+are unrestricted in this gate model.
+
+For a fixed table and protocol, its guaranteed correlation is the minimum
+over $x,y,a$ of the expected output sign (relative to the initial answer)
+times $A_{xy}$. This is twice the advantage over random guessing.
+Write $\Gamma(K,s,c)$ for the minimum over tables of the best guaranteed
+correlation attainable for that table.
+
+\begin{theorem}
+For XOR queries,
+\[
+  \Gamma(K,s,c)=\Theta\!\left(\min\left\{1,\sqrt{Bs/K}\right\}\right).
+\]
+If $Bs\ge K$ every table can be evaluated exactly. The upper bound on
+guaranteed correlation still holds when the error requirement averages
+over a uniform initial dirty word in each cell.
+\end{theorem}
+
+\begin{proof}[Construction]
+Partition the rows among at most $Bs$ groups with sizes differing by
+at most one. Index groups by a bank $j$ and a coordinate $k\in[s]$.
+All nonempty groups have size at most $m=\max(1,\lceil K/(Bs)\rceil)$.
+Choose independent uniform public signs $\sigma_x$. For column $y$, the
+bit in position $k$ of $u_{j,y}$ represents the majority sign of
+$\sigma_z A_{zy}$ over the corresponding group of rows $z$. Fix a sign
+for ties. Load the bank of $x$ in the clean register. Toggling by bit
+$k$ before and after the translation reads its $k$th shift bit from
+any starting word. Include the sign $\sigma_x$ in the answer, undo
+the translation and clear the bank.
+
+For a fixed cell let $d$ be its group size, put $X_z=\sigma_z A_{zy}$
+in that group, and let $S=\sum_z X_z$. The $X_z$ are independent uniform
+signs. By symmetry all $\E[X_z\operatorname{sign}(S)]$ are equal
+and their sum is $\E|S|$. The correlation in this cell is exactly
+$\E|S|/d$. Since $\E S^2=d$ and $\E S^4=3d^2-2d$, H\"older's
+inequality gives
+\[
+   \E|S|\ \ge\ (\E S^2)^{3/2}/(\E S^4)^{1/2}\ \ge\sqrt{d/3}.
+\]
+This proves the lower bound on guaranteed correlation pointwise.
+Singleton groups give exact answers.
+\end{proof}
+
+\begin{proof}[Converse for XOR]
+Use the normalized inner product on functions on $\mathbb F_2^s$.
+For each row and fixed tape, let $\alpha_{xj}(b)$ vanish outside
+the prepared states and equal the preliminary sign on them. Since
+preparation maps $D$ states injectively to the banks,
+$\sum_j\|\alpha_{xj}\|_2^2=1$. Write $T_u g(b)=g(b+u)$.
+Averaging over the dirty starting word gives an expected sign
+\[
+  H_{xy}=\sum_j\langle\alpha_{xj},T_{u_{j,y}} g_{xj}\rangle,
+  \qquad |H_{xy}|\le1.
+\]
+Fix the entire array $U=(u_{j,y})$ and choose a target matrix $A$ with
+independent uniform signs. For each row define
+\[
+ M_{xj}=\max_{r\in\mathbb F_2^s}
+       \left|\frac1K\sum_y A_{xy}(-1)^{r\cdot u_{j,y}}\right|.
+\]
+The characters diagonalize the average of the signed translations, so
+its operator norm is $M_{xj}$. Therefore, for every choice of local
+operations, using $\|g_{xj}\|_2=1$,
+\[
+ \frac1K\sum_y A_{xy}H_{xy}
+ \ \le\ \sum_j\|\alpha_{xj}\|_2 M_{xj}
+ \ \le\ \left(\sum_j M_{xj}^2\right)^{1/2}.
+\]
+For fixed $r$ the signed average has tail at most $2e^{-Kt^2/2}$
+at magnitude $t$, by the exponential moment bound
+$\cosh z\le e^{z^2/2}$. Union bounding the $D$ choices of $r$ and
+integrating the tail gives $\E M_{xj}^2=O((s+1)/K)$.
+
+Let $Z_U(A)$ be the supremum of the uniform-cell correlation
+$K^{-2}\sum_{x,y}A_{xy}H_{xy}$ over local operations for the fixed $U$.
+The preceding row bound and Jensen's inequality give
+$\E Z_U=O(\sqrt{B(s+1)/K})$. Flipping a single target sign changes
+$Z_U$ by at most $2/K^2$, since $|H_{xy}|\le1$ for every admissible
+protocol. The bounded differences inequality gives
+\[
+ \Prb\{Z_U-\E Z_U>t\}\le \exp(-K^2t^2/2).
+\]
+There are at most $2^{BKs}$ possible arrays $U$. Taking
+$t=\sqrt{2(BKs\ln 2+1)}/K$ and union bounding shows that one target
+$A$ has $Z_U=O(\sqrt{Bs/K})$ for \emph{every} array. This permits the
+array to depend on the target and the seed. Averaging the tape preserves
+the bound. The minimum cell correlation is at most the average, and
+the minimum over initial dirty states is at most their uniform average.
+\end{proof}
+
+\paragraph{Noncommuting permutations.}
+Fix in advance for each bank a family of at most $2^p$ permutations of
+$[D]$, independent of the table. The same converse gives
+$O(\min\{1,\sqrt{B(s+p+1)/K}\})$ for at least one table. In particular,
+an action of any fixed group of size $2^{O(s)}$ has the same asymptotic
+upper bound as XOR. To see this, for a fixed row and bank replace $M_{xj}$
+by $\|\sum_y A_{xy}P_{j,y}\|/K$, viewing the permutations as orthogonal
+matrices. Use the self-adjoint dilation
+$V_y=\left(\begin{smallmatrix}0&P_{j,y}\\P_{j,y}^{*}&0\end{smallmatrix}\right)$.
+For every positive integer $d$, expanding the even trace moment gives
+\[
+ \E\left\|\sum_y A_{xy}V_y\right\|^{2d}
+ \le \E\tr\left(\sum_y A_{xy}V_y\right)^{2d}
+ \le 2D(2dK)^d.
+\]
+Only index sequences with even multiplicities survive. Each is covered
+by a pairing and an assignment of indices to its pairs, giving at most
+$(2d-1)!!K^d$ sequences, and each product has absolute trace at most
+$2D$. With $d=\lceil\ln(2D)\rceil$, the second moment of the norm is
+$O(K(s+1))$. The dilation has the same norm as the undilated sum.
+The preceding proof now applies with $2^{BKp}$ possible query arrays.
+
+\paragraph{One clean bit and a single answer mark.}
+There is an exact characterization if the answer is marked only after
+the forward query. Give the query extra freedom here: $Q_y$ may be
+\emph{any} permutation of the entire workspace, including the clean bit.
+Write $F$ for the Boolean table, fix a column $y_0$, and let $r$ be the
+binary rank of $F'(x,y)=F(x,y)\oplus F(x,y_0)$. The minimum total
+workspace in this model with one clean bit is $\max(1,r)$ bits.
+
+Indeed, write $W$ for the set of all workspace states. For any
+nonconstant row $x$, preparation reaches a subset $S_x$ of size
+$|W|/2$. The answer mark is a fixed Boolean function $g_x$ on $W$.
+Exactness requires $Q_yS_x$ to lie in the $F(x,y)$ fiber of $g_x$.
+Both fibers occur and hence each has exactly $|W|/2$ states.
+Consequently $Q_yS_x$ equals the specified fiber. The permutation
+$Q_yQ_{y_0}^{-1}$ preserves or swaps the \emph{two whole fibers}
+according to $F'(x,y)$. For constant rows set $g_x$ constant.
+Thus on the vector of all observables $(g_x(w))_x$ the permutation
+adds the entire column $F'(\cdot,y)$, for every $w\in W$. Products
+of these permutations realize all offsets in the column span.
+From a single starting vector this gives $2^r$ distinct vectors, so
+$|W|\ge2^r$. The argument also applies to zero-error public coins,
+by fixing a tape that works on all finitely many inputs and states.
+
+Conversely, factor $F'(x,y)=a_x\cdot b_y$ over $\mathbb F_2$ in
+dimension $r$. For $r\ge1$ and $a_x\ne0$, use an invertible
+linear change of coordinates to prepare the clean-bit-zero hyperplane
+as $\{w:a_x\cdot w=0\}$. Translate by $b_y$, mark
+$a_x\cdot w\oplus F(x,y_0)$, undo the translation and the change of
+coordinates. Constant rows use a constant mark, and $r=0$ requires
+only the stipulated clean bit. A preliminary answer mark changes the
+fiber argument, since the required answer after the query may then
+depend on the initial dirty state.
+
+\paragraph{Public randomness and uniformity.}
+The majority construction is a public-coin statement. One may use the
+same length-$m$ sign vector in every group, with a row's sign given by
+its position within its group. Even a table-independent, nonuniform
+list of $O(m^2)$ such masks suffices at a constant-factor loss. Sample
+that many independent masks. For each $d\le m$, each sign vector of
+length $d$ and each position in it, the single-cell correlation has
+mean at least $1/\sqrt{3m}$. Its empirical mean falls below half
+that by probability $\exp(-\Omega(T/m))$ for $T$ masks. A union bound
+over at most $\sum_{d=1}^m d2^d$ tests suffices for $T=Cm^2$.
+The list gives a short seed with advice. It does not supply a uniform
+logspace generator for these masks.
+
+There is also a uniform short-seed construction with $c=0$ and
+$s=\ell$, using the unencoded shift $u_y=y$. Fix the known row and
+let $C_x(r)=\sum_y A_{xy}(-1)^{r\cdot y}$.
+Walsh orthogonality gives $\sum_r C_x(r)^2=K^2$, whence
+$\sum_r|C_x(r)|\le K^{3/2}$. Put $M=2^{\lceil\ell/2\rceil}$.
+Choose $r$ with probability $|C_x(r)|/(KM)$ and return the sign
+$\operatorname{sign}(C_x(r))(-1)^{r\cdot y}$. Use a fair sign on
+the leftover probability mass. The expected sign at every cell is
+\[
+ (KM)^{-1}\sum_r C_x(r)(-1)^{r\cdot y}=A_{xy}/M.
+\]
+The parity is read by comparing the same linear form on the dirty word
+before and after translation. A uniform integer in $[KM]$ and one fair
+bit suffice. Enumerating $r$ and summing each coefficient by scanning
+the known row takes $O(\ell)$ local bits and polynomial time in $K$.
+The choice can be recomputed from the seed and $x$ at each mark.
+This rate is sharp for the fixed raw shift. When $\ell=2k$, take
+every row equal to $A(p,q)=(-1)^{p\cdot q}$ for $p,q\in\mathbb F_2^k$.
+At frequency $(v,w)$, summing over $q$ leaves only $p=w$, so the
+unnormalized Walsh coefficient is $2^k(-1)^{v\cdot w}$. The signed
+translation operator in the converse thus has norm $1/\sqrt K$,
+even with arbitrary local preparation and marks. When $\ell$ is odd,
+ignore one input bit to obtain an upper bound $\sqrt{2/K}$.
+
+\paragraph{Consequence for recursion.}
+At constant advantage $\smash{2^cs=\Omega(K)}$ is necessary in the XOR
+model and $2^c s\ge K$ is sufficient for exact retrieval. With
+$s=O(\ell)$ this costs at least $\ell-\log_2\ell-O(1)$ clean selector
+bits in the worst case. The bound concerns one gate with a known row.
+It does not lower-bound TreeEval space. If independent calls each
+transmit a sign times independent noise of mean $\rho$, multiplying
+$t$ such outputs multiplies their correlations to $\rho^t$. With a
+constant number of clean bits and $s=O(\ell)$, taking
+$\rho=O(\sqrt{\ell/2^\ell})$ gives $\rho^{\Theta(\ell)}
+=2^{-\Omega(\ell^2)}$. A local inverse-polynomial advantage needs a
+separate argument to survive at the root.
+\end{document}

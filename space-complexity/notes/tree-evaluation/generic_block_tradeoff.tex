@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\title{A time--space tradeoff for arbitrary explicit TreeEval tables}
+\author{}\date{}
+\begin{document}\maketitle
+Let the binary tree have height $h\ge1$, let a label have $\ell\ge1$ bits,
+and put $K=2^\ell$, $L=\log_2(\ell+2)$. The input length $n$ satisfies
+$\log n=\Theta(h+\ell)$. Every gate can have its own arbitrary table.
+
+\begin{theorem}
+For $1\le b\le\min(h,\lceil L\rceil)$ there is a deterministic ordinary
+algorithm with simultaneous bounds
+\[
+  S=O\bigl(h+2^b\ell+(h/b)L\bigr),\qquad
+  \log_2 T=O\bigl(h+b\ell+(h/b)L\bigr).
+\]
+\end{theorem}
+The space bound is the Stoeckl--Goldreich bound at the chosen block
+height. The improvement in the analysis of time comes from using the
+internal binary tree when evaluating a block's canonical low-degree
+extension. In particular, the local time estimate avoids an exhaustive
+enumeration of $K^{2^b}$ boundary assignments. This is a comparison of
+the two evaluation methods, not a priority claim about the tradeoff.
+
+\paragraph{Block coordinates.}
+Let $r=2^b$. Group consecutive layers into blocks of $b$ levels,
+allowing one shorter block. For $\ell\ge2$, pack each original word into
+$k=\lceil\ell/a\rceil$ digits, where $a=\lfloor\log_2(\ell+1)\rfloor$
+and $q=2^a$. For $\ell=1$ use $a=k=1,q=2$.
+Extend the tables to all $q^k$ digit strings by ignoring unused high
+bits. The extended alphabet has size $K'=q^k=2^{O(\ell)}$.
+Choose a prime $p$ with $p-1>rk(q-1)$ and $p=O(rkq+1)$, by scanning
+and trial division using Bertrand's postulate. Take the digit grid
+$D=\{0,\ldots,q-1\}\subset\mathbb F_p$. Since $r\le 2^{\lceil L\rceil}$,
+$\log p=O(L)$ and a packed field vector of length $k$ costs $O(\ell)$ bits.
+
+\paragraph{An exact contraction.}
+For each $d\in D$ let $\chi_d$ be the univariate Lagrange basis polynomial.
+For a boundary field vector $z_i\in\mathbb F_p^k$ use the label weight
+$w_i(x)=\prod_j\chi_{x_j}((z_i)_j)$ for $x\in D^k$. Within the block put
+\[
+ w_v(c)=\sum_{x,y:f_v(x,y)=c} w_{v_L}(x)w_{v_R}(y).
+\]
+At its root take $\sum_c c_jw_v(c)$ for output digit $j$.
+Expanding the products gives each boundary assignment once, with its
+product of Lagrange weights and the true output digit. Equivalently,
+this agrees with the block table on the grid and has individual degree
+at most $q-1$ in each boundary coordinate, since the child subtrees
+use disjoint variables. Denote this vector extension by $E$; its total
+degree is at most $rk(q-1)$. Composing the local table polynomials as
+ordinary polynomials need not obey this degree bound.
+
+Compute a single $w_v(c)$ on demand. Loop over $x,y$, recursing for the
+two scalar child weights when the table test succeeds. Each of the at
+most $b$ frames retains a constant number of labels, scalar partial
+results and loop indices. A path describes all internal node addresses.
+Local work is $O(b\ell+h)$ bits and $2^{O(h+b\ell)}$ time, including
+the outer summation over $c$, all output digits, and sequential seeks
+on the original input. Indeed the recursive branching factor is at
+most $2(K')^2$ and per-frame lookups and boundary-weight calculations
+are polynomial in $2^{h+\ell}$. None of these recursive contractions
+calls an evaluator for a lower block: the boundary field vectors are
+already present.
+
+\paragraph{Calls between blocks.}
+Use $r+1$ shared packed field vectors. The recursive interface adds or
+subtracts the actual node label into a designated vector $Z$ while
+restoring every other vector, for every initial contents. Leaves do so
+directly. At a block with $s\le r$ children, let the initial scratch
+vectors be $A_1,\ldots,A_s$ and write $v_i$ for the true child labels.
+For each $\tau\in\mathbb F_p^\times$, scale $A_i$ by $\tau$, then invoke
+each child to add $v_i$ to its corresponding physical vector. Accumulate
+\[
+   \pm(p-1)^{-1}E(v_1+\tau A_1,\ldots,v_s+\tau A_s)
+\]
+in $Z$. Undo the child additions and the scaling, retaining the increment
+in $Z$. A child uses the designated physical vector as its output and
+all other vectors as arbitrary restored scratch. For the next call the
+physical layout can be standardized by swapping the designated vector
+with the last and swapping back on return. No permutation array is
+retained per frame.
+
+The polynomial being averaged in $\tau$ has degree less than $p-1$.
+The average of $\tau^j$ over the multiplicative group is zero for
+$1\le j<p-1$, and one for $j=0$. Hence the update equals its constant
+term, the desired signed label. This proves the interface by induction.
+The root reads the label from a zero-initialized output vector.
+
+Each of the $\lceil h/b\rceil$ levels retains $O(\log p+\log r)$ control
+bits, including the child index, signs, and the current field point.
+The global path costs $O(h)$ bits. The vectors take $O(r\ell)$, and
+the local contraction scratch is shared across all recursive calls.
+The invocation tree has branching at most $2r(p-1)$ and depth
+$\lceil h/b\rceil$. Multiplying its size by the local time bound gives
+the claimed $\log T$ since $\log r=b$ and $\log p=O(L)$.
+
+\paragraph{Consequences.}
+For $h=\Theta(\ell)$ choose $b=\Theta(\sqrt{L})$. This gives
+$T=2^{O(\ell\sqrt{L})}$ at $S=\ell\,2^{O(\sqrt{L})}$.
+For comparison, Corollary 4.8 of Henzinger--Pyne--Ragavan gives this
+time scale with an additional catalytic tape bounded by
+$\exp(\exp(O(\sqrt L)))$ bits. The present construction counts its full
+memory as ordinary space. This compares resource guarantees; it does
+not establish optimality of either construction.
+For $h=\Omega(\ell L)$ and any fixed $0<\epsilon<1$, choose
+$b=\max(1,\lfloor\epsilon L\rfloor)$ (for sufficiently large $\ell$).
+Then $T=2^{O_\epsilon(h+\ell)}$ is polynomial in the input length,
+while $S=O_\epsilon(h+\ell^{1+\epsilon})$. In the balanced regime the
+first result uses more space than the best ordinary-space-only bound.
+
+\paragraph{A sufficient improvement for the balanced regime.}
+Suppose the canonical extension of a block of height
+$b=\max(1,\lfloor(\epsilon/2)\log_2(\ell+2)\rfloor)$ could be evaluated
+in $2^{O_\epsilon(\ell)}$ time and $O_\epsilon(\ell^{1+\epsilon})$
+space for all its boundary field points, given the explicit original
+tables. Then this same algorithm for $h=\Theta(\ell)$ would take
+polynomial time and $O_\epsilon(\ell^{1+\epsilon})$ ordinary space.
+The number of calls is already $2^{O_\epsilon(h)}$, and the registers
+fit. It is enough here to solve this local problem for the ordinary
+Boolean digit encoding as well: the extra $\log p=O(\log\ell)$ factor
+on the $O(2^b\ell)$ shared bits is absorbed by $\ell^{1+\epsilon}$.
+
+The local problem already expresses iterated Boolean-matrix products
+over an odd prime field, even for the Boolean digit encoding. For
+$m=2^t$ matrices of order $w$ (a power of two), draw a pair of indices
+independently for each matrix by setting its $2\log_2 w$ Boolean
+coordinates to $1/2$ in the field. All pair weights are $w^{-2}$.
+Additional label bits can be set to zero. At a bottom gate, ignore
+a dummy child and map $(i,j)$ to itself if the matrix entry is one,
+and to a separate invalid symbol otherwise. At every subsequent
+balanced join, compose two valid pairs $(i,j),(j',k)$ to $(i,k)$
+if $j=j'$, and produce the invalid symbol otherwise. Use a final unary
+test (with dummy input) for prescribed endpoints $(s,u)$. This costs
+height at most $t+2$ with $O(\log(w+1))$ bits per label. Dummy branches
+may be made complete with constant tables. By the contraction formula
+the requested output equals $w^{-2m}(A_1\cdots A_m)_{su}$ in the
+field, and the scalar is invertible. This is an exact embedding, not a
+complexity lower bound. It explains why a fast evaluation on the
+Boolean grid alone does not provide the required field-point algorithm.
+
+\paragraph{References.}
+\href{https://www.wisdom.weizmann.ac.il/~/oded/COL3/tree-eval-take2.pdf}
+{Goldreich, Theorems 2--3} gives the blocking and ordinary-space
+accounting and credits Stoeckl. See also
+\href{https://arxiv.org/html/2602.14320v3#S4.SS5}{Henzinger, Pyne and
+Ragavan, Section 4.5}. The
+\href{https://eccc.weizmann.ac.il/report/2026/044/}{Asadi--Cleve
+withdrawal notice} identifies the composed-degree issue in their
+polynomial-time claim.
+\end{document}
