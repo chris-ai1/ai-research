@@ -21,6 +21,7 @@ The repository is organized by topic. Each topic has up to two subdirectories:
 | | Project | Paper |
 | --- | --- | --- |
 | Result | [LogCFL = UAuxPDA via Hoza's isolation for proof trees](space-complexity/results/logcfl-unambiguous/) | [LogCFL is unambiguous (PDF)](space-complexity/results/logcfl-unambiguous/paper.pdf) |
+| Notes | [Two faster FPRAS proofs for #NFA](space-complexity/notes/nfa-fpras/) | [Discussion note (PDF)](space-complexity/notes/nfa-fpras/note.pdf) · [LaTeX source](space-complexity/notes/nfa-fpras/note.tex) |
 
 ## Algebraic complexity
 
