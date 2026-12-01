@@ -1,9 +1,9 @@
 \documentclass[10pt]{article}
-\usepackage[margin=.72in]{geometry}
+\usepackage[margin=.64in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage[colorlinks,urlcolor=blue]{hyperref}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
+\setlength{\parskip}{3pt}
 \begin{document}
 \begin{center}
 {\Large\bfseries Questions about two faster FPRAS proofs for \#NFA}\par
@@ -25,7 +25,7 @@ Consider three states $s,a,f$, with both labels from $s$ to $a$ and only label $
 Algorithm~4 thins a predecessor's set once before the labelled union. Take $L(a)=\{00\}$, $L(b)=\{10,11\}$, edges $a\xrightarrow{0,1}q$ and $b\xrightarrow{0}q$, and disjoint branches supplying the two predecessor languages. Their rates at depth two are deterministically $1$ and $1/2$: use separate depth-one states with prefixes $0$ and $1$, and append only $0$ on the first branch and both labels on the second. The words $000$ and $001$ share the draw on $00$ and enter the pre-thinning set together with probability $1/2$. We read Lemma~5.3's pre-thinning bound as $(1/2)^2/1=1/4$ for this pair. One option is to select each extension's canonical predecessor first, then draw separately for each labelled extension.
 
 \textbf{A finite-history repair.}
-Let $\kappa=\varepsilon/(1+\varepsilon)$ and call a rate good when it lies in $[(1-\kappa)/|L(q)|,(1+\kappa)/|L(q)|]$. Take $s_0=\lceil64(n+1)/\kappa^2\rceil$ replicas per batch. Permanently discard a replica once its cumulative stored volume reaches $L_0=16s_0M$. Use common independent uniforms indexed by replica, state, word, and thinning phase in the actual and frozen runs. On a given rate history the processes agree pathwise up to the next rate test. For a fixed good history:
+Append a fixed letter to reach a unique final state and use $M=2+nm$. Let $\kappa=\varepsilon/(1+\varepsilon)$ and call a rate good when it lies in $[(1-\kappa)/|L(q)|,(1+\kappa)/|L(q)|]$. Take $s_0=\lceil64(n+1)/\kappa^2\rceil$ replicas per batch. Permanently discard a replica once its cumulative stored volume reaches $L_0=16s_0M$. Use common independent uniforms indexed by replica, state, word, and thinning phase in the actual and frozen runs. On a given rate history the processes agree pathwise up to the next rate test. For a fixed good history:
 \begin{itemize}\setlength\itemsep{1pt}
 \item In the unclipped run a word's canonical path gives pre-thinning survival probability $\rho$, the minimum predecessor rate. Two distinct paths whose last common prefix has rate $h$ have joint survival $\rho^2/h$ with separate draws after divergence. Replacing a shared prefix by any word reaching its state gives distinct accepted words for distinct partner suffixes (Lemma~3.3), giving relative variance at most $2(n+1)$ since $\rho|L(q)|\ge1-\kappa$. Chebyshev gives at most $1/8$ failure for a batch mean normalized by $\rho$, with target interval $[|L(q)|/(1+\kappa),|L(q)|/(1-\kappa)]$.
 \item An unclipped replica has expected cumulative stored volume at most $(1+\kappa)M$ before the test, by the fixed-rate marginals. By Markov and a union bound, a batch contains a discarded replica with probability at most $s_0(1+\kappa)M/L_0<1/8$. Thus a clipped batch fails with probability at most $1/4$. Batches at fixed rates use disjoint coins. A good median gives a good rate even after taking the minimum with $\rho$, since every predecessor language injects into the target language.
@@ -36,7 +36,9 @@ Let $\kappa=\varepsilon/(1+\varepsilon)$ and call a rate good when it lies in $[
 \[
  O\!\left(n^4m^4\varepsilon^{-4}\log(2+nm/\varepsilon)\log(1/\delta)\right).
 \]
-This counts RAM operations. Unreduced numerator and denominator components grow by factors at most $B$ per layer, so a word width of order $n\log B$ plus logarithmic address and repetition overhead suffices for cross-products and exact uniform integer draws. A concrete machine cost proof remains open.
+This operation count charges unit cost for word arithmetic and exact uniform draws from a word-sized integer range. Unreduced numerator and denominator components grow by factors at most $B$ per layer, so a word width of order $n\log B$ plus logarithmic address and repetition overhead suffices for cross-products and draw bounds. A concrete machine cost proof remains open.
+
+\textbf{Subsequent work.} Meel, Mathur, and de Colnet's \href{https://arxiv.org/html/2611.37245v1}{\emph{Approximate Counting for Symbolic Automata}} (2026, Sections 3 and 5.2--5.4) uses transition-specific draws. It couples the run to an auxiliary process up to its first estimate correction, citing the 2025 paper for the execution-prefix coupling. It controls simultaneous block errors through conditional moments and reports recovering the 2025 bound for constant-size explicit alphabets and formalizing the core probabilistic analysis in Lean 4. The finite-history argument above offers a separate route with a larger bound.
 
 \section*{2. Meel--Chakraborty--Mathur (2024): matching whole banks}
 \textbf{What we would like to clarify.}
