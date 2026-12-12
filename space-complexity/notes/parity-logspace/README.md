@@ -37,6 +37,11 @@ The explicit bit savings for W = T = n still have order log² n.
 
 ## Reading guide
 
+- [A seven-state controller and two swaps](shared-choices.md) gives a
+  proposed ⊕L-complete model with state-independent choices between
+  invertible linear maps. Just two fixed pairs of a seven-cycle and
+  a swap suffice, with a final bit test in each block. Restricting
+  either side to one direction gives L.
 - [Translation symmetries](translation-symmetry.md) gives a deterministic
   algorithm for a partially visible binary register. It includes a dense
   full-rank example, automatic restarts and path-dependent exceptions.

@@ -13,6 +13,8 @@ are not lower bounds or class separations.
 
 | Model or sufficient condition | Upper bound | Argument |
 |---|---|---|
+| Four shared gates with c controller switches and s component switches | Deterministic O(log n · (1 + log(1 + min(c,s)/log(2n)))) | [Two-sided bound](shared-choices.md#8-also-exploit-switches-at-the-controller) |
+| Seven-state controller, k ≤ ceil(log(2n)) components, s changes of swap direction | Deterministic O(log n · (1 + log(1 + s/log(2n)))) | [Shared choices](shared-choices.md) |
 | q control states and at most p visible register bits in the suffix symmetry test | Deterministic O(log n · (1 + log q + p)) | [Translation symmetries](translation-symmetry.md) |
 | Arbitrary binary matrix product | log² n − log n log log n + O(log n) bits | [Shared registers, §2](shared-registers.md) |
 | Constant branching before path reduction | (log n − log log n)² + O(log n) bits | [Short blocks and shared registers](shared-registers.md) |
