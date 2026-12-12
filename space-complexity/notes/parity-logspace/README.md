@@ -37,6 +37,9 @@ The explicit bit savings for W = T = n still have order log² n.
 
 ## Reading guide
 
+- [Noisy row lists](noisy-rows.md) reduces near-logarithmic space
+  simulation to producing a polynomial list of approximate product
+  rows in logspace. The uniform predictor is open.
 - [Repeated compression](repeated-compression.md) shows that a sublinear
   exponent of the defect count would suffice given controlled width
   growth. [Block forcing](block-forcing.md) gives a matching query

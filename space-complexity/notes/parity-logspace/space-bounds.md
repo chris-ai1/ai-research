@@ -27,7 +27,13 @@ counts all vertices in N. The bit counts are algorithmic upper bounds.
 | A hidden sparse background and well-separated errors of logarithmic transported dimension, with the specified distance and degree conditions | Deterministic O(log n) | [Recovering the split](hidden-split.md) |
 | Frames sparsifying every log-length window of a recursive hierarchy to constant row degree, from the indexed dictionaries in the note | Nondeterministic O(log² n / log log n) | [Local windows](local-windows.md) |
 
-[Path boundaries](path-boundaries.md) gives a separate open target for
+[Noisy row lists](noisy-rows.md) gives a separate sufficient condition
+for O((log n)^(1+ε)) space for every fixed ε > 0. A uniform logspace
+list must contain one candidate with agreement at least 3/4 + η for
+some fixed η > 0 on every product and requested starting row. The
+decoder uses smaller product instances recursively.
+
+[Path boundaries](path-boundaries.md) gives another open target for
 arbitrary products. By [defect compression](defect-compression.md), a
 uniform rule leaving at most W^k defects on m growing factors suffices
 when log(k+2) = o(log m). With at most W m^O(1)
