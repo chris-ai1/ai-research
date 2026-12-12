@@ -175,6 +175,9 @@ erasures. We aim to reduce the competing existential computation to a
 \emph{shallow} decision tree while leaving exponentially many rows
 erasable. By shallow we mean that the depth is polynomial in the
 length of the machine's input. The tree itself may have exponential size.
+On the input with no erasures, such a tree leaves some erasable row
+unread, so erasing its \(1\) changes the correct answer without
+changing the tree's answer.
 
 In general, a \emph{candidate} is a machine with \(k\) alternating
 quantifier blocks, and the \emph{target} is a language with \(k+1\)
@@ -237,8 +240,7 @@ on one input, preserve it by fixing a finite part of the oracle,
 and repeat for every candidate.
 
 \paragraph{Formalization.}
-CSLib Frontier~\cite{CSLib} contains a Lean proof of Theorem~\ref{thm:main}
-using an earlier restriction argument.
+CSLib Frontier~\cite{CSLib} contains a Lean proof of Theorem~\ref{thm:main}.
 The formal statement is
 \href{https://github.com/cslib-community/cslib-frontier/blob/93511190b39e8d117f178fc34af4b85cbd40c821/CslibFrontier/Computability/Complexity/Classes/Oracle/Unambiguous/Separation.lean\#L139}{\texttt{exists\_oracle\_up\_eq\_np\_infinite\_ph}}.
 
