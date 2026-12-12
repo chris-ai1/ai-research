@@ -12,6 +12,7 @@ counts all vertices in N. The bit counts are algorithmic upper bounds.
 
 | Model or sufficient condition | Upper bound | Argument |
 |---|---|---|
+| Layered multigraph with P source-to-sink paths, polynomially many vertices and edges, logspace access | Nondeterministic O(log n · log(2 + log(1+P)/log n)) | [Threshold cuts](defect-compression.md#1-compress-an-arbitrary-layered-multigraph) |
 | Two gates, m strips with ≤ r distinct nonzero component patterns each | Deterministic O(L · [1 + log(2 + 504^r/L) + log(1 + mr/L)]), L = ceil(log(2n)) | [Synchronizing components](synchronized-components.md) |
 | Four shared gates with c controller switches and s component switches | Deterministic O(log n · (1 + log(1 + min(c,s)/log(2n)))) | [Two-sided bound](shared-choices.md#8-also-exploit-switches-at-the-controller) |
 | Seven-state controller, k ≤ ceil(log(2n)) components, s changes of swap direction | Deterministic O(log n · (1 + log(1 + s/log(2n)))) | [Shared choices](shared-choices.md) |
@@ -27,8 +28,10 @@ counts all vertices in N. The bit counts are algorithmic upper bounds.
 | Frames sparsifying every log-length window of a recursive hierarchy to constant row degree, from the indexed dictionaries in the note | Nondeterministic O(log² n / log log n) | [Local windows](local-windows.md) |
 
 [Path boundaries](path-boundaries.md) gives a separate open target for
-arbitrary products. A uniform graph rule with polynomially many defects
-on a growing number of factors would suffice for subquadratic space.
+arbitrary products. By [defect compression](defect-compression.md), a
+uniform rule leaving at most W^k defects on m growing factors suffices
+when log(k+2) = o(log m). The [seeded query bound](seeded-queries.md)
+rules out constructions with too few entry probes at short arities.
 
 ## What changed
 

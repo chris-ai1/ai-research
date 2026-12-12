@@ -37,6 +37,10 @@ The explicit bit savings for W = T = n still have order log² n.
 
 ## Reading guide
 
+- [Defect compression](defect-compression.md) replaces the polynomial
+  defect cap by a larger one via path segmentation. [Seeded query
+  bounds](seeded-queries.md) show how many matrix entries the rule
+  must inspect, even with a choice of seeds.
 - [Path boundaries](path-boundaries.md) asks how many words remain after
   toggling both endpoints of graph edges. It gives a sufficient asymptotic
   target and a cut obstruction for constructing the graph.

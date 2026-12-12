@@ -5,6 +5,9 @@ condition for a worst-case asymptotic improvement. The uniform construction
 needed to obtain that improvement remains open. No experiments or Lean
 verification.
 
+Two follow-ups [relax the defect cap](defect-compression.md) and
+[extend the query lower bound to seed search](seeded-queries.md).
+
 ## The combinatorial problem
 
 Take m arbitrary W by W binary matrices and endpoints s,t. Use a word
