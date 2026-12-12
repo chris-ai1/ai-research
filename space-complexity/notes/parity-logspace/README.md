@@ -37,6 +37,9 @@ The explicit bit savings for W = T = n still have order log² n.
 
 ## Reading guide
 
+- [Translation symmetries](translation-symmetry.md) gives a deterministic
+  algorithm for a partially visible binary register. It includes a dense
+  full-rank example, automatic restarts and path-dependent exceptions.
 - [Shared registers](shared-registers.md) gives the general bit accounting
   and improves a [dyadic cut-rank argument](dyadic-rank.md).
 - [Two-way parity walks](two-way-parity.md) reuse vertex addresses.

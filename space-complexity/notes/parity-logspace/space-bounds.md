@@ -6,13 +6,14 @@ The unrestricted target of o(log² n) nondeterministic space is unresolved
 by these arguments.
 
 Throughout, n controls polynomial dimensions and input access, T counts
-layers, W is the width, and logarithms are binary. In the first two
-rows W = T = n, with O(log n) work bits for input access. These two rows
+layers, W is the width, and logarithms are binary. In the two rows with explicit bit counts
+W = T = n, with O(log n) work bits for input access. These two rows
 give upper bounds for the specified binary-workspace algorithms. They
 are not lower bounds or class separations.
 
 | Model or sufficient condition | Upper bound | Argument |
 |---|---|---|
+| q control states and at most p visible register bits in the suffix symmetry test | Deterministic O(log n · (1 + log q + p)) | [Translation symmetries](translation-symmetry.md) |
 | Arbitrary binary matrix product | log² n − log n log log n + O(log n) bits | [Shared registers, §2](shared-registers.md) |
 | Constant branching before path reduction | (log n − log log n)² + O(log n) bits | [Short blocks and shared registers](shared-registers.md) |
 | Ordered parity DAG with maximum dyadic sibling rank R | Deterministic O(log n · log(2+R/log n)) | [Shared registers, §3](shared-registers.md) |
@@ -54,8 +55,8 @@ are not lower bounds or class separations.
   a bound on both shores and on products at the aligned internal nodes.
 * The space statements count temporary registers even when their
   contents are restored. An input addressing convention or a change
-  in configuration encoding can change leading constants in the first
-  two rows. Neither row changes the asymptotic class.
+  in configuration encoding can change leading constants in the two
+  explicit bit counts. Neither row changes the asymptotic class.
 * The next missing step for unrestricted inputs is a global, low-space
   way of obtaining useful coordinates or an alternative structural
   guarantee. A nonconstructive factorization by itself is insufficient.
