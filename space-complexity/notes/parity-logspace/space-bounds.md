@@ -26,6 +26,10 @@ counts all vertices in N. The bit counts are algorithmic upper bounds.
 | A hidden sparse background and well-separated errors of logarithmic transported dimension, with the specified distance and degree conditions | Deterministic O(log n) | [Recovering the split](hidden-split.md) |
 | Frames sparsifying every log-length window of a recursive hierarchy to constant row degree, from the indexed dictionaries in the note | Nondeterministic O(log² n / log log n) | [Local windows](local-windows.md) |
 
+[Path boundaries](path-boundaries.md) gives a separate open target for
+arbitrary products. A uniform graph rule with polynomially many defects
+on a growing number of factors would suffice for subquadratic space.
+
 ## What changed
 
 The unconditional product algorithm stores just the two current block

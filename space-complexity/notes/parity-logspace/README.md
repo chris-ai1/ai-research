@@ -37,6 +37,9 @@ The explicit bit savings for W = T = n still have order log² n.
 
 ## Reading guide
 
+- [Path boundaries](path-boundaries.md) asks how many words remain after
+  toggling both endpoints of graph edges. It gives a sufficient asymptotic
+  target and a cut obstruction for constructing the graph.
 - [Borrowing suspended indices](stack-storage.md) improves the worst-case
   bit bounds for arbitrary products, constant-branching paths and ordered DAGs.
 - [Synchronizing components](synchronized-components.md) gives logspace
