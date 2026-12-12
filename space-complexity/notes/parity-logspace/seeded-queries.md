@@ -4,6 +4,8 @@ Research argument, December 2026. Unrefereed. This strengthens the
 [single-rule bound](path-boundaries.md#a-query-lower-bound-independent-of-how-the-graph-is-drawn).
 It is a lower bound for a query model. It gives no space lower bound.
 
+[Block forcing](block-forcing.md) extends the tradeoff to all growing arities up to W.
+
 ## Result
 
 Let m ≤ W tend to infinity. A rule has S seeds. For each seed and each

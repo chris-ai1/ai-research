@@ -37,6 +37,10 @@ The explicit bit savings for W = T = n still have order log² n.
 
 ## Reading guide
 
+- [Repeated compression](repeated-compression.md) shows that a sublinear
+  exponent of the defect count would suffice given controlled width
+  growth. [Block forcing](block-forcing.md) gives a matching query
+  tradeoff for short and long products with unrestricted memory.
 - [Defect compression](defect-compression.md) replaces the polynomial
   defect cap by a larger one via path segmentation. [Seeded query
   bounds](seeded-queries.md) show how many matrix entries the rule

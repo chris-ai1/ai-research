@@ -30,8 +30,11 @@ counts all vertices in N. The bit counts are algorithmic upper bounds.
 [Path boundaries](path-boundaries.md) gives a separate open target for
 arbitrary products. By [defect compression](defect-compression.md), a
 uniform rule leaving at most W^k defects on m growing factors suffices
-when log(k+2) = o(log m). The [seeded query bound](seeded-queries.md)
-rules out constructions with too few entry probes at short arities.
+when log(k+2) = o(log m). With at most W m^O(1)
+vertices and uniform access across smaller arities, even k = o(m)
+[suffices by repetition](repeated-compression.md). The [seeded query
+tradeoff](block-forcing.md) rules out a fixed polynomial saving below
+W² entry probes per word for these targets.
 
 ## What changed
 

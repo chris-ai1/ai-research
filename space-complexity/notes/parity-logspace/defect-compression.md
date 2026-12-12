@@ -4,6 +4,8 @@ Research argument, December 2026. Unrefereed. This improves the
 [sparse boundary criterion](path-boundaries.md), not the unrestricted
 space upper bound. No experiments or Lean verification.
 
+[Repeated compression](repeated-compression.md) further weakens the defect bound under a width condition.
+
 ## A weaker sufficient condition for all inputs
 
 Use m arbitrary W by W binary matrices and a polynomial-width deterministic
