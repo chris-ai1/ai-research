@@ -13,6 +13,7 @@ are not lower bounds or class separations.
 
 | Model or sufficient condition | Upper bound | Argument |
 |---|---|---|
+| Two gates, m strips with ≤ r distinct nonzero component patterns each | Deterministic O(L · [1 + log(2 + 504^r/L) + log(1 + mr/L)]), L = ceil(log(2n)) | [Synchronizing components](synchronized-components.md) |
 | Four shared gates with c controller switches and s component switches | Deterministic O(log n · (1 + log(1 + min(c,s)/log(2n)))) | [Two-sided bound](shared-choices.md#8-also-exploit-switches-at-the-controller) |
 | Seven-state controller, k ≤ ceil(log(2n)) components, s changes of swap direction | Deterministic O(log n · (1 + log(1 + s/log(2n)))) | [Shared choices](shared-choices.md) |
 | q control states and at most p visible register bits in the suffix symmetry test | Deterministic O(log n · (1 + log q + p)) | [Translation symmetries](translation-symmetry.md) |

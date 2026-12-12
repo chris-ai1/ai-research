@@ -37,6 +37,9 @@ The explicit bit savings for W = T = n still have order log² n.
 
 ## Reading guide
 
+- [Synchronizing components](synchronized-components.md) gives logspace
+  for schedules with few distinct component histories per strip, even
+  when every component switches frequently.
 - [A seven-state controller and two swaps](shared-choices.md) gives a
   proposed ⊕L-complete model with state-independent choices between
   invertible linear maps. Just two fixed pairs of a seven-cycle and
