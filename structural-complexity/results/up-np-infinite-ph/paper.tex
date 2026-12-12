@@ -47,11 +47,12 @@ this question, since a stronger form of unambiguity, in which the
 verifier also identifies an original witness, is known to collapse
 the hierarchy to its second level.
 We construct an oracle \(A\) such that \(\UP^A=\NP^A\) and the polynomial
-hierarchy relative to \(A\) is infinite. The oracle assigns each
-yes-instance a unique certificate whose validity can change as we
-modify the oracle. We prove a restriction lemma that simplifies
-computations querying these certificates while leaving enough oracle
-bits free to separate successive levels.
+hierarchy relative to \(A\) is infinite.
+
+Our main technical contribution is a restriction lemma that
+simultaneously reduces a family of nondeterministic oracle computations
+to decision trees of polynomial depth, even when oracle answers depend
+on earlier computations in the family.
 \end{abstract}
 
 \section{Introduction}
@@ -440,8 +441,9 @@ further erasures that change the answer must touch this list.
 
 Fix a test \(\varphi_g\) and a \emph{base} \(T\subseteq R\) at which
 it rejects. Further erasures \(D\supseteq T\) may change its answer.
-For a decision tree we need every such change to erase one of a few
-rows, since the tree can then find the answer by reading these rows.
+We seek a short list of rows such that changing the answer requires
+erasing a listed row. If none is erased, the answer is unchanged. Otherwise
+we add a newly discovered erasure to \(T\) and repeat.
 A few rows suffice unless the test can be made to accept in many ways
 that do not interfere with each other. We show that, for a suitable
 \(X\), this does not happen (Lemma~\ref{lem:line}).
@@ -495,7 +497,8 @@ outside a set \(J\) of at least \(H\) addresses and one number from
 \(1\) to \(m\) for each address in \(J\). Hence, for fixed \(J\) and
 fixed values outside \(J\), at most \(m^{|J|}\) of the
 \(\prod_{a\in J}|\Omega(a)|\) equally likely completions lie in the
-event, whose probability is therefore at most
+event and produce this particular \(J\). Summing over \(J\) bounds
+the probability of the event by
 \[
   \sum_{|J|\ge H}\prod_{a\in J}\frac{m}{|\Omega(a)|}
   \le \sum_{h\ge H}(m\lambda)^h\le 2^{-H}.
@@ -510,7 +513,9 @@ set of hits of the chosen terms, and for \(a\in J\) take the index of
 the negative query \((a,X(a))\) in the chosen term that hits \(a\).
 Each chosen term has a hit, so \(|J|\ge H\).
 
-\emph{Recovering \(X\).} The next chosen term is the first one whose
+\emph{Recovering \(X\).} At each step the unknown addresses are
+exactly the hits of the terms still to be recovered.
+The next chosen term is the first one whose
 positive guesses are known and correct and whose negative guesses
 have no known match. It qualifies because its own hits cannot be
 positive guesses and the hits of later terms avoid all its addresses.
@@ -747,7 +752,7 @@ at most \(u\), since each path makes at most \(u\) queries.
 Use each open instance \(g=(i,x)\) as a test address with
 \(\Omega(g)=\{0,1\}^{3r(i,x)^2}\). Its test asks whether \(M_i^A\)
 accepts \(x\), again an OR of paths of width at most \(u\).
-Set \(\sigma(i,x)=X(g)\). Then a request \(1\langle i,x,s\rangle\)
+Set \(\sigma'(i,x)=X(g)\). Then a request \(1\langle i,x,s\rangle\)
 to \(A\) asks exactly whether \((g,s)\in A_{X,D}\). All other
 queries through length \(u\) are row queries up to complement, or
 constants. In particular, an instance of rank below \(n\) queries
@@ -757,8 +762,10 @@ only words of length below \(n\), so its answer is the same as for
 Group open instances by rank, with layer \(\ell+1\) covering
 \(n^{2^\ell}\le r<n^{2^{\ell+1}}\) for \(\ell\ge0\). A computation
 of rank \(r\) can query a request of rank \(s\) only if \(3s^2<r\),
-so it looks only into earlier layers. Since \(u=n^c\), including
-the final candidate tests gives just \(t=O_c(1)\) layers.
+so it looks only into earlier layers. The candidate tests form the
+last layer and have no addresses of their own. Thus \(\Gamma\)
+consists of the rows and open instances. Since \(u=n^c\), there
+are only \(t=O_c(1)\) layers in total.
 
 Take \(m=(2u)^{t+1}\) in all rounds, so \(u+\cdots+u^t\le m\).
 There are at most \(2^u\) rows and \(2^u\) candidate tests.
@@ -776,9 +783,9 @@ Again take the OR of paths to the desired output for each outer
 assignment, complementing for a universal block. As the trees read
 only live bits, Lemma~\ref{lem:switch} applies with \(t=1\)
 and \(w=m\). We recover the same depth bound. Each choice of
-erasures sets the live bits of the current round, which are the
-erasures of the round before, hence in the end the open hierarchy
-words.
+erasures sets the current live bits. These encode the preceding
+round's erasures up to complement, so working backwards determines
+all open hierarchy words.
 
 \paragraph{The last unread input.}
 After \(k\) rounds the target is the AND of the bits \(v(y)\) over
