@@ -1,0 +1,61 @@
+# Parity paths: bounds and limitations
+
+Research notes, 12 December 2026. These are mathematical arguments, not
+Lean declarations, experimental findings, or claims of publication priority.
+The unrestricted target of o(log² n) nondeterministic space is unresolved
+by these arguments.
+
+Throughout, n controls polynomial dimensions and input access, T counts
+layers, W is the width, and logarithms are binary. In the first two
+rows W = T = n, with O(log n) work bits for input access. These two rows
+give upper bounds for the specified binary-workspace algorithms. They
+are not lower bounds or class separations.
+
+| Model or sufficient condition | Upper bound | Argument |
+|---|---|---|
+| Arbitrary binary matrix product | log² n − log n log log n + O(log n) bits | [Shared registers, §2](shared-registers.md) |
+| Constant branching before path reduction | (log n − log log n)² + O(log n) bits | [Short blocks and shared registers](shared-registers.md) |
+| Ordered parity DAG with maximum dyadic sibling rank R | Deterministic O(log n · log(2+R/log n)) | [Shared registers, §3](shared-registers.md) |
+| Cancellation depth H and interaction rank R | Nondeterministic O(log n · (1+H+log(2+R/log n))) | [Shared registers, §4](shared-registers.md) |
+| At most d odd endpoints in either direction at every dyadic interval | Deterministic O(log n · log(2+d)) | [Two-way parity](two-way-parity.md) |
+| Constant degrees except at k arbitrary levels of the padded dyadic tree | Deterministic O((1+k) log n) | [Exceptional scales](two-way-parity.md#allowing-exceptional-scales) |
+| A hidden sparse background and well-separated errors of logarithmic transported dimension, with the specified distance and degree conditions | Deterministic O(log n) | [Recovering the split](hidden-split.md) |
+| Frames sparsifying every log-length window of a recursive hierarchy to constant row degree, from the indexed dictionaries in the note | Nondeterministic O(log² n / log log n) | [Local windows](local-windows.md) |
+
+## What changed
+
+1. The transfer recursion charges for the number of **chunks** in a
+   rank factorization. It can act on a whole logarithmic-size chunk
+   using three registers shared across the stack. For R = O(log n)
+   this removes the previous log log n overhead.
+2. The two-way walk solves a different problem. It stores a single
+   vertex address and returns by port number. A reversible trip alone
+   would not suffice, since we still need to compare two destinations.
+   The comparison proof explains how to do that with constant suspended
+   control, including when a lower call needs all the same scratch.
+   An adaptive bottom-up pass charges each level separately, so a
+   few dense levels do not force the worst-case bound throughout.
+3. The hidden-split algorithm combines that walk with a code-based
+   reconstruction of matrices from individual entries. Its partial-solver
+   version always verifies the properties needed for a correct output.
+   Distance is used to guarantee recovery, not to justify blindly trusting
+   a recovered matrix.
+4. The window algorithm permits independent input-dependent changes
+   of basis at different scales. Its endpoint counting argument rules
+   out a general construction based on strictly local dictionaries.
+
+## Checks worth prioritizing in an independent review
+
+* The rank-factor cost depends on the uniform extraction proof in
+  [dyadic ranks](dyadic-rank.md). The unconditional layered product
+  proof and the two-way walk do not depend on that extraction.
+* The hidden-split proof can use the generator-span checkpoint directly,
+  independently of the rank-factor algorithm. The two-way walk needs
+  a bound on both shores and on products at the aligned internal nodes.
+* The space statements count temporary registers even when their
+  contents are restored. An input addressing convention or a change
+  in configuration encoding can change leading constants in the first
+  two rows. Neither row changes the asymptotic class.
+* The next missing step for unrestricted inputs is a global, low-space
+  way of obtaining useful coordinates or an alternative structural
+  guarantee. A nonconstructive factorization by itself is insufficient.

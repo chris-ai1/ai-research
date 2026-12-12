@@ -1,0 +1,936 @@
+diff --git a/CslibFrontier.lean b/CslibFrontier.lean
+index 4c7e498061..5e7c53fcc6 100644
+--- a/CslibFrontier.lean
++++ b/CslibFrontier.lean
+@@ -4663,6 +4663,7 @@ public import CslibFrontier.Computability.Complexity.Classes.Space.Nonblank
+ public import CslibFrontier.Algorithms.WordRAM.RadixSort.Deduplicate
+ public import CslibFrontier.Computability.Complexity.Classes.LogSpace.Randomized
+ public import CslibFrontier.Computability.Complexity.Classes.Hierarchy.AdviceTimePoly
++public import CslibFrontier.Computability.BranchingProgram.ParityCheckpoint
+ public import CslibFrontier.GameTheory.LoadBalancing.RelatedMixedPoA
+ public import CslibFrontier.Algorithms.WordRAM.MatrixMultiplication.Schonhage.BoxProduct.Resources
+ public import CslibFrontier.Computability.Circuit.Arithmetic.VandermondeCuts.NoPorts
+diff --git a/CslibFrontier/Computability/BranchingProgram/ParityCheckpoint.lean b/CslibFrontier/Computability/BranchingProgram/ParityCheckpoint.lean
+new file mode 100644
+index 0000000000..cfff6a12a7
+--- /dev/null
++++ b/CslibFrontier/Computability/BranchingProgram/ParityCheckpoint.lean
+@@ -0,0 +1,210 @@
++/-
++Copyright (c) 2026 Christian Reitwiessner. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Christian Reitwiessner
++-/
++
++module
++-- upstream: candidate
++
++public import CslibFrontier.Init
++public import Mathlib.Algebra.Polynomial.OfFn
++public import Mathlib.FieldTheory.Finite.GaloisField
++public import Mathlib.LinearAlgebra.Matrix.Rank
++import Mathlib.LinearAlgebra.Matrix.ToLin
++
++/-!
++# Exact checkpoints for parity matrix products
++
++An original construction for products of low-rank binary transition matrices. A checkpoint
++stores a field point and the evaluation of the current parity vector there. To recover one
++coordinate, search for a binary linear functional that works on every row of the last matrix.
++The tests involve only that matrix, even if the prefix producing the vector is very long.
++
++The rank bound guarantees a passing point by counting roots. Soundness only needs the row
++tests. These are algebraic statements, without a Turing-machine space bound.
++-/
++
++public section
++
++namespace Cslib.BranchingPrograms.ParityCheckpoint
++
++open Polynomial Matrix Module
++
++variable {w : ℕ} {K : Type} [Field K] [Algebra (ZMod 2) K]
++
++/-- View the bits in increasing coordinate order as polynomial coefficients. -/
++noncomputable def sketch (a : K) : (Fin w → ZMod 2) →ₗ[ZMod 2] K :=
++  (aeval a).toLinearMap.comp (ofFn w)
++
++/-- The decoder for coordinate `j` is checked independently on all rows of `M`. -/
++def Checks (M : Matrix (Fin w) (Fin w) (ZMod 2)) (a : K) (j : Fin w)
++    (d : K →ₗ[ZMod 2] ZMod 2) : Prop :=
++  ∀ i, d (sketch a (M.row i)) = M i j
++
++private theorem exists_injective_point [Fintype K] (S : Submodule (ZMod 2) (Fin w → ZMod 2))
++    (h : 2 ^ finrank (ZMod 2) S * w < Fintype.card K) :
++    ∃ a : K, ((sketch a).comp S.subtype).ker = ⊥ := by
++  classical
++  let p (v : S) := (ofFn w v.val).map (algebraMap (ZMod 2) K)
++  let bad (v : S) := (p v).roots.toFinset
++  have bound (v : S) : (bad v).card ≤ w := by
++    refine (Multiset.toFinset_card_le _).trans ((card_roots' _).trans (natDegree_map_le.trans ?_))
++    by_cases hw : 1 ≤ w
++    · exact (ofFn_natDegree_lt hw v.val).le
++    · have : w = 0 := by omega
++      subst w
++      simp
++  have small : (Finset.univ.biUnion bad).card < (Finset.univ : Finset K).card := by
++    refine lt_of_le_of_lt (Finset.card_biUnion_le.trans
++      (Finset.sum_le_sum (fun v _ => bound v))) ?_
++    simpa [Module.card_eq_pow_finrank (K := ZMod 2) (V := S), ZMod.card] using h
++  obtain ⟨a, _, ha⟩ := Finset.exists_mem_notMem_of_card_lt_card small
++  refine ⟨a, LinearMap.ker_eq_bot'.mpr fun v hv => ?_⟩
++  by_contra hn
++  have hp : p v ≠ 0 := Polynomial.map_ne_zero fun he =>
++    hn (Subtype.ext (injective_ofFn w (he.trans (ofFn_zero w).symm)))
++  apply ha
++  refine Finset.mem_biUnion.mpr ⟨v, Finset.mem_univ _, ?_⟩
++  unfold bad
++  rw [Multiset.mem_toFinset, mem_roots hp, IsRoot.def]
++  change eval a ((ofFn w v.val).map _) = 0
++  rw [eval_map]
++  exact hv
++
++/-- A single point works for all output coordinates. Each coordinate may use its own
++functional, which can be searched for afresh whenever that coordinate is needed. -/
++theorem exists_checked_point [Finite K] (M : Matrix (Fin w) (Fin w) (ZMod 2))
++    (h : 2 ^ M.rank * w < Nat.card K) :
++    ∃ a : K, ∀ j, ∃ d, Checks M a j d := by
++  let := Fintype.ofFinite K
++  rw [Nat.card_eq_fintype_card] at h
++  let S := Submodule.span (ZMod 2) (Set.range M.row)
++  obtain ⟨a, ha⟩ := exists_injective_point (K := K) S (by
++    simpa only [S, M.finrank_span_range_row] using h)
++  obtain ⟨g, hg⟩ := LinearMap.exists_leftInverse_of_injective _ ha
++  refine ⟨a, fun j => ⟨(LinearMap.proj j).comp (S.subtype.comp g), fun i => ?_⟩⟩
++  let v : S := ⟨M.row i, Submodule.subset_span (Set.mem_range_self i)⟩
++  have eq : g (sketch a (M.row i)) = v := LinearMap.congr_fun hg v
++  exact congrArg (fun z : S => z.val j) eq
++
++/-- Passing the local tests suffices for exact recovery on every incoming vector, even
++for a matrix outside the rank promise. -/
++theorem Checks.decode {M : Matrix (Fin w) (Fin w) (ZMod 2)} {a : K} {j : Fin w}
++    {d : K →ₗ[ZMod 2] ZMod 2} (hd : Checks M a j d) (v : Fin w → ZMod 2) :
++    d (sketch a (v ᵥ* M)) = (v ᵥ* M) j := by
++  have he : Submodule.span (ZMod 2) (Set.range M.row) ≤
++      LinearMap.ker (d.comp (sketch a) - LinearMap.proj j) := by
++    apply Submodule.span_le.mpr
++    rintro _ ⟨i, rfl⟩
++    exact LinearMap.mem_ker.mpr (sub_eq_zero.mpr (hd i))
++  rw [← range_vecMulLinear] at he
++  exact sub_eq_zero.mp (LinearMap.mem_ker.mp (he ⟨v, rfl⟩))
++
++/-- A passing point needs at least as many bits as the rank. This limits the method even
++when arbitrary linear decoders are available. -/
++theorem rank_le_of_checks [Module.Finite (ZMod 2) K]
++    {M : Matrix (Fin w) (Fin w) (ZMod 2)} {a : K}
++    (h : ∀ j, ∃ d, Checks M a j d) : M.rank ≤ finrank (ZMod 2) K := by
++  rw [← M.finrank_span_range_row, ← range_vecMulLinear]
++  apply LinearMap.finrank_le_finrank_of_injective
++    (f := (sketch a).comp M.vecMulLinear.range.subtype)
++  apply LinearMap.ker_eq_bot.mp
++  apply LinearMap.ker_eq_bot'.mpr
++  rintro ⟨_, v, rfl⟩ hv
++  apply Subtype.ext
++  funext j
++  obtain ⟨d, hd⟩ := h j
++  change sketch a (v ᵥ* M) = 0 at hv
++  exact (hd.decode v).symm.trans ((congrArg d hv).trans (map_zero d))
++
++private noncomputable def search {α : Type} [Finite α] [Zero α] (p : α → Prop) : α := by
++  classical
++  letI := Fintype.ofFinite α
++  exact ((Finset.univ (α := α)).toList.find? (fun x => decide (p x))).getD 0
++
++private theorem search_spec {α : Type} [Finite α] [Zero α] {p : α → Prop}
++    (h : ∃ x, p x) : p (search p) := by
++  classical
++  let := Fintype.ofFinite α
++  unfold search
++  cases he : (Finset.univ (α := α)).toList.find? (fun x => decide (p x)) with
++  | none =>
++    obtain ⟨x, hx⟩ := h
++    exact False.elim (List.find?_eq_none.mp he x (by simp) (decide_eq_true hx))
++  | some x =>
++    have hx := List.find?_some he
++    exact of_decide_eq_true hx
++
++variable [Finite K]
++
++local instance : Finite (K →ₗ[ZMod 2] ZMod 2) :=
++  Finite.of_injective (fun d : K →ₗ[ZMod 2] ZMod 2 => ⇑d) DFunLike.coe_injective
++
++/-- Search the field for a point admitting a decoder in every coordinate.
++The default zero outside the promise is not a failure signal. -/
++noncomputable def point (K : Type) [Field K] [Algebra (ZMod 2) K] [Finite K]
++    (M : Matrix (Fin w) (Fin w) (ZMod 2)) : K :=
++  search fun a => ∀ j, ∃ d, Checks M a j d
++
++/-- Given the checkpoint after `M`, process the remaining blocks and return coordinate `j`.
++Each summand uses one decoded bit and a single row of the next block. The finite searches
++specify the mathematics of the algorithm, without fixing a representation or enumeration. -/
++noncomputable def readProduct (j : Fin w) (M : Matrix (Fin w) (Fin w) (ZMod 2)) (z : K)
++    (tail : List (Matrix (Fin w) (Fin w) (ZMod 2))) : ZMod 2 :=
++  let bit := fun i => (search (Checks M (point K M) i)) z
++  match tail with
++  | [] => bit j
++  | N :: rest =>
++    readProduct j N (∑ i, bit i • sketch (point K N) (N.row i)) rest
++
++/-- Iterating the local searches gives the exact output bit of an arbitrary length product.
++No factorization, preselected points or decoders are inputs. -/
++theorem readProduct_eq (j : Fin w) (M : Matrix (Fin w) (Fin w) (ZMod 2))
++    (v : Fin w → ZMod 2) (tail : List (Matrix (Fin w) (Fin w) (ZMod 2)))
++    (h : ∀ N ∈ M :: tail, 2 ^ N.rank * w < Nat.card K) :
++    readProduct j M (sketch (point K M) (v ᵥ* M)) tail = (v ᵥ* (M :: tail).prod) j := by
++  induction tail generalizing M v
++  all_goals
++    have pass : ∀ i, ∃ d, Checks M (point K M) i d :=
++      search_spec (exists_checked_point M (h M List.mem_cons_self))
++    have bit (i : Fin w) :
++        (search (Checks M (point K M) i)) (sketch (point K M) (v ᵥ* M)) = (v ᵥ* M) i :=
++      (show Checks M (point K M) i _ from search_spec (pass i)).decode v
++    rw [readProduct]
++    simp only [bit, List.prod_cons, List.prod_nil, mul_one]
++  rename_i N rest ih
++  have step : (∑ i, (v ᵥ* M) i • sketch (point K N) (N.row i)) =
++      sketch (point K N) ((v ᵥ* M) ᵥ* N) := by
++    rw [vecMul_eq_sum (v ᵥ* M) N, map_sum]
++    simp [Matrix.row]
++  rw [step, ih N (v ᵥ* M) (fun A ha => h A (List.mem_cons_of_mem _ ha)),
++    vecMul_vecMul, List.prod_cons]
++
++/-- A rank bound `r` permits a field with `r + log₂ w + 1` bits per point. There are exactly
++as many candidate binary linear functionals per coordinate as field elements. -/
++theorem checkpoint_budget (M : Matrix (Fin w) (Fin w) (ZMod 2)) {r : ℕ} (hr : M.rank ≤ r) :
++    let k := r + (w.log2 + 1)
++    let F := GaloisField 2 k
++    Nat.card F = 2 ^ k ∧ Nat.card (F →ₗ[ZMod 2] ZMod 2) = 2 ^ k ∧
++      2 ^ M.rank * w < Nat.card F := by
++  let k := r + (w.log2 + 1)
++  have hk : k ≠ 0 := by unfold k; omega
++  have hc := GaloisField.card 2 k hk
++  refine ⟨hc, ?_, ?_⟩
++  · change Nat.card (GaloisField 2 k →ₗ[ZMod 2] ZMod 2) = 2 ^ k
++    rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Module.finrank_linearMap,
++      GaloisField.finrank 2 hk, Module.finrank_self, mul_one, Nat.card_eq_fintype_card, ZMod.card]
++  · change 2 ^ M.rank * w < Nat.card (GaloisField 2 k)
++    rw [hc, show k = r + (w.log2 + 1) from rfl, pow_add]
++    exact lt_of_le_of_lt (Nat.mul_le_mul_right w (Nat.pow_le_pow_right (by decide) hr))
++      (Nat.mul_lt_mul_of_pos_left Nat.lt_log2_self (by positivity))
++
++-- Even the two-dimensional identity cannot be decoded from one bit.
++private example (a : ZMod 2) :
++    ¬ ∀ j, ∃ d, Checks (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) a j d := by
++  intro h
++  have := rank_le_of_checks h
++  simp at this
++
++end Cslib.BranchingPrograms.ParityCheckpoint
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/UniformNC/GapL.lean b/CslibFrontier/Computability/Circuit/Boolean/UniformNC/GapL.lean
+index b3c6e414cd..54e2c72c9b 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/UniformNC/GapL.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/UniformNC/GapL.lean
+@@ -1,7 +1,7 @@
+ /-
+ Copyright (c) 2026 Samuel Schlesinger. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+-Authors: Samuel Schlesinger
++Authors: Samuel Schlesinger, Christian Reitwiessner
+ -/
+
+ module
+@@ -10,6 +10,7 @@ module
+ public import CslibFrontier.Init
+ public import CslibFrontier.Computability.Circuit.Boolean.UniformNC
+ public import CslibFrontier.Computability.Complexity.Classes.LogSpace.GapL
++public import CslibFrontier.Computability.Complexity.Classes.LogSpace.Modular
+ import CslibFrontier.Computability.Circuit.Boolean.UniformNC.IntegerMatrixPowering
+ import CslibFrontier.Computability.Circuit.Boolean.UniformNC.MatrixSquaring
+ import CslibFrontier.Computability.Circuit.Boolean.UniformNC.NondeterministicLogSpace
+@@ -26,7 +27,7 @@ import CslibFrontier.Tactic.NatLog
+ import Mathlib.Data.Nat.Size
+
+ /-!
+-# Borodin–Cook–Pippenger simulation `PL ⊆ L`-uniform `NC²`
++# Logspace-uniform NC² simulations of PL and parity logspace
+
+ Proves the unconditional parallel complexity upper bound **`PL ⊆ L`-uniform `NC²`** and its
+ Borodin–Cook–Pippenger deterministic space corollary **`PL ⊆ DSPACE((log₂ n)²)`** on native
+@@ -64,8 +65,15 @@ Given `A ∈ PL encBits`, `Cslib.Complexity.mem_PL_iff_exists_SharpL` (Allender
+    Hence `IntMatPow.matPowCircuit` decides `2 ^ (T + 1) ≤ filteredSum ↔ f₂'(w) ≤ f₁(w) ↔ w ∈ A`
+    in `L`-uniform `NC²`.
+
++For parity logspace we give a direct adaptation of this argument. Take the second count
++to be zero. The offset `2 ^ (T + 1)` is even, so the low bit of the same filtered sum
++is exactly the parity of the first count. Selecting this wire preserves the depth bound
++and the logspace construction of the circuit description.
++
+ ## Main results
+
++* `Cslib.Circuits.Boolean.ModL_two_subset_LUniformNC_two` gives `⊕L ⊆ L`-uniform `NC²`.
++* `Cslib.Circuits.Boolean.ModL_two_subset_DSPACE_log2_sq` gives `⊕L ⊆ DSPACE((log₂ n)²)`.
+ * `Cslib.Circuits.Boolean.PL_subset_LUniformNC_two`: **`PL ⊆ L`-uniform `NC²`**.
+ * `Cslib.Circuits.Boolean.PL_subset_DSPACE_log2_sq`: **`PL ⊆ DSPACE((log₂ n)²)`** (via Borodin's
+   simulation).
+@@ -1762,9 +1770,14 @@ private noncomputable def gapLAcceptRow (n v : ℕ) : Bool :=
+   let V₂ := gapV2 (k₂ := k₂) (S₂ := S₂) b₂ c₂ n
+   decide (1 ≤ v ∧ v < 1 + V₁) || decide (v = 1 + V₁ + V₂)
+
+-/-- The `PL` integer matrix-powering De Morgan circuit family on inputs of length `n`. -/
+-private noncomputable def gapLCircuit (n : ℕ) : Circuit signature n 1 :=
+-  matPowCircuit n
++private def gapTest (mode : Readout) (a b : ℕ) : Prop :=
++  match mode with
++  | .threshold => b ≤ a
++  | .parity => a % 2 ≠ b % 2
++
++/-- The shared integer matrix-powering De Morgan circuit family on inputs of length `n`. -/
++private noncomputable def gapLCircuit (mode : Readout) (n : ℕ) : Circuit signature n 1 :=
++  matPowCircuit mode n
+     (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n)
+     (gapHorizon d n)
+     (gapLBaseBitGate M₁ M₂ b₁ b₂ c₁ c₂ n)
+@@ -1773,7 +1786,7 @@ private noncomputable def gapLCircuit (n : ℕ) : Circuit signature n 1 :=
+     (gapStart_lt (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n)
+     (baseBitGateWf_gapLBaseBitGate M₁ M₂ b₁ b₂ c₁ c₂ n)
+
+-private theorem eval_gapLCircuit_eq_true_iff {n : ℕ} (x : BitString n)
++private theorem eval_gapLCircuit_eq_true_iff (mode : Readout) {n : ℕ} (x : BitString n)
+     (hs₁ : (binarizeCTM M₁ b₁).toNTM.RunsInSpace (List.ofFn x)
+       (c₁ * (Nat.log2 (List.ofFn x).length + 1)))
+     (hs₂ : (binarizeCTM M₂ b₂).toNTM.RunsInSpace (List.ofFn x)
+@@ -1782,11 +1795,12 @@ private theorem eval_gapLCircuit_eq_true_iff {n : ℕ} (x : BitString n)
+       (Cfg.init (binarizeCTM M₁ b₁).initial (List.ofFn x)))
+     (hh₂ : (binarizeCTM M₂ b₂).HaltsWithin (polyClock d n)
+       (Cfg.init (binarizeCTM M₂ b₂).initial (List.ofFn x))) :
+-    (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d n).eval interpretation x 0 = true ↔
+-      (binarizeCTM M₂ b₂).acceptCount (polyClock d n)
+-        (Cfg.init (binarizeCTM M₂ b₂).initial (List.ofFn x)) ≤
+-      (binarizeCTM M₁ b₁).acceptCount (polyClock d n)
+-        (Cfg.init (binarizeCTM M₁ b₁).initial (List.ofFn x)) := by
++    (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d mode n).eval interpretation x 0 = true ↔
++      gapTest mode
++        ((binarizeCTM M₁ b₁).acceptCount (polyClock d n)
++          (Cfg.init (binarizeCTM M₁ b₁).initial (List.ofFn x)))
++        ((binarizeCTM M₂ b₂).acceptCount (polyClock d n)
++          (Cfg.init (binarizeCTM M₂ b₂).initial (List.ofFn x))) := by
+   set B₁ := gapRadix1 (S₁ := S₁) b₁ c₁ n
+   set B₂ := gapRadix2 (S₂ := S₂) b₂ c₂ n
+   set V₁ := gapV1 (k₁ := k₁) (S₁ := S₁) b₁ c₁ n
+@@ -1856,7 +1870,7 @@ private theorem eval_gapLCircuit_eq_true_iff {n : ℕ} (x : BitString n)
+     intro u
+     rw [Finset.sum_congr rfl fun v _ => hmat_entry u v]
+     exact combMat_row_sum_le hrow₁ hrow₂ s₁ s₂ u
+-  have hev := eval_matPowCircuit_eq_true_iff n
++  have hev := eval_matPowCircuit_eq_true_iff mode n
+     (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n)
+     (gapHorizon d n) (gapLBaseBitGate M₁ M₂ b₁ b₂ c₁ c₂ n)
+     (gapLAcceptRow (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n) 0
+@@ -1925,22 +1939,25 @@ private theorem eval_gapLCircuit_eq_true_iff {n : ℕ} (x : BitString n)
+       exact sum_accMat_pow_succ_eq_acceptCount M₂ b₂ c₂ hsw hhw
+     exact hgen (List.ofFn x) n hlen hs₂ hh₂
+   rw [hsum1, hsum2] at hcomb_id
+-  omega
++  -- The complement sink adds an even offset, invisible to the low bit.
++  rw [pow_succ 2 (polyClock d n)] at hcomb_id ⊢
++  cases mode <;> simp only [Readout.accepts, gapTest] <;> omega
+
+-private theorem depth_gapLCircuit_le :
+-    ∃ K : ℕ, ∀ n : ℕ, (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d n).depth ≤ K * (Nat.log 2 n + 1) ^ 2 := by
++private theorem depth_gapLCircuit_le (mode : Readout) :
++    ∃ K : ℕ, ∀ n : ℕ, (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d mode n).depth ≤
++      K * (Nat.log 2 n + 1) ^ 2 := by
+   set E₁ := radixExponent (BinarizeState S₁ b₁) c₁ * Fintype.card (Register k₁)
+   set E₂ := radixExponent (BinarizeState S₂ b₂) c₂ * Fintype.card (Register k₂)
+   set E := max E₁ E₂
+   set P := max (2 * E + 4) (2 * d + 6)
+   refine ⟨(2 * P + 1) * (14 * (2 * P) + 8) + 2, fun n => ?_⟩
+-  have hd : (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d n).depth ≤
++  have hd : (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d mode n).depth ≤
+       (Nat.size (gapHorizon d n) + 1) *
+         (12 * Nat.size
+             (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n *
+               (gapHorizon d n + 1)) +
+           2 * Nat.size (gapHorizon d n + 1) + 8) + 2 :=
+-    depth_matPowCircuit_le n
++    depth_matPowCircuit_le mode n
+       (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n)
+       (gapHorizon d n) (gapLBaseBitGate M₁ M₂ b₁ b₂ c₁ c₂ n)
+       (gapLAcceptRow (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n) 0
+@@ -2180,9 +2197,9 @@ private theorem gapLGateCode_inSpace :
+     (acceptRow := gapLAcceptRow (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂)
+     hn hV hT (budget_const 0) hi hbase hacc
+
+-private theorem computableInLogSpace_gapLCircuit :
++private theorem computableInLogSpace_gapLCircuit (mode : Readout) :
+     ComputableInLogSpace
+-      (fun n => (⟨n, gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d n⟩ : Σ n, Circuit signature n 1))
++      (fun n => (⟨n, gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d mode n⟩ : Σ n, Circuit signature n 1))
+       encUnary (encCircuit 1) := by
+   have hn := fst' encStepIn_pair_inSpace
+   have hB1 := radix_budget (radixExponent (BinarizeState S₁ b₁) c₁) hn
+@@ -2198,8 +2215,8 @@ private theorem computableInLogSpace_gapLCircuit :
+         (budget_natPow (budget_natMul (budget_const 2) (budget_natAdd hn (budget_const 1))) d))
+       (budget_const 2)
+   have hnumG := totalGates_inSpace hV hT
+-  have houtW := outWire_inSpace hn hV hT
+-  have hcode : ∀ n, (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d n).code =
++  have houtW := outWire_inSpace mode hn hV hT
++  have hcode : ∀ n, (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d mode n).code =
+       ((List.range (totalGates
+           (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n)
+           (gapHorizon d n))).map
+@@ -2208,24 +2225,24 @@ private theorem computableInLogSpace_gapLCircuit :
+           (gapHorizon d n)
+           (gapLBaseBitGate M₁ M₂ b₁ b₂ c₁ c₂ n)
+           (gapLAcceptRow (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n) 0),
+-       [outWire n
++       [outWire mode n
+           (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n)
+           (gapHorizon d n)]) :=
+-    fun n => code_matPowCircuit n
++    fun n => code_matPowCircuit mode n
+       (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n)
+       (gapHorizon d n)
+       (gapLBaseBitGate M₁ M₂ b₁ b₂ c₁ c₂ n)
+       (gapLAcceptRow (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n) 0
+       (gapStart_lt (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n)
+       (baseBitGateWf_gapLBaseBitGate M₁ M₂ b₁ b₂ c₁ c₂ n)
+-  exact computableInLogSpace_encCircuit (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d)
++  exact computableInLogSpace_encCircuit (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d mode)
+     (fun n => totalGates
+       (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n) (gapHorizon d n))
+     (fun n i => gateCode n
+       (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n) (gapHorizon d n)
+       (gapLBaseBitGate M₁ M₂ b₁ b₂ c₁ c₂ n)
+       (gapLAcceptRow (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n) 0 i)
+-    (fun n => outWire n
++    (fun n => outWire mode n
+       (gapVerts (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂) b₁ b₂ c₁ c₂ n) (gapHorizon d n))
+     hcode
+     (polynomiallyBounded_gapLTotalGates (k₁ := k₁) (k₂ := k₂) (S₁ := S₁) (S₂ := S₂)
+@@ -2241,24 +2258,21 @@ private theorem polyClock_mono_exp {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂) (n :
+   dsimp only [polyClock]
+   exact Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by omega) hd)
+
+-/-- **Unbounded-error probabilistic logspace lies in `L`-uniform `NC²`: `PL ⊆ L`-uniform `NC²`**
+-[BorodinCookPippenger1983, Section 5], [AllenderOgihara1996, Proposition 3],
+-[Vollmer1999, Chapter 4]. -/
+-theorem PL_subset_LUniformNC_two : PL encBits ⊆ LogspaceUniformNC 2 := by
+-  intro A hA
++private theorem uniformNC_two_of_gapTest (mode : Readout) {A : Set (List Bool)}
++    {f₁ f₂ : List Bool → ℕ} (hf₁ : f₁ ∈ SharpL encBits) (hf₂ : f₂ ∈ SharpL encBits)
++    (hiff : ∀ w, w ∈ A ↔ gapTest mode (f₁ w) (f₂ w)) :
++    A ∈ LogspaceUniformNC 2 := by
+   classical
+   let L : Language Bool := A
+-  obtain ⟨f₁, hf₁, f₂, hf₂, hiff⟩ := mem_PL_iff_exists_SharpL.1 hA
+-  have hf₂' : (f₂ + 1) ∈ SharpL encBits := SharpL.add_mem hf₂ SharpL.one_mem
+   obtain ⟨k₁, S₁, _, M₁, b₁, c₁, d₁, hM₁⟩ := exists_binarized_polyClock_of_mem_SharpL hf₁
+-  obtain ⟨k₂, S₂, _, M₂, b₂, c₂, d₂, hM₂⟩ := exists_binarized_polyClock_of_mem_SharpL hf₂'
++  obtain ⟨k₂, S₂, _, M₂, b₂, c₂, d₂, hM₂⟩ := exists_binarized_polyClock_of_mem_SharpL hf₂
+   let d := max d₁ d₂
+-  obtain ⟨K, hK⟩ := depth_gapLCircuit_le M₁ M₂ b₁ b₂ c₁ c₂ d
+-  refine ⟨gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d,
+-    computableInLogSpace_gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d, K, fun n => ⟨fun x => ?_, hK n⟩⟩
++  obtain ⟨K, hK⟩ := depth_gapLCircuit_le M₁ M₂ b₁ b₂ c₁ c₂ d mode
++  refine ⟨gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d mode,
++    computableInLogSpace_gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d mode, K, fun n => ⟨fun x => ?_, hK n⟩⟩
+   funext j
+   fin_cases j
+-  change (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d n).eval interpretation x 0 = L.slice n x
++  change (gapLCircuit M₁ M₂ b₁ b₂ c₁ c₂ d mode n).eval interpretation x 0 = L.slice n x
+   have hw_len : (List.ofFn x).length = n := List.length_ofFn (f := x)
+   obtain ⟨hs₁, hh₁_d1, hc₁_d1⟩ := hM₁ (List.ofFn x)
+   obtain ⟨hs₂, hh₂_d2, hc₂_d2⟩ := hM₂ (List.ofFn x)
+@@ -2273,14 +2287,30 @@ theorem PL_subset_LUniformNC_two : PL encBits ⊆ LogspaceUniformNC 2 := by
+       (Cfg.init (binarizeCTM M₁ b₁).initial (List.ofFn x)) = f₁ (List.ofFn x) :=
+     (hh₁_d1.branchCount_eq hd1 _).trans hc₁_d1
+   have hc₂ : (binarizeCTM M₂ b₂).acceptCount (polyClock d n)
+-      (Cfg.init (binarizeCTM M₂ b₂).initial (List.ofFn x)) = f₂ (List.ofFn x) + 1 :=
++      (Cfg.init (binarizeCTM M₂ b₂).initial (List.ofFn x)) = f₂ (List.ofFn x) :=
+     (hh₂_d2.branchCount_eq hd2 _).trans hc₂_d2
+-  rw [Bool.eq_iff_iff, eval_gapLCircuit_eq_true_iff M₁ M₂ b₁ b₂ c₁ c₂ d x hs₁ hs₂ hh₁ hh₂,
++  rw [Bool.eq_iff_iff, eval_gapLCircuit_eq_true_iff M₁ M₂ b₁ b₂ c₁ c₂ d mode x hs₁ hs₂ hh₁ hh₂,
+     hc₁, hc₂, Language.slice_eq_true_iff]
+-  have h := hiff (List.ofFn x)
+-  change (f₂ (List.ofFn x) + 1 ≤ f₁ (List.ofFn x)) ↔ List.ofFn x ∈ A
+-  rw [h]
+-  omega
++  exact (hiff _).symm
++
++/-- **Unbounded-error probabilistic logspace lies in `L`-uniform `NC²`: `PL ⊆ L`-uniform `NC²`**
++[BorodinCookPippenger1983, Section 5], [AllenderOgihara1996, Proposition 3],
++[Vollmer1999, Chapter 4]. -/
++theorem PL_subset_LUniformNC_two : PL encBits ⊆ LogspaceUniformNC 2 := by
++  intro A hA
++  obtain ⟨f₁, hf₁, f₂, hf₂, hiff⟩ := mem_PL_iff_exists_SharpL.1 hA
++  exact uniformNC_two_of_gapTest .threshold hf₁ (SharpL.add_mem hf₂ SharpL.one_mem) hiff
++
++/-- Parity logspace has logspace-uniform quadratic-logarithmic depth circuits.
++Read the low bit of the combined count with a zero second machine. -/
++theorem ModL_two_subset_LUniformNC_two : ModL 2 encBits ⊆ LogspaceUniformNC 2 := by
++  rintro A ⟨f, hf, hiff⟩
++  exact uniformNC_two_of_gapTest .parity hf SharpL.zero_mem hiff
++
++/-- Native parity logspace on binary words is decidable in deterministic log-squared space. -/
++theorem ModL_two_subset_DSPACE_log2_sq :
++    ModL 2 encBits ⊆ DSPACE encBits fun n => Nat.log2 n ^ 2 :=
++  ModL_two_subset_LUniformNC_two.trans (LogspaceUniformNC_subset_DSPACE_log2_pow (by omega))
+
+ /-- **`PL ⊆ DSPACE((log₂ n)²)`** (Borodin–Cook–Pippenger deterministic space simulation
+ [BorodinCookPippenger1983, Section 5]). -/
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/UniformNC/IntegerMatrixPowering.lean b/CslibFrontier/Computability/Circuit/Boolean/UniformNC/IntegerMatrixPowering.lean
+index 2a4cf844fc..b7044eb4fe 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/UniformNC/IntegerMatrixPowering.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/UniformNC/IntegerMatrixPowering.lean
+@@ -1,7 +1,7 @@
+ /-
+ Copyright (c) 2026 Samuel Schlesinger. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+-Authors: Samuel Schlesinger
++Authors: Samuel Schlesinger, Christian Reitwiessner
+ -/
+
+ module
+@@ -29,7 +29,8 @@ Given `n` input wires, `V ≥ 1` vertices, a horizon `T ≥ 1`, and a depth-1 in
+ specification `baseBitGate u v b` (`b ∈ {0, 1}`) encoding a `V × V` integer matrix
+ `A(x)[u, v] ∈ {0, 1, 2}` whose row sums are at most `2`, this module constructs a fan-in-2
+ De Morgan circuit `Cslib.Circuits.Boolean.IntMatPow.matPowCircuit` deciding whether the filtered
+-row sum `∑_{v : acceptRow v} (A(x)^T)[start, v]` is at least `2 ^ (T - 1)`.
++row sum `∑_{v : acceptRow v} (A(x)^T)[start, v]` is at least `2 ^ (T - 1)` or is odd,
++depending on the selected output wire.
+
+ Since every row sum of `A(x)^t` is at most `2 ^ t`, working in exact unsigned `W`-bit binary
+ arithmetic with `W = T + 1` avoids all modular overflow (`2 ^ T < 2 ^ W`), eliminating rational
+@@ -69,7 +70,7 @@ linear-workspace `ComputableInSpace` certificates ready for
+ * `Cslib.Circuits.Boolean.IntMatPow.depth_matPowCircuit_le`:
+   depth `≤ (Nat.size T + 1) * (12 * Nat.size (V * (T + 1)) + 2 * Nat.size (T + 1) + 8) + 2`.
+ * `Cslib.Circuits.Boolean.IntMatPow.eval_matPowCircuit_eq_true_iff`: exact equivalence with
+-  `2 ^ (T - 1) ≤ ∑ v : Fin V, if acceptRow v.val then (A ^ T) ⟨start, hstart⟩ v else 0`.
++  the selected threshold or parity predicate on the filtered sum.
+ * `Cslib.Circuits.Boolean.IntMatPow.totalGates_inSpace`, `outWire_inSpace`, `gateCode_inSpace`:
+   linear-workspace certificates for `L`-uniformity via
+   `MatrixSquaring.computableInLogSpace_encCircuit`.
+@@ -399,9 +400,6 @@ private def threshIdx (V T : ℕ) : ℕ :=
+ horizon `T` (word width `T + 1`). -/
+ def totalGates (V T : ℕ) : ℕ := threshIdx V T + 1
+
+-/-- Output wire number of the integer matrix-powering circuit on `n` inputs. -/
+-def outWire (n V T : ℕ) : ℕ := n + threshIdx V T
+-
+ private def sumOutWire (baseW N W l : ℕ) : ℕ :=
+   baseW + csaTreeSize N W + 2 * W + Nat.size W * (3 * W) + 9 * l + 7
+
+@@ -425,6 +423,25 @@ private def pWire (n V W s u v l : ℕ) : ℕ :=
+ private def rowOutWire (n V T l : ℕ) : ℕ :=
+   sumOutWire (n + rowSumOffset V T) (V * (T + 1)) (T + 1) l
+
++/-- The two tests of the exact filtered path count used in logspace simulations. -/
++inductive Readout where
++  /-- Compare to half the total weight of a full binary tree. -/
++  | threshold
++  /-- Return the least significant bit. -/
++  | parity
++
++/-- Apply the selected test to a row sum, using `cut` for the threshold test. -/
++@[expose] def Readout.accepts (mode : Readout) (cut count : ℕ) : Prop :=
++  match mode with
++  | .threshold => cut ≤ count
++  | .parity => count % 2 ≠ 0
++
++/-- Output wire of the shared integer matrix-powering circuit. -/
++def outWire (mode : Readout) (n V T : ℕ) : ℕ :=
++  match mode with
++  | .threshold => n + threshIdx V T
++  | .parity => rowOutWire n V T 0
++
+ private def csa3SumWire (stageW l : ℕ) : ℕ := stageW + 9 * l + 7
+
+ private def csa3CarryWire (zeroW stageW l : ℕ) : ℕ :=
+@@ -1117,31 +1134,32 @@ private theorem isCodeFrom_gates {n V T : ℕ} {baseBitGate : ℕ → ℕ →
+
+ /-- **The integer matrix-powering De Morgan circuit** on `n` inputs, `V` vertices (`start < V`),
+ and horizon `T`. -/
+-def matPowCircuit (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
++def matPowCircuit (mode : Readout) (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
+     (acceptRow : ℕ → Bool) (start : ℕ) (hstart : start < V)
+     (hbase : BaseBitGateWf n V baseBitGate) : Circuit signature n 1 :=
+-  (Circuit.ofCode n 1 (gates n V T baseBitGate acceptRow start, [outWire n V T])).get <| by
++  (Circuit.ofCode n 1 (gates n V T baseBitGate acceptRow start, [outWire mode n V T])).get <| by
+     rw [Circuit.isSome_ofCode_iff]
+     refine ⟨isCodeFrom_gates hstart hbase, rfl, fun w hw => ?_⟩
+     simp only [List.mem_singleton] at hw
+     subst hw
+-    rw [length_gates, outWire, totalGates]
+-    omega
++    rw [length_gates, totalGates]
++    cases mode <;> simp only [outWire, rowOutWire, sumOutWire, threshIdx, sumBlockSize, claSize] <;>
++      omega
+
+ /-- Exact serialized code of `matPowCircuit`. -/
+-theorem code_matPowCircuit (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
++theorem code_matPowCircuit (mode : Readout) (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
+     (acceptRow : ℕ → Bool) (start : ℕ) (hstart : start < V)
+     (hbase : BaseBitGateWf n V baseBitGate) :
+-    (matPowCircuit n V T baseBitGate acceptRow start hstart hbase).code =
++    (matPowCircuit mode n V T baseBitGate acceptRow start hstart hbase).code =
+       ((List.range (totalGates V T)).map (gateCode n V T baseBitGate acceptRow start),
+-        [outWire n V T]) :=
++        [outWire mode n V T]) :=
+   Circuit.code_of_ofCode_eq_some (Option.some_get _).symm
+
+ /-- Exact gate count of `matPowCircuit`. -/
+-theorem size_matPowCircuit (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
++theorem size_matPowCircuit (mode : Readout) (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
+     (acceptRow : ℕ → Bool) (start : ℕ) (hstart : start < V)
+     (hbase : BaseBitGateWf n V baseBitGate) :
+-    (matPowCircuit n V T baseBitGate acceptRow start hstart hbase).size = totalGates V T := by
++    (matPowCircuit mode n V T baseBitGate acceptRow start hstart hbase).size = totalGates V T := by
+   rw [← Circuit.length_code_fst, code_matPowCircuit, List.length_map, List.length_range]
+
+
+@@ -1988,10 +2006,10 @@ private theorem depth_rounds_le {n V T : ℕ} {baseBitGate : ℕ → ℕ → ℕ
+
+ /-- **Quadratic-logarithmic depth bound**: `matPowCircuit` has depth at most
+ `(Nat.size T + 1) * (12 * Nat.size (V * (T + 1)) + 2 * Nat.size (T + 1) + 8) + 2`. -/
+-theorem depth_matPowCircuit_le (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
++theorem depth_matPowCircuit_le (mode : Readout) (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
+     (acceptRow : ℕ → Bool) (start : ℕ) (hstart : start < V)
+     (hbase : BaseBitGateWf n V baseBitGate) :
+-    (matPowCircuit n V T baseBitGate acceptRow start hstart hbase).depth ≤
++    (matPowCircuit mode n V T baseBitGate acceptRow start hstart hbase).depth ≤
+       (Nat.size T + 1) * (12 * Nat.size (V * (T + 1)) + 2 * Nat.size (T + 1) + 8) + 2 := by
+   rw [← depthCode_code, code_matPowCircuit]
+   set gs := gates n V T baseBitGate acceptRow start
+@@ -2012,11 +2030,10 @@ theorem depth_matPowCircuit_le (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ
+   have h1 := hrow (T - 1) (by omega)
+   have h2 := hrow T (by omega)
+   simp only [depthCode, List.foldl_cons, List.foldl_nil, Nat.zero_max]
+-  change depthW n gs (n + threshIdx V T) ≤ _
+-  rw [hth]
+-  dsimp only [rowOutWire, stepD, W] at h1 h2 ⊢
++  have h0 := hrow 0 (by omega)
++  change depthW n gs (outWire mode n V T) ≤ _
+   rw [Nat.add_mul, Nat.one_mul]
+-  omega
++  cases mode <;> simp only [outWire, hth, rowOutWire, stepD, W] at h0 h1 h2 ⊢ <;> omega
+
+ /-! ### Modular evaluation correctness on circuit slices -/
+
+@@ -2712,38 +2729,49 @@ private theorem eval_rowSum_wordVal {n V T : ℕ} {baseBitGate : ℕ → ℕ →
+
+ /-- **Exact integer matrix-powering semantics of `matPowCircuit`**: whenever the base matrix `A`
+ induced by `baseBitGate` on `x` has row sums at most `2` and `1 ≤ T`, the circuit outputs `true`
+-iff the `acceptRow`-filtered row sum of `A ^ T` from `start` is at least `2 ^ (T - 1)`. -/
+-theorem eval_matPowCircuit_eq_true_iff (n V T : ℕ) (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
++iff the `acceptRow`-filtered row sum of `A ^ T` from `start` is at least `2 ^ (T - 1)` or is odd,
++depending on the selected output wire. -/
++theorem eval_matPowCircuit_eq_true_iff (mode : Readout) (n V T : ℕ)
++    (baseBitGate : ℕ → ℕ → ℕ → Op × List ℕ)
+     (acceptRow : ℕ → Bool) (start : ℕ) (hT : 1 ≤ T) (hstart : start < V)
+     (hbase : BaseBitGateWf n V baseBitGate) (x : BitString n)
+     (hrow : ∀ u : Fin V, ∑ v : Fin V,
+       ((baseGateEval x (baseBitGate u.val v.val 0)).toNat +
+         2 * (baseGateEval x (baseBitGate u.val v.val 1)).toNat) ≤ 2) :
+-    (matPowCircuit n V T baseBitGate acceptRow start hstart hbase).eval
++    (matPowCircuit mode n V T baseBitGate acceptRow start hstart hbase).eval
+         interpretation x 0 = true ↔
+-      2 ^ (T - 1) ≤ ∑ v : Fin V,
++      mode.accepts (2 ^ (T - 1)) (∑ v : Fin V,
+         if acceptRow v.val then
+           ((Matrix.of fun u w : Fin V =>
+               (baseGateEval x (baseBitGate u.val w.val 0)).toNat +
+                 2 * (baseGateEval x (baseBitGate u.val w.val 1)).toNat) ^ T) ⟨start, hstart⟩ v
+-        else 0 := by
++        else 0) := by
+   set gs := gates n V T baseBitGate acceptRow start
+   have hwf : Program.IsCodeFrom signature n 0 gs := isCodeFrom_gates hstart hbase
+   have hrow_val := eval_rowSum_wordVal (acceptRow := acceptRow) hT hstart hbase x hrow
+   rw [Circuit.eval_eq_getD _ interpretation false x 0]
+-  have hout : ((matPowCircuit n V T baseBitGate acceptRow start hstart hbase).outputs 0).toNat
+-      = outWire n V T := by
+-    have hc := congrArg Prod.snd (code_matPowCircuit n V T baseBitGate acceptRow start hstart hbase)
++  have hout : ((matPowCircuit mode n V T baseBitGate acceptRow start hstart hbase).outputs 0).toNat
++      = outWire mode n V T := by
++    have hc := congrArg Prod.snd
++      (code_matPowCircuit mode n V T baseBitGate acceptRow start hstart hbase)
+     simp only [Circuit.code, List.ofFn_succ, List.ofFn_zero, Fin.isValue, List.cons.injEq,
+       and_true] at hc
+     exact hc
+-  have hcode1 : (matPowCircuit n V T baseBitGate acceptRow start hstart hbase).code.1 = gs :=
+-    congrArg Prod.fst (code_matPowCircuit n V T baseBitGate acceptRow start hstart hbase)
++  have hcode1 : (matPowCircuit mode n V T baseBitGate acceptRow start hstart hbase).code.1 = gs :=
++    congrArg Prod.fst (code_matPowCircuit mode n V T baseBitGate acceptRow start hstart hbase)
+   rw [hout, hcode1]
+-  change evalW gs x (n + threshIdx V T) = true ↔ _
+-  rw [eval_gate_or hwf (getElem?_gates_thresh (n := n) (V := V) (T := T)
+-      (baseBitGate := baseBitGate) (acceptRow := acceptRow) (start := start)),
+-    ← ge_two_pow_pred_iff_or (f := fun l => evalW gs x (rowOutWire n V T l)) hT, hrow_val]
++  change evalW gs x (outWire mode n V T) = true ↔ _
++  rw [← hrow_val]
++  cases mode with
++  | threshold =>
++    change evalW gs x (n + threshIdx V T) = true ↔ _
++    rw [eval_gate_or hwf (getElem?_gates_thresh (n := n) (V := V) (T := T)
++        (baseBitGate := baseBitGate) (acceptRow := acceptRow) (start := start))]
++    exact (ge_two_pow_pred_iff_or (f := fun l => evalW gs x (rowOutWire n V T l)) hT).symm
++  | parity =>
++    simp only [outWire, Readout.accepts, wordVal, Finset.sum_range_succ', pow_zero, mul_one]
++    simp_rw [pow_succ, ← mul_assoc, ← Finset.sum_mul]
++    cases evalW gs x (rowOutWire n V T 0) <;> simp [Nat.add_mod]
+
+ /-! ### Polynomial gate-count bound -/
+
+@@ -2856,12 +2884,6 @@ theorem totalGates_inSpace {V T : α → ℕ}
+     (hV : ComputableInSpace V encIn encNat Bs) (hT : ComputableInSpace T encIn encNat Bs) :
+     ComputableInSpace (fun x => totalGates (V x) (T x)) encIn encNat Bs := by space [totalGates]
+
+-/-- Computing `outWire (n x) (V x) (T x)` preserves a space budget. -/
+-theorem outWire_inSpace {n V T : α → ℕ}
+-    (hn : ComputableInSpace n encIn encNat Bs)
+-    (hV : ComputableInSpace V encIn encNat Bs) (hT : ComputableInSpace T encIn encNat Bs) :
+-    ComputableInSpace (fun x => outWire (n x) (V x) (T x)) encIn encNat Bs := by space [outWire]
+-
+ @[local fun_prop]
+ private theorem sumOutWire_inSpace {baseW N W l : α → ℕ}
+     (hbase : ComputableInSpace baseW encIn encNat Bs)
+@@ -2922,6 +2944,13 @@ private theorem rowOutWire_inSpace {n V T l : α → ℕ}
+     ComputableInSpace (fun x => rowOutWire (n x) (V x) (T x) (l x)) encIn encNat Bs := by
+   space [rowOutWire]
+
++/-- Computing `outWire mode (n x) (V x) (T x)` preserves a space budget. -/
++theorem outWire_inSpace (mode : Readout) {n V T : α → ℕ}
++    (hn : ComputableInSpace n encIn encNat Bs)
++    (hV : ComputableInSpace V encIn encNat Bs) (hT : ComputableInSpace T encIn encNat Bs) :
++    ComputableInSpace (fun x => outWire mode (n x) (V x) (T x)) encIn encNat Bs := by
++  cases mode <;> space [outWire]
++
+ @[local fun_prop]
+ private theorem csa3SumWire_inSpace {stageW l : α → ℕ}
+     (hs : ComputableInSpace stageW encIn encNat Bs) (hl : ComputableInSpace l encIn encNat Bs) :
+diff --git a/CslibFrontierTests/Computability/Circuit/Boolean/UniformNC/IntegerMatrixPowering.lean b/CslibFrontierTests/Computability/Circuit/Boolean/UniformNC/IntegerMatrixPowering.lean
+index 43338c1057..b5d96112fa 100644
+--- a/CslibFrontierTests/Computability/Circuit/Boolean/UniformNC/IntegerMatrixPowering.lean
++++ b/CslibFrontierTests/Computability/Circuit/Boolean/UniformNC/IntegerMatrixPowering.lean
+@@ -1,7 +1,7 @@
+ /-
+ Copyright (c) 2026 Samuel Schlesinger. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+-Authors: Samuel Schlesinger
++Authors: Samuel Schlesinger, Christian Reitwiessner
+ -/
+
+ module
+@@ -87,13 +87,13 @@ private theorem inputSwitchGate_wf : BaseBitGateWf 1 2 inputSwitchGate := by
+ accepts, fails when state `0` does not accept, and obeys `depth_matPowCircuit_le`,
+ `size_matPowCircuit`, and `totalGates_le`. -/
+ example :
+-    (matPowCircuit 0 1 1 absorbingOneGate (fun _ => true) 0
++    (matPowCircuit .threshold 0 1 1 absorbingOneGate (fun _ => true) 0
+         (by decide) absorbingOneGate_wf).eval interpretation Fin.elim0 0 = true ∧
+-    (matPowCircuit 0 1 1 absorbingOneGate (fun _ => false) 0
++    (matPowCircuit .threshold 0 1 1 absorbingOneGate (fun _ => false) 0
+         (by decide) absorbingOneGate_wf).eval interpretation Fin.elim0 0 = false ∧
+-    (matPowCircuit 0 1 1 absorbingOneGate (fun _ => true) 0
++    (matPowCircuit .threshold 0 1 1 absorbingOneGate (fun _ => true) 0
+         (by decide) absorbingOneGate_wf).depth ≤ 74 ∧
+-    (matPowCircuit 0 1 1 absorbingOneGate (fun _ => true) 0
++    (matPowCircuit .threshold 0 1 1 absorbingOneGate (fun _ => true) 0
+         (by decide) absorbingOneGate_wf).size ≤ 1600 := by
+   have hrow : ∀ u : Fin 1, ∑ v : Fin 1,
+       ((baseGateEval (n := 0) Fin.elim0 (absorbingOneGate u.val v.val 0)).toNat +
+@@ -102,54 +102,75 @@ example :
+     fin_cases u
+     decide
+   refine ⟨?_, ?_, ?_, ?_⟩
+-  · rw [eval_matPowCircuit_eq_true_iff _ _ _ _ _ _ (by decide) _ _ _ hrow]
++  · rw [eval_matPowCircuit_eq_true_iff .threshold _ _ _ _ _ _ (by decide) _ _ _ hrow]
++    simp only [Readout.accepts]
+     decide
+   · rw [Bool.eq_false_iff, ne_eq,
+-      eval_matPowCircuit_eq_true_iff _ _ _ _ _ _ (by decide) _ _ _ hrow]
++      eval_matPowCircuit_eq_true_iff .threshold _ _ _ _ _ _ (by decide) _ _ _ hrow]
++    simp only [Readout.accepts]
+     decide
+-  · exact (depth_matPowCircuit_le 0 1 1 absorbingOneGate (fun _ => true) 0
++  · exact (depth_matPowCircuit_le .threshold 0 1 1 absorbingOneGate (fun _ => true) 0
+       (by decide) absorbingOneGate_wf).trans (by decide)
+   · rw [size_matPowCircuit]
+     exact (totalGates_le (V := 1) (T := 1) (by decide)).trans (by decide)
+
++-- Counts 1 and 8 give the opposite verdicts to a threshold of 4.
++example :
++    (matPowCircuit .parity 0 2 3 markov2Gate (fun v => decide (v = 0)) 0
++      (by decide) (markov2Gate_wf 0)).eval interpretation Fin.elim0 0 = true ∧
++    (matPowCircuit .parity 0 2 3 markov2Gate (fun _ => true) 0
++      (by decide) (markov2Gate_wf 0)).eval interpretation Fin.elim0 0 = false := by
++  constructor
++  · rw [eval_matPowCircuit_eq_true_iff .parity _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++    simp only [Readout.accepts]
++    decide
++  · rw [Bool.eq_false_iff, ne_eq,
++      eval_matPowCircuit_eq_true_iff .parity _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++    simp only [Readout.accepts]
++    decide
++
+ /-- Non-power-of-2 horizon `T = 3 = 11₂` (`A ^ 3 = [[1, 7], [0, 8]]`, threshold `2 ^ 2 = 4`):
+ accepting state `1` has sum `7 ≥ 4` (`true`), while accepting state `0` has sum `1 < 4`
+ (`false`). -/
+ example :
+-    (matPowCircuit 0 2 3 markov2Gate (fun v => decide (v = 1)) 0
++    (matPowCircuit .threshold 0 2 3 markov2Gate (fun v => decide (v = 1)) 0
+         (by decide) (markov2Gate_wf 0)).eval interpretation Fin.elim0 0 = true ∧
+-    (matPowCircuit 0 2 3 markov2Gate (fun v => decide (v = 0)) 0
++    (matPowCircuit .threshold 0 2 3 markov2Gate (fun v => decide (v = 0)) 0
+         (by decide) (markov2Gate_wf 0)).eval interpretation Fin.elim0 0 = false := by
+   refine ⟨?_, ?_⟩
+-  · rw [eval_matPowCircuit_eq_true_iff _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++  · rw [eval_matPowCircuit_eq_true_iff .threshold _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++    simp only [Readout.accepts]
+     decide
+   · rw [Bool.eq_false_iff, ne_eq,
+-      eval_matPowCircuit_eq_true_iff _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++      eval_matPowCircuit_eq_true_iff .threshold _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++    simp only [Readout.accepts]
+     decide
+
+ /-- Non-power-of-2 horizon `T = 5 = 101₂` exercising a zero binary-exponentiation bit (`bit 1 = 0`,
+ multiplying by `I_V`) and 5-bit carry propagation (`A ^ 5 = [[1, 31], [0, 32]]`, threshold
+ `2 ^ 4 = 16`). -/
+ example :
+-    (matPowCircuit 0 2 5 markov2Gate (fun v => decide (v = 1)) 0
++    (matPowCircuit .threshold 0 2 5 markov2Gate (fun v => decide (v = 1)) 0
+         (by decide) (markov2Gate_wf 0)).eval interpretation Fin.elim0 0 = true ∧
+-    (matPowCircuit 0 2 5 markov2Gate (fun v => decide (v = 0)) 0
++    (matPowCircuit .threshold 0 2 5 markov2Gate (fun v => decide (v = 0)) 0
+         (by decide) (markov2Gate_wf 0)).eval interpretation Fin.elim0 0 = false := by
+   refine ⟨?_, ?_⟩
+-  · rw [eval_matPowCircuit_eq_true_iff _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++  · rw [eval_matPowCircuit_eq_true_iff .threshold _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++    simp only [Readout.accepts]
+     decide
+   · rw [Bool.eq_false_iff, ne_eq,
+-      eval_matPowCircuit_eq_true_iff _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++      eval_matPowCircuit_eq_true_iff .threshold _ _ _ _ _ _ (by decide) _ _ _ markov2Gate_row]
++    simp only [Readout.accepts]
+     decide
+
+ /-- Input-dependent transitions distinguish `![true]` (`(A ^ 2)[0, 1] = 4 ≥ 2`) from `![false]`
+ (`(A ^ 2)[0, 1] = 0 < 2`), with exact gate count `totalGates 2 2`. -/
+ example :
+-    (matPowCircuit 1 2 2 inputSwitchGate (fun v => decide (v = 1)) 0
++    (matPowCircuit .threshold 1 2 2 inputSwitchGate (fun v => decide (v = 1)) 0
+         (by decide) inputSwitchGate_wf).eval interpretation ![true] 0 = true ∧
+-    (matPowCircuit 1 2 2 inputSwitchGate (fun v => decide (v = 1)) 0
++    (matPowCircuit .threshold 1 2 2 inputSwitchGate (fun v => decide (v = 1)) 0
+         (by decide) inputSwitchGate_wf).eval interpretation ![false] 0 = false ∧
+-    (matPowCircuit 1 2 2 inputSwitchGate (fun v => decide (v = 1)) 0
++    (matPowCircuit .threshold 1 2 2 inputSwitchGate (fun v => decide (v = 1)) 0
+         (by decide) inputSwitchGate_wf).size = totalGates 2 2 := by
+   have hrow_t : ∀ u : Fin 2, ∑ v : Fin 2,
+       ((baseGateEval (n := 1) ![true] (inputSwitchGate u.val v.val 0)).toNat +
+@@ -161,17 +182,20 @@ example :
+         2 * (baseGateEval (n := 1) ![false] (inputSwitchGate u.val v.val 1)).toNat) ≤ 2 := by
+     intro u
+     fin_cases u <;> decide
+-  refine ⟨?_, ?_, size_matPowCircuit 1 2 2 inputSwitchGate (fun v => decide (v = 1)) 0
++  refine ⟨?_, ?_, size_matPowCircuit .threshold 1 2 2 inputSwitchGate (fun v => decide (v = 1)) 0
+       (by decide) inputSwitchGate_wf⟩
+-  · rw [eval_matPowCircuit_eq_true_iff _ _ _ _ _ _ (by decide) _ _ _ hrow_t]
++  · rw [eval_matPowCircuit_eq_true_iff .threshold _ _ _ _ _ _ (by decide) _ _ _ hrow_t]
++    simp only [Readout.accepts]
+     decide
+   · rw [Bool.eq_false_iff, ne_eq,
+-      eval_matPowCircuit_eq_true_iff _ _ _ _ _ _ (by decide) _ _ _ hrow_f]
++      eval_matPowCircuit_eq_true_iff .threshold _ _ _ _ _ _ (by decide) _ _ _ hrow_f]
++    simp only [Readout.accepts]
+     decide
+
+ /-- Uniform `n`-input `2 × 2` family with growing horizon `T = n + 1`. -/
+ private def uniformMarkovFamily (n : ℕ) : Circuit signature n 1 :=
+-  matPowCircuit n 2 (n + 1) markov2Gate (fun v => decide (v = 1)) 0 (by decide) (markov2Gate_wf n)
++  matPowCircuit .threshold n 2 (n + 1) markov2Gate (fun v => decide (v = 1)) 0
++    (by decide) (markov2Gate_wf n)
+
+ private theorem markov2Gate_inSpace {α : Type} {encIn : α ↪ List Bool} {Bs : α → ℕ}
+     {i : α → ℕ} (hi : ComputableInSpace i encIn encNat Bs) :
+@@ -237,13 +261,14 @@ example :
+   exact computableInLogSpace_encCircuit uniformMarkovFamily
+     (fun n => totalGates 2 (n + 1))
+     (fun n i => gateCode n 2 (n + 1) markov2Gate (fun v => decide (v = 1)) 0 i)
+-    (fun n => outWire n 2 (n + 1))
+-    (fun n => code_matPowCircuit n 2 (n + 1) markov2Gate (fun v => decide (v = 1)) 0 (by decide) _)
++    (fun n => outWire .threshold n 2 (n + 1))
++    (fun n => code_matPowCircuit .threshold n 2 (n + 1) markov2Gate (fun v => decide (v = 1)) 0
++      (by decide) _)
+     hpoly
+     (totalGates_inSpace hV hT)
+     (gateCode_inSpace (baseBitGate := fun _ => markov2Gate)
+       (acceptRow := fun _ v => decide (v = 1))
+       hn hV hT hstart hi (markov2Gate_inSpace hi) (fun hj => budget_natEq hj (budget_const 1)))
+-    (outWire_inSpace hn hV hT)
++    (outWire_inSpace .threshold hn hV hT)
+
+ end CslibFrontierTests.IntegerMatrixPowering
+diff --git a/manual/machines-and-classes/endpoints-and-hierarchies.md b/manual/machines-and-classes/endpoints-and-hierarchies.md
+index 3e27ed35de..58efb4f311 100644
+--- a/manual/machines-and-classes/endpoints-and-hierarchies.md
++++ b/manual/machines-and-classes/endpoints-and-hierarchies.md
+@@ -100,6 +100,56 @@ one. For a machine `ntm` that only recognizes `A` within space `c₁ * s n + c
+ that may run forever, apply `mem_DSPACE_sq_of_recognizesInSpace hs h` instead. The bound is on
+ deterministic workspace only; the time of the simulation is not bounded by these theorems.
+
++## Simulate parity logspace on binary inputs
++
++For a language in `ModL 2 encBits`, use
++[`ModL_two_subset_LUniformNC_two` and `ModL_two_subset_DSPACE_log2_sq`](../../CslibFrontier/Computability/Circuit/Boolean/UniformNC/GapL.lean)
++in `Cslib.Circuits.Boolean` to obtain logspace-uniform NC² circuits and deterministic
++space O(log² n). The matrix records transition multiplicities, so two accepting branches
++that reach the same configuration still cancel modulo two. The PL construction adds an
++even offset when the second machine has zero accepting paths. Reading the low bit therefore
++recovers parity. The space bound comes from evaluating the circuit and leaves open whether
++nondeterministic logarithmic space suffices.
++
++### Low-rank blocks in a parity path computation
++
++Consider a layered graph with width W ≥ 1 and T ≥ 1 consecutive blocks. Matrix entries
++count paths across a block modulo two. Suppose every block matrix has binary rank at
++most r. No basis or factorization is supplied. In
++[ParityCheckpoint](../../CslibFrontier/Computability/BranchingProgram/ParityCheckpoint.lean),
++`checkpoint_budget` and `readProduct_eq` give an exact algorithm for any output coordinate.
++
++Use k = r + ⌊log₂ W⌋ + 1 and a field of size 2ᵏ. Represent a row by the polynomial
++whose coefficients are its bits, in increasing degree order. Search for a point a
++where each column j has a binary linear functional taking every evaluated row to
++its j-th bit. A nonzero vector in the row space rules out at most W − 1 points
++where its polynomial vanishes. There are at most 2ʳ − 1 such vectors. At a point
++avoiding all these roots, evaluation is injective on the row space and its inverse
++extends linearly. Checking just the matrix rows makes any passing functional exact
++on every reachable vector.
++
++Starting from a source vertex, evaluate its row in the first block. To advance, recover
++one bit of the current vector at a time by searching for the corresponding functional.
++Whenever the bit is one, add the matching row of the next block evaluated at its new
++point. Carry only the new point and sum across the boundary. The algorithm can reread
++both blocks and never needs to keep the list of functionals.
++
++**Space analysis outside Lean.** With read-only access to entries, enumerate field points
++and linear functionals by k-bit counters in a polynomial basis. A functional is a binary
++dot product with its k-bit mask. Find an irreducible modulus by trial division through
++degree ⌊k/2⌋. Polynomial division, multiplication and Horner evaluation each take O(k)
++scratch bits. The loops have constant nesting depth and reuse this scratch, yielding
++O(r + log W + log T) work bits. For blocks of up to B layers, computing one entry by
++balanced recursion over the intermediate vertex adds O(log(2B) log(2W)) bits plus
++the space to access an individual edge. Thus polynomial width and length, polylogarithmic
++block length and rank O(log n) give O(log n log log n) space if edge access takes
++logarithmic space. This calculation assumes a supplied block partition.
++
++The rank hypothesis is essential to this guarantee. By `rank_le_of_checks`, a passing
++point in a k-bit field requires rank at most k. Even an identity block saturates this
++obstruction, though its action is trivial to compute directly. The lower bound concerns
++these decoders only. No unrestricted improvement for parity logspace follows.
++
+ ## Apply the classical randomized quadratic-space bound
+
+ Import `CslibFrontier.Computability.Complexity.Classes.LogSpace.Savitch` and work in
