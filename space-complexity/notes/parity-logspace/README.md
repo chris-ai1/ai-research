@@ -37,6 +37,8 @@ The explicit bit savings for W = T = n still have order log² n.
 
 ## Reading guide
 
+- [Borrowing suspended indices](stack-storage.md) improves the worst-case
+  bit bounds for arbitrary products, constant-branching paths and ordered DAGs.
 - [Synchronizing components](synchronized-components.md) gives logspace
   for schedules with few distinct component histories per strip, even
   when every component switches frequently.

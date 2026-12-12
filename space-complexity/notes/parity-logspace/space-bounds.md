@@ -6,10 +6,9 @@ The unrestricted target of o(log² n) nondeterministic space is unresolved
 by these arguments.
 
 Throughout, n controls polynomial dimensions and input access, T counts
-layers, W is the width, and logarithms are binary. In the two rows with explicit bit counts
-W = T = n, with O(log n) work bits for input access. These two rows
-give upper bounds for the specified binary-workspace algorithms. They
-are not lower bounds or class separations.
+layers, W is the width, and logarithms are binary. The explicit product bounds
+use W = T = n and O(log n) work bits for input access. The DAG bound
+counts all vertices in N. The bit counts are algorithmic upper bounds.
 
 | Model or sufficient condition | Upper bound | Argument |
 |---|---|---|
@@ -17,8 +16,9 @@ are not lower bounds or class separations.
 | Four shared gates with c controller switches and s component switches | Deterministic O(log n · (1 + log(1 + min(c,s)/log(2n)))) | [Two-sided bound](shared-choices.md#8-also-exploit-switches-at-the-controller) |
 | Seven-state controller, k ≤ ceil(log(2n)) components, s changes of swap direction | Deterministic O(log n · (1 + log(1 + s/log(2n)))) | [Shared choices](shared-choices.md) |
 | q control states and at most p visible register bits in the suffix symmetry test | Deterministic O(log n · (1 + log q + p)) | [Translation symmetries](translation-symmetry.md) |
-| Arbitrary binary matrix product | log² n − log n log log n + O(log n) bits | [Shared registers, §2](shared-registers.md) |
-| Constant branching before path reduction | (log n − log log n)² + O(log n) bits | [Short blocks and shared registers](shared-registers.md) |
+| Arbitrary binary matrix product | log² n − 2 log n log log n + O(log n) bits | [Borrowed indices](stack-storage.md) |
+| Constant branching before path reduction | log² n − 3 log n log log n + O(log n) bits | [Condensed product](stack-storage.md#4-summing-the-savings) |
+| Arbitrary ordered N-vertex parity DAG, logarithmic adjacency access | ½ log² N − 2 log N log log N + O(log N) bits | [Shrinking cuts](stack-storage.md#5-ordered-dags-without-a-rank-oracle) |
 | Ordered parity DAG with maximum dyadic sibling rank R | Deterministic O(log n · log(2+R/log n)) | [Shared registers, §3](shared-registers.md) |
 | Cancellation depth H and interaction rank R | Nondeterministic O(log n · (1+H+log(2+R/log n))) | [Shared registers, §4](shared-registers.md) |
 | At most d odd endpoints in either direction at every dyadic interval | Deterministic O(log n · log(2+d)) | [Two-way parity](two-way-parity.md) |
@@ -27,6 +27,11 @@ are not lower bounds or class separations.
 | Frames sparsifying every log-length window of a recursive hierarchy to constant row degree, from the indexed dictionaries in the note | Nondeterministic O(log² n / log log n) | [Local windows](local-windows.md) |
 
 ## What changed
+
+The unconditional product algorithm stores just the two current block
+numbers outside the payload stack. It borrows the older numbers as
+vector storage and restores them in time for each pop. This saves an
+additional log n log log n bits up to O(log n) for W = T = n.
 
 1. The transfer recursion charges for the number of **chunks** in a
    rank factorization. It can act on a whole logarithmic-size chunk
@@ -58,8 +63,8 @@ are not lower bounds or class separations.
   a bound on both shores and on products at the aligned internal nodes.
 * The space statements count temporary registers even when their
   contents are restored. An input addressing convention or a change
-  in configuration encoding can change leading constants in the two
-  explicit bit counts. Neither row changes the asymptotic class.
+  in configuration encoding can change leading constants in the
+  explicit bit counts. These savings preserve the asymptotic class.
 * The next missing step for unrestricted inputs is a global, low-space
   way of obtaining useful coordinates or an alternative structural
   guarantee. A nonconstructive factorization by itself is insufficient.
