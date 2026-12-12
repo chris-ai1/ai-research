@@ -1,0 +1,442 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs,xcolor}
+\usepackage[colorlinks=true,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\C}{\mathcal C}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Pp}{\mathsf P}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\co}{\mathsf{coNP}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\BPP}{\mathsf{BPP}}
+\newcommand{\PS}{\mathsf{PSPACE}}
+\newcommand{\bits}{\{0,1\}}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=5pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\UP}{\mathsf{UP}}
+\newcommand{\PH}{\mathsf{PH}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\powset}{\mathcal{P}}
+\newcommand{\keepwithnext}[1]{%
+  \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\relax\newpage\fi}
+\newcommand{\lemmapurpose}[1]{%
+  \medskip\noindent#1\par\nobreak}
+
+\title{An arithmetic hierarchy on short input lists}
+\author{Christian Reitwiessner}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct an oracle with an infinite polynomial hierarchy for
+which $\Pp=\NP\cap\mathsf{coNP}$ and, at every $k\ge1$,
+$\Sigma_{k+1}\cap\Pi_{k+1}=\Delta_{k+1}$ on unary inputs.
+The separations between levels also have unary witnesses.
+The equalities extend to prescribed sets of inputs of density at most
+$2^{n^{o(1)}}$ per length. For unrestricted inputs we give a sufficient
+finite restriction conjecture for Fortnow's Problem 6.3.
+\end{abstract}
+
+\section{Why use a maximum?}
+
+Write $\Sigma_k^A,\Pi_k^A$ for the polynomial hierarchy levels,
+with $\Sigma_0^A=\Pi_0^A=\Pp^A$, and $\Delta_{k+1}^A=\Pp^{\Sigma_k^A}$
+with access to $A$ included. Fortnow [1] asks for one oracle with
+infinite $\PH^A$ and
+\[
+             \Sigma_{k+1}^A\cap\Pi_{k+1}^A=\Delta_{k+1}^A
+             \qquad(k\ge0).
+\]
+The right-to-left inclusion always holds. Ordinary generic oracles
+fail the reverse inclusion for every $k\ge1$ [2].
+
+\paragraph{Input sets.}
+Call a bound $b(n)$ small if for each $\epsilon>0$ it is eventually
+at most $2^{n^\epsilon}$. This includes every polynomial and
+$2^{(\log n)^c}$ for any fixed $c$. Small bounds are closed under
+fixed finite sums, products and polynomial changes of scale.
+A set $S$ is thin if $|S\cap\bits^n|$ has a small bound.
+For a language class $\C$, write
+$\C|S=\{L\cap S:L\in\C\}$. This only compares answers on $S$.
+
+\begin{theorem}[Prescribed input sets]\label{thin}
+For every countable family of thin sets there is one oracle $A$ with
+$\Pp^A=\NP^A\cap\mathsf{coNP}^A$ and, for every member $S$ and every $k\ge1$,
+\[
+  (\Sigma_{k+1}^A|S)\cap(\Pi_{k+1}^A|S)=\Delta_{k+1}^A|S.
+\]
+For every $d\ge1$ there is a language contained in $0^*$ in
+$\Pi_{d+1}^A\setminus\Sigma_d^A$. In particular $\PH^A$ is infinite.
+\end{theorem}
+
+Take the family of all polynomial-time decidable thin sets, including
+$0^*$. On each such set the decoder can reject off the set as well.
+The family is chosen before the oracle. The theorem does not cover
+arbitrary sparse languages whose supports depend on the oracle.
+
+\paragraph{Strategy.}
+A pair of existential-first $(k+1)$-block machines represents a
+language in the intersection if exactly one accepts on every input.
+For each such pair and input we want to store its answer where a
+deterministic polynomial-time computation with $\Sigma_k^A$ queries
+can retrieve it. On unrestricted inputs with $k\ge1$, storing both possible answers as positive $\Sigma_k^A$
+certificates would collapse the hierarchy. Indeed the intersection
+already contains $\Pi_k^A$.
+
+Instead give the pair an ordered list of $2^a$ positions, each with a
+$\Sigma_k^A$ test. Store the answer as the parity of the greatest
+successful position, with empty maximum zero and positions numbered
+from one. A query asking whether any position at or above a given
+threshold succeeds is still in $\Sigma_k^A$ for $k\ge1$. Binary search
+uses $O(a)$ such queries. At $k=0$ store the answer directly.
+
+The difficulty is to force an error against a hierarchy candidate while
+keeping all these maxima adjustable. The key saving for thin sets is that we can afford to query every
+adjustable list bit after simplifying one quantifier block. Before
+that simplification, a spare position in each list lets us repair its
+answer while preserving a short computation.
+
+\section{A finite question}\label{finite}
+
+All asymptotic bounds below use a parameter $n$ tending to infinity.
+A literal is a bit or its negation. A DNF is an OR of terms, each an
+AND of literals. A restriction may replace variables by constants,
+fresh Boolean variables or their negations, with repetition allowed.
+A decision tree adaptively reads individual remaining variables.
+
+\paragraph{Finite restriction conjecture.}
+Fix $c\ge1$. There are at most $2^{n^c}$ variables and at most
+$2^{n^c}$ DNFs, of width at most $n^c$, on the following disjoint groups
+of variables.
+\begin{enumerate}
+\item Some groups are ordered lists of at least $2^n$ positions.
+Each position is an OR of at least $2^n$ distinct variables. The
+list's value is the parity of the last nonempty position.
+\item The other groups are rows partitioned into parents. Each row
+has a prescribed common bit and $s_i$ live cells. Each parent has
+at least $2^n$ rows. Assume $\sum_i 1/s_i\le 2^{-n}$.
+\end{enumerate}
+For every sufficiently large $n$, can one simultaneously do the following?
+\begin{enumerate}
+\item Give each list its own fresh bit, choosing two settings of the
+list, one for each parity. Under the restriction the list value must
+equal its bit.
+\item In each row choose one exceptional cell, fixing all others at
+the common bit. Retain at least a $2^{-n/2}$ fraction of rows under
+each parent. In a retained row a private bit controls erasure of
+the exception. In all other rows keep the exception.
+\item Make every DNF computable by a tree of depth $n^{O_c(1)}$ on
+the list and erasure bits.
+\end{enumerate}
+Each raw cell of a list automatically becomes a constant or a literal
+when we choose its two settings. No variable is shared between groups.
+The conjecture is existential. The list settings may depend on the
+entire collection of tests.
+
+The following version suffices for Theorem~\ref{thin}. It allows
+deeper trees so that reading all the list bits is affordable.
+
+\begin{lemma}[Few lists]\label{few}
+In the finite question replace $n^c$ everywhere in the hypotheses
+by a small bound $b(n)\ge n$, and suppose there are at most $b(n)$
+lists. The three conclusions hold with depth at most $4b(n)+2$.
+\end{lemma}
+\begin{proof}
+In each list fix all but one cell in the first position and all cells
+in all other positions to zero. Use the remaining cell as its bit.
+For every setting of the list bits specialize all DNFs. This gives
+at most $2^{2b(n)}$ tests on the ordinary rows, each of width at most
+$b(n)$. We need a single restriction working for every setting.
+
+Apply the simultaneous restriction lemma [3, Lemma 6] with
+$M=\lceil 3b(n)\rceil$. Here are the details of the specialization.
+Each row has an independent uniform exceptional column. A column is
+present if it is exceptional and the row is not erased. Its raw bit
+is presence or its negation according to the common bit. Enablement
+therefore has depth one and an erased row's column choice is irrelevant.
+For each base set of erased rows, substitute their common bits into
+the tests, removing contradictory terms. At the base every remaining
+row is enabled. Thus if a test rejects there, every surviving term
+whose positive columns match must have a matching negative column.
+These are the term conditions of [3]. There are at most $2^M$ rows,
+and $2^{-n}\le 2M^{-10}$ eventually since $\log M=o(n)$.
+
+The lemma gives probability at most $2^{-M}$ of any tree depth
+exceeding $M$ when rows are retained independently with probability
+$p=M^{-60}$. For a parent with $N\ge2^n$ rows the probability of
+retaining fewer than $pN/2$ is at most $\exp(-pN/8)$ by Chernoff's
+bound. Since $p/2\ge 2^{-n/2}$ eventually, summing over at most
+$2^M$ parents still gives $o(1)$. Choose a successful outcome.
+Read all list bits and use the corresponding specialized tree.
+\end{proof}
+
+\paragraph{Why the unrestricted case remains difficult.}
+An arbitrary choice of adjacent maxima is unsafe. Suppose each list
+has $L$ positions and independently chooses its upper maximum
+uniformly from $1,\ldots,L$, leaving the option to reduce it by one.
+On $L^2$ lists the single width-one DNF reading the OR of the last
+positions then depends on about $L$ independent bits with high
+probability. Thus a direct uniform cutoff argument fails.
+
+\section{Oracle commitments for both theorems}
+
+\begin{theorem}[Conditional]\label{main}
+If the finite restriction conjecture in Section~\ref{finite} holds
+for every $c$, Fortnow's all-equalities oracle exists.
+\end{theorem}
+
+For Theorem~\ref{thin} enumerate pairs together with a chosen set
+$S$ from the family at positive levels. Require complementarity and
+allocate codes only on $S$. At level zero and throughout
+Theorem~\ref{main} take $S=\bits^*$. Addresses include the index
+of the requirement. Addresses off $S$ are free, so decoding on
+the promise requires no algorithm for membership in $S$.
+
+A stage has finitely many active machine pairs and a fixed prefix.
+All machines have explicit polynomial clocks. A block means a
+quantifier over strings of a prescribed polynomial length followed,
+after the last block, by a deterministic polynomial-time oracle test.
+We use countably many disjoint, polynomial-time decodable address
+regions, one per requirement, plus free tables indexed by $(d,n)$.
+For a pair of index $i$ and input $x$ use rank
+\[
+       a=1+i+|x|+t_i(|x|),
+\]
+where $t_i$ is a nondecreasing polynomial bounding the two machines'
+leaf clocks and total quantified lengths. Each computation uses words
+shorter than $a$. There are at most $2^a$ instances of rank $a$,
+by summing over indices. Each instance has its own block of raw
+oracle cells, all at the same address length at least $3a^2$.
+
+For $k=0$ the block is one bit. For $k\ge1$ it contains $2^a$
+positions. A position is a complete alternating tree with $k$ levels,
+OR root, and successive index widths $8a,8\cdot4a,\ldots,8\cdot4^{k-1}a$.
+The leaves are separate raw cells. Use polynomial-time padding for each
+fixed pair. Raw cells not yet subject to a coding requirement are free.
+A valid code has the pair's first answer as its value, using the
+maximum rule above.
+
+\paragraph{Activating a pair.}
+The prefix fixes all free answers through some length $h$ and all
+active blocks of rank at most $h$. Inactive data can be chosen freely.
+Previously activated pairs must obey their code equations and be
+complementary on their designated inputs on all legal completions. A completion always exists
+by processing codes in increasing order of rank. If a new pair can
+fail complementarity on some input in $S$ in such a completion, extend the prefix
+to freeze the failure. Otherwise activate it at all ranks above $h$.
+The excluded instances are finite and can be hardwired into its
+decoder. No previously fixed free word is overwritten. New equations
+restrict the old space, preserving the old guarantees. This is an
+existence argument with no effective test for activation required.
+
+\section{Short transcripts on legal tables}\label{paths}
+
+A partial assignment to variables is a certificate for a side if
+every completion of the assignment in the working domain forces that
+side. The following elementary observation lets us use a promise
+without deciding membership in its domain.
+
+\begin{lemma}[Separating disjoint families of certificates]\label{cert}
+Let two families of partial assignments of width at most $d$ on a
+finite Boolean cube have the property that every assignment from
+one conflicts with every assignment from the other. There is a decision
+tree of depth at most $d(d+1)$ that returns the corresponding side
+whenever the input extends a member of either family.
+\end{lemma}
+\begin{proof}
+Find a first-side assignment compatible with the answers so far.
+If none exists return the second side. Read its cells and return the
+first side if all match. Each failed round reads a new cell of every
+still compatible second-side assignment, by cross-conflict. After
+$d$ failures, return the second side if any such assignment remains,
+and the first side otherwise.
+\end{proof}
+
+\paragraph{Room for one more position.}
+Suppose every still unprocessed list has a suffix of positions
+fixed empty. To certify cross-conflict on that restricted cube, we
+will permit one additional position in a larger cube. Each position
+must still have an OR root on exponentially many live children, each
+independently capable of output zero and one. Earlier restrictions
+may have reduced the number of levels. The children have disjoint
+supports.
+
+Work on a large cube where positions through $J$ are available.
+In a small subcube, fix position $J$ empty at a particular setting.
+On the small cube one can start with any assignment and keep
+at most $2^{o(n)}$ specified values of variables of the \emph{large}
+cube. Let $s\le J-1$ be the current maximum. To reverse its parity,
+turn on position $s+1$ by changing only an untouched root child.
+This works even for $s+1=J$, since the large cube allows changes
+there. Prescriptions in position $J$ itself are respected. We use
+this observation independently in each list and in rank order.
+
+\section{Proof of Theorems~\ref{thin} and~\ref{main}}
+
+In this section a depth bound is called admissible if it is small
+for Theorem~\ref{thin} and polynomial for Theorem~\ref{main}.
+The number of tests may be two raised to an admissible bound.
+The actual machines always have polynomial clocks. Larger bounds
+apply only to the decision trees used in the proof.
+
+Fix a prefix and a candidate with $d\ge1$ alternating blocks starting
+existentially. Take an arbitrarily large even $n$ above the prefix
+and the standard alternating target on $0^n$, with $d+1$ blocks of
+widths $8n,8\cdot4n,\ldots,8\cdot4^d n$, starting universally.
+Use disjoint free cells addressed by the concatenated indices and a
+self-delimiting tag for $(d,n)$. These addresses are longer than $n$. Extend the prefix
+through $n$. Choose a polynomial horizon $m=n^C$ covering all target
+queries, candidate clocks and total quantified lengths, with $m>n$.
+
+Fix the other free data through $m$. In the finite argument include
+all active instances with ranks $n<a\le m$, even those with block
+addresses above $m$. There are at most exponentially many in a
+polynomial in $n$. The largest active $k$ is fixed at this stage.
+In Theorem~\ref{thin} the number of positive-level lists is small.
+Indeed, for each of finitely many active pairs count the designated
+inputs through length $m$. For any $\epsilon>0$, all but a fixed
+initial segment contribute at most $m\,2^{m^{\epsilon/(2C)}}$
+per pair, which yields the claim. Level-zero bits need no such bound.
+All unprocessed raw variables in distinct blocks are independent
+until their equations are enforced.
+
+\paragraph{Schedule.}
+Round $j$ starts after $j$ quantifier eliminations, for
+$j=0,\ldots,d$. By then every instance at level $j$ (meaning a
+$(j+1)$-block pair) has two tests, each an OR of admissible-depth
+decision trees on the remaining variables. Its code is one adjustable
+bit, either the raw bit at level zero or the parity bit left by the
+restriction step. Process all instances of that level. For $j<d$ then
+eliminate the next quantifier from every higher pair and from the
+candidate. The candidate itself has just one admissible-depth tree
+when $j=d$.
+
+At round zero the trees are the deterministic leaf computations.
+For an OR of trees, each accepting path gives a term. For a universal
+block take an OR of rejecting paths and complement the result.
+The logarithm of the number of resulting terms is admissible, by the depth and the quantified lengths. A tree can always
+be made to ignore variables outside its function's original support
+by hardwiring the irrelevant inputs. In particular simplification of
+a rank-$a$ calculation uses no code of rank $a$ or higher. Each
+restriction acts separately within a table and never introduces a
+dependency on a later rank.
+
+\paragraph{Processing one level.}
+Process the current level in rank groups, starting with horizon $n$
+and raising $u$ to $\min(u^2,m)$ until $m$ is reached. For any rank
+in $(u,u^2]$, a code it reads has rank below $u$ by the address
+padding. The same holds for indirect dependencies on other codes.
+Hence there are constantly many groups and the substitutions within
+a group are parallel.
+
+For a group, call the present domain the large cube. In each list
+of a strictly higher level, fix its last available position empty,
+forming a smaller cube. Keep that position fixed from now on. Each
+such list still has all but constantly many positions available.
+At every nonempty residual height, each available position has an
+OR root with exponentially many disjoint adjustable children, as
+verified below. At the current level, earlier groups' bits have
+already been replaced by decision trees. Later groups' bits are
+independent single variables.
+
+For each current pair take the accepting paths for its two sides
+on the large cube, retaining just those individually compatible
+with the smaller cube. Two opposite paths cannot be jointly compatible
+on the smaller cube. Otherwise take a joint assignment there and
+preserve all $2^{o(n)}$ or fewer values the paths read on the large
+cube, including any readings of the newly fixed positions.
+Leave the source unchanged. Make a \emph{single} pass in increasing
+rank over all levels together. At each rank use the already settled
+shorter data to determine the required answers. For a higher-level
+list adjust the parity with the spare position of Section~\ref{paths}.
+For a still free current-level bit write the required answer directly.
+Neither path can read such a bit, by the rank group bound.
+For a substituted code evaluate its defining tree. It only uses
+lower ranks and free data, so its value is now final.
+
+For clarity, the induction invariant for each substituted code is
+correctness whenever the earlier-rank equations hold on its domain.
+The large cube here lies within every previously retained domain.
+After rank $a-1$ is settled, the two answers of a pair at rank $a$
+are complementary. Indeed the settled ranks extend to a legal oracle
+by filling the remaining blocks without restrictions in rank order,
+and these two answers use only shorter data. This extension argument
+does not require that future ranks obey the working restrictions.
+Thus all earlier substitutions give correct values during completion.
+The two preserved paths would now violate complementarity, a
+contradiction.
+
+Project the retained paths to the smaller cube by deleting fixed
+literals. By Lemma~\ref{cert} an admissible-depth tree separates the
+two sides. Substitute its output for the code bit. If earlier ranks
+are legal, exactly one side accepts and the tree is correct, proving
+the invariant for this group. In other calculations substitute these
+trees at probes of the processed bits. Depth multiplies by at most
+an admissible factor per group. No assertion about correctness on illegal
+assignments is needed.
+
+\paragraph{One elimination.}
+In going from round $j$ to $j+1$, every position of a level-$(j+1)$
+list is now an OR of live literals. Use these as the first groups
+of the conjecture, reversing the input polarity when needed.
+The source and positions of all still higher levels have at least
+two alternating layers left. Use their bottom gates as rows, with
+common bit neutral for that gate. An unerased exception makes the
+output neutral for its parent. A retained row leaves one independent
+literal at the parent. Thus one round removes a level, with the
+remaining root type unchanged. A whole discarded list position
+plays no further role.
+
+For a tree of scale $a$ (use $a=n$ for the source), put
+$B_i=8\cdot4^i a$. There are $2^{A_i}$ rows at level $i$ where
+$A_i=\sum_{\ell<i}B_\ell\le B_i/3$. Each has at least
+$2^{B_i-n/2}$ live inputs, initially trivial and subsequently by
+the parent guarantee. Hence for $i\ge1$ its reciprocal alphabet
+sum is at most $2^{A_i-B_i+n/2}\le2^{-8a}$. At rank $a$ there are
+at most $2^{2a}$ positions. Summing over ranks and the source
+gives less than $2^{-n}$. Root widths and parent counts exceed
+$2^n$, and lists have at least $2^{n+1}-O(1)$ available positions.
+For Theorem~\ref{thin} choose a small $b(n)\ge n$ dominating
+the number of lists, all widths and the logarithms of the variable
+and test counts. Apply Lemma~\ref{few}. For Theorem~\ref{main} all
+these parameters except the number of lists are polynomially bounded,
+so apply the conjecture. In either case use one restriction for all
+bottom blocks of all relevant calculations. This establishes the
+next round's tree bounds. A constant number of rounds preserves
+admissibility.
+
+\paragraph{Finishing the stage.}
+After processing level $d$, the candidate is an admissible-depth tree.
+Run it on the all-true source literals and any fixed settings of
+the remaining higher lists with their last available positions empty.
+Preserve all probed values. The source is an AND of exponentially
+many independent literals. Set an unread literal to force an error
+if the candidate has not already erred. Restore the remaining list
+parities in rank order with the one-position argument, preserving
+the path. The substituted codes are correct by the invariant.
+Freeze the legal prefix through $m$.
+
+Interleave pair activations with all hierarchy candidates. Every pair
+complementary on its designated inputs in the final oracle has its
+decoder. Every candidate fails on the corresponding target, which
+rejects off $0^*$ and on odd lengths. If the hierarchy collapsed at
+any finite level, it would contain all these targets at that level,
+contradicting the separations. This proves Theorem~\ref{thin} and
+the implication in Theorem~\ref{main}. The unrestricted finite
+conjecture remains open in this argument.
+
+\section*{References}
+[1] L. Fortnow, \href{https://lance.fortnow.com/papers/files/open-oracle-survey.pdf\#page=4}{\emph{Worlds to Die Harder For}}, Problem 6.3.
+
+[2] L. Fortnow and T. Yamakami,
+\href{https://lance.fortnow.com/papers/files/gensep.pdf}{\emph{Generic Separations}}.
+
+[3] C. Reitwiessner, \emph{Generic oracles, dependent codes and leaf rules},
+companion manuscript, Lemma 6.
+\end{document}
