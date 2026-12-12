@@ -1,0 +1,1069 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs,xcolor}
+\usepackage[colorlinks=true,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\C}{\mathcal C}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Pp}{\mathsf P}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\co}{\mathsf{coNP}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\BPP}{\mathsf{BPP}}
+\newcommand{\PS}{\mathsf{PSPACE}}
+\newcommand{\bits}{\{0,1\}}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=5pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\UP}{\mathsf{UP}}
+\newcommand{\PH}{\mathsf{PH}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\powset}{\mathcal{P}}
+\newcommand{\keepwithnext}[1]{%
+  \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\relax\newpage\fi}
+\newcommand{\lemmapurpose}[1]{%
+  \medskip\noindent#1\par\nobreak}
+
+\newcommand{\Leaf}{\mathsf{Leaf}}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\dd}[1]{Definition~\ref{#1}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\title{Simultaneous inclusions and separations\\for leaf classes}
+\author{Christian Reitwiessner}
+\date{}
+\hypersetup{pdftitle={Simultaneous inclusions and separations for leaf classes},pdfauthor={Christian Reitwiessner}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a fixed sequence of polynomial-time decidable leaf rules
+between $\Pp$ and $\NP$. Varying the oracle realizes exactly the
+preorders on these rules with the designated bottom and top.
+When the endpoints differ, we can keep the polynomial hierarchy
+infinite and choose either $\UP=\NP$ or $\Pp\subsetneq\UP\subsetneq\NP$.
+A second fixed family allows promises and realizes every position of
+$\UP$ in the preorder, including either endpoint.
+We can also prescribe the internal diagrams of every consecutive
+pair of $\Sigma$ levels and every consecutive pair of $\Pi$ levels
+simultaneously. With $\UP=\NP$ we can instead force collapse to any
+exact level $r$, retaining these diagrams through level $r$.
+For prescribed rules we give a finite reduction test
+for all pairwise inclusions in a family of oracles that makes selected
+leaf classes deterministic.
+\end{abstract}
+
+\section{Which diagrams can one oracle realize?}
+
+An inclusion diagram specifies which ordered pairs of classes satisfy
+inclusion. Equality means inclusion in both directions. Incomparability
+means failure in both directions. Three classes, for instance, may be
+required to have two incomparable members strictly below the third.
+We want one oracle realizing the entire diagram, including all the
+negative requirements.
+
+\begin{definition}[Balanced leaf classes]\label{leaf}
+A rule $f$ gives a nonempty promise $S_{f,n}\subseteq\bits^{2^n}$
+and a function $f_n:S_{f,n}\to\bits$ for each $n\ge0$. For a Boolean
+oracle $A$, a polynomial-time deterministic oracle machine $V$ and
+an integer-valued nonnegative polynomial $p$ produce on input $x$
+the string of bits
+\[
+             (V^A(x,y):y\in\bits^{p(|x|)})
+\]
+in lexicographic order. The generator is legal if the string always
+meets the promise. $\Leaf^A(f)$ consists of the languages obtained by
+applying $f_{p(|x|)}$ to the strings of legal generators. A rule is
+total if every string is legal.
+\end{definition}
+
+The first-bit rule gives $\Pp$, OR gives $\NP$, and OR on strings
+of weight at most one gives $\UP$. All time bounds are polynomial in
+the original input length. A preorder is a reflexive, transitive
+relation. It may identify distinct indices.
+
+\paragraph{Two levels of generality.}
+Theorem~\ref{universal} classifies all possible diagrams on one fixed
+family. Theorem~\ref{three} adds a distinguished index for $\UP$.
+Theorem~\ref{gates} starts with given rules attaining both outputs
+at every length and gives
+a test inside a specified family of oracle spaces. The second test
+gives sufficient conditions for existence when the oracle is unrestricted.
+We do not claim a decision procedure for all proposed diagrams.
+
+\section{A fixed family realizing every bounded preorder}
+
+The idea is to switch between OR and the first bit on long intervals
+of index lengths. On some intervals the oracle will compute OR for
+all relevant generators. On the other intervals we can test the
+inclusion diagram directly. The intervals must be wide enough that a
+change in the polynomial $p$ cannot escape a test.
+
+\begin{definition}[Intervals and rules]\label{bands}
+Let $L_1=4$ and $L_{s+1}=2^{2^{L_s}}$. Interval $s$ consists of
+index lengths $L_s\le n<L_{s+1}$. Enumerate all nonempty finite binary
+words once in order of length and then lexicographically, writing
+$w_s$ for word $s$. Read missing positions as zero.
+
+Use indices $I=\{\mathsf b,\mathsf t\}\cup\{1,2,\ldots\}$.
+For $i\ge1$ put $\sigma_s(i)=w_s(i)$ with positions starting at one,
+and put $\sigma_s(\mathsf b)=0,\ \sigma_s(\mathsf t)=1$.
+Define the total rule $f^i_n$ on interval $s$ by
+\[
+ f^i_n(z)=
+ \begin{cases}
+ \OR(z)&\sigma_s(i)=1,\\
+ z_1&\sigma_s(i)=0.
+ \end{cases}
+\]
+Below $L_1$ use the first bit except for $\mathsf t$, which always
+uses OR. Write $\C_i^A=\Leaf^A(f^i)$.
+\end{definition}
+
+For fixed $i$ the choice of operation is computable in time polynomial
+in $n$ by iterating the endpoints with arithmetic capped at $n+1$.
+All the rules are fixed before the diagram is specified. Every rule
+returns the common value on a constant string. Testing its chosen
+operation by guessing a position or reading the first one gives, for
+every $A$,
+\[
+       \Pp^A=\C_{\mathsf b}^A\subseteq\C_i^A
+                \subseteq\C_{\mathsf t}^A=\NP^A .
+\]
+
+\begin{theorem}[Simultaneous realization]\label{universal}
+For the fixed rules of \dd{bands}, a relation $\le_*$
+on $I$ is realizable by a single oracle $A$ in the sense that
+\[
+      i\le_* j \quad\Longleftrightarrow\quad
+      \C_i^A\subseteq\C_j^A \qquad(i,j\in I)
+\]
+if and only if it is a preorder with
+$\mathsf b\le_* i\le_*\mathsf t$ for every $i$.
+If $\mathsf t\not\le_*\mathsf b$, the oracle can have infinite
+$\PH^A$ with either of the following additional properties.
+\begin{enumerate}
+\item $\UP^A=\NP^A$.
+\item $\Pp^A\subsetneq\UP^A\subsetneq\NP^A$ and $\UP^A$ is
+incomparable with every $\C_i^A$ strictly between the endpoints.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{How to use the classification.}
+For a partial specification, add the endpoint and reflexive edges,
+replace each equality by two edges, and take transitive closure.
+A strict inclusion also forbids its reverse. An incomparability
+forbids both directions. A solution exists exactly when no forbidden
+edge appears in the closure. For instance we can identify classes
+1 and 2, put both strictly below 3 and leave 4 incomparable with
+all three. For finite specifications this is a reachability test.
+
+\section{Selecting the intervals}
+
+Fix a bounded preorder with distinct endpoints as in
+Theorem~\ref{universal}. An upward closed set contains every successor
+of each of its members. Call interval $s$ \emph{open for testing}
+if $w_s$ agrees on its positions with some upward closed set
+containing $\mathsf t$ and omitting $\mathsf b$. Call all other
+intervals \emph{assisted}. Membership in the set of assisted intervals
+may be noncomputable. We store the corresponding bit for each index
+length $n$ in a fixed oracle region addressed by $1^n$ after a tag.
+
+\begin{lemma}[Separating patterns]\label{patterns}
+For $i\le_* j$, every sufficiently late open interval has
+$\sigma_s(i)\le\sigma_s(j)$. For $i\not\le_*j$, infinitely many
+open intervals have $\sigma_s(i)=1$ and $\sigma_s(j)=0$.
+\end{lemma}
+\begin{proof}
+Eventually the word includes every ordinary index in the given pair.
+An upward closed set then respects the comparison. For a missing edge
+use the upward closed set $\{a:i\le_*a\}$. It contains $\mathsf t$
+and omits $\mathsf b$ because $i\not\le_*j$. Its finite prefixes occur
+at arbitrarily large lengths and separate the pair.
+\end{proof}
+
+\paragraph{Why a length bound is needed.}
+A verifier on a very long input might use only a few index bits.
+Letting every short-index verifier request an OR answer about arbitrary
+long queries could reveal the very table reserved for a separation.
+We therefore limit each assisted request by its index length.
+
+\begin{definition}[Oracle for a chosen preorder]\label{space}
+Use disjoint polynomial-time encodings for the following regions,
+with unused words answered negatively. All direct table queries include
+the index literally and a nonempty prefix.
+\begin{itemize}
+\item Free bits $Z_n(y)=A(0y)$ for $|y|=n$, and a table $U_n$ of
+the same size of weight at most one, chosen independently at each length.
+\item The fixed assistance flags just described, zero below $L_1$.
+\item For a clocked deterministic generator $V$, input $x$ and unary
+index length $m$, let $r=1+t_V+|x|+m+c_V(|x|+m)$, with distinct
+natural tags $t_V$ and nondecreasing polynomial clocks $c_V$.
+An assisted request has a canonical encoding of length at least
+$3r^2$, polynomial in $r$. It answers
+$\bigvee_{|y|=m}V^A(x,y)$ if $m$ is assisted and $r\le2^m$.
+Otherwise it answers zero. Use explicit program descriptions and
+clocks with unary coefficients and exponents, and include the time
+bound in unary. Validate the padding and bound in polynomial space
+by arithmetic capped at the request length. Malformed strings return
+zero.
+\item In option 1 only, include the verifier codes of
+\emph{Generic oracles, dependent codes and leaf rules} [1],
+Definition 4.1. For each clocked $\NP$ verifier and input use an
+independent hidden label of $3r^2$ bits, with rank
+$r=1+t_v+|x|+c_v(|x|)$. A request of length at least $3r^2$
+accepts exactly for the correct label when some witness accepts.
+Use an injective polynomial-time encoding including the label literally.
+\end{itemize}
+\end{definition}
+
+Both sorts of requests depend only on shorter answers. Induction on
+length gives a unique oracle for all choices of tables and labels.
+Each answer has finite dependence. A region fixes finitely many of
+these choices. Once a disagreement on one input is found, one can
+freeze all answers determining it, including all branches. Successive
+finite refinements therefore meet countably many dense requirements.
+
+\begin{lemma}[Upper inclusions]\label{upper}
+For every oracle of \dd{space}, $i\le_*j$ implies
+$\C_i^A\subseteq\C_j^A$.
+\end{lemma}
+\begin{proof}
+Let $V,p$ generate a language for $i$ and put $m=p(|x|)$.
+Use the same index length for $j$. When the two operations agree,
+copy the source leaves. When the source reads the first bit, repeat
+that bit at every output position. Only OR to first bit remains.
+
+If $p$ is constant, enumerate all source positions. Otherwise $m$
+eventually grows at least linearly in $|x|$. By Lemma~\ref{patterns},
+all sufficiently large instances of the remaining case have an
+assisted length. The rank for the fixed generator is polynomial in
+$|x|+m$, hence eventually at most $2^m$. Query its assisted answer
+and repeat it. For the finitely many exceptions enumerate the source
+positions directly. The request fits in polynomial time.
+\end{proof}
+
+\section{Protecting all missing edges}
+
+The center of an open interval is far above every earlier assisted
+computation and far below every later request. We first make this
+separation quantitative.
+
+\begin{lemma}[A protected length]\label{protected}
+For the oracle of \dd{space}, let $N_s=2^{L_s^2}$ on open intervals.
+Fix a constant $d\ge1$ and any finite commitments. For all sufficiently
+late open intervals and $N_s\le n\le 2N_s$ the following hold.
+\begin{enumerate}
+\item Every fixed nonconstant index polynomial $p$ has $p(n)$ in
+the same interval, eventually for that $p$.
+\item Fix all coordinates except one fresh table $Z_n$ or $U_n$
+and, in option 1, the labels of rank at least $n+1$.
+Every assisted request of length at most $n^d$ is constant over
+these remaining choices.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For large $s$ we have $2^{L_s}<N_s$ and $(2N_s)^d<L_{s+1}$
+for every fixed $d$. This also proves the first assertion by polynomial
+growth. A potentially positive assisted request has either $m<L_s$,
+so its clock is below $r\le2^m<n$, or $m\ge L_{s+1}$, so it cannot
+fit. In the first case no query in its computation can depend on
+the variable table or labels, by induction on query length.
+\end{proof}
+
+The remaining labels in option 1 can be hidden from a deterministic
+run. No choice of labels is necessary in option 2.
+\begin{lemma}[Missing comparisons]\label{missing}
+For either option of \dd{space}, if $i\not\le_* j$ then a language
+in $\C_i^A$ can be forced to defeat every $\C_j^A$ generator by
+successive refinements above any initial region.
+\end{lemma}
+\begin{proof}
+Use the fixed source generator returning $Z_n(y)$ on every input
+of length $n$, with index length $n$. Against a generator for $j$
+choose a sufficiently late open interval separating $i,j$ and put
+$n=N_s$. The source computes OR on $Z_n$. On $0^n$, a nonconstant
+target index polynomial stays in the same interval by
+Lemma~\ref{protected}, so the target only reads its first leaf.
+For a constant polynomial evaluate its constantly many leaves.
+In either case this gives a deterministic polynomial-time computation.
+
+Fix the other tables and all labels of rank below $n+1$.
+Simulate with $Z_n$ zero and with all higher code requests answered
+negatively. The assisted answers in the computation are fixed by
+Lemma~\ref{protected}, using a large enough $d$. In option 1 choose
+the higher labels to avoid every guess on the simulated path.
+This is possible since each alphabet has size at least $2^{3(n+1)^2}$.
+The same path now occurs both on the zero table and with one unread
+cell changed to one. Lower ranks use only shorter answers. Choose the
+table giving an error and freeze it and the finite dependencies.
+\end{proof}
+
+\begin{lemma}[Choosing the position of $\UP$]\label{position}
+In option 1 of \dd{space}, $\UP^A=\NP^A$ for every assignment.
+In option 2 we can force both $\C_i^A\not\subseteq\UP^A$ whenever
+$i\not\le_*\mathsf b$ and $\UP^A\not\subseteq\C_j^A$ whenever
+$\mathsf t\not\le_*j$, simultaneously.
+\end{lemma}
+\begin{proof}
+In option 1 guess the unique verifier label. In option 2 choose
+an open interval separating $i$ from $\mathsf b$. Use the $Z_n$
+source of Lemma~\ref{missing}. For a proposed $\UP$ generator, each
+output leaf on $0^n$ is a polynomial-depth decision tree on $Z_n$
+after fixing the other coordinates, by Lemma~\ref{protected}.
+If it is legal and correct for every table, the ordinary sum of all
+leaf bits equals OR. Each tree has a real multilinear polynomial
+of degree at most its depth, by summing accepting paths and reducing
+powers of Boolean variables. Their sum cannot equal OR, whose unique
+multilinear polynomial $1-\prod_y(1-Z_n(y))$ has degree $2^n$.
+Uniqueness follows by evaluation on subsets in increasing size.
+Freeze a table causing an error or illegality.
+
+For the other direction use the $\UP$ generator reading $U_n$
+verbatim. Choose an interval separating $\mathsf t$ from $j$.
+The deterministic path argument of Lemma~\ref{missing} uses only
+the zero table and a singleton, both legal for $U_n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{universal}]
+Necessity follows from inclusion and the endpoint bounds. If the
+endpoints agree, all indices agree. A $\mathsf{PSPACE}$-complete
+oracle gives this diagram by polynomial-space simulation.
+
+Otherwise apply Lemmas~\ref{upper}--\ref{position}. We check the
+additional hierarchy requirements carefully because assisted requests
+do not have the global window property of [1]. For each fixed $k$
+and each $\Sigma_k^{\mathsf P,A}$ candidate, choose arbitrarily
+late open intervals, which exist by Lemma~\ref{patterns} for
+$(\mathsf t,\mathsf b)$. Choose $n$ in $[N_s,2N_s]$ of the form
+$n=b\sum_{j=0}^k4^j$ with even $b$. Such lengths exist since the
+step is fixed. For any required polynomial window through $n^d$,
+Lemma~\ref{protected} makes every assisted answer constant, including
+those queried inside code verifications. Fix the $U$ tables.
+The only variable answers are free cells and, in option 1, verifier
+codes. The rank count, certificate bound and label sizes of [1],
+Lemma 4, apply unchanged at these lengths. In option 2 there are
+zero code layers.
+
+Apply the finite disagreement proof of [1], Theorem 7 and Corollary 9,
+on this subsequence. That proof needs one sufficiently large fresh
+length with a suitable window above each region. It gives a frozen
+error against the alternating target on $0^b$. All requirements
+range over countably many pairs, generators and levels. Interleaving
+their refinements gives one oracle.
+\end{proof}
+
+\paragraph{Scope of the classification.}
+The family in \dd{bands} is fixed and its members are total.
+The preorder can be noncomputable. Its information enters through
+the assisted lengths, so no effectiveness of the resulting oracle
+is asserted. The next family lets us specify the position of $\UP$ itself.
+
+\section{Prescribing the position of \texorpdfstring{$\UP$}{UP} itself}
+
+Allowing a promise in the fixed family gives finer control. We can
+put a named class strictly below $\UP$, identify another with it,
+and put a third above or incomparable with it, subject only to the
+order laws. A separate argument is needed when $\UP$ coincides with
+the bottom element.
+
+\begin{definition}[Three operations]\label{ternary}
+Use the intervals of \dd{bands} with larger endpoints
+\[
+ L_1=4,\qquad L_{s+1}=2^{2^{2^{L_s^2}}},\qquad
+ N_s=2^{L_s^2} L_s! .
+\]
+Enumerate all nonempty ternary words by length and then lexicographically.
+Their digits specify rules $g^i$ for ordinary indices $i\ge1$.
+Digit zero reads the first bit, one takes OR under the promise of
+weight at most one, and two takes unrestricted OR. Missing digits and
+lengths below $L_1$ use zero. Add three permanent rules
+$\mathsf b,\mathsf u,\mathsf t$ with digits $0,1,2$ respectively.
+Put $\D_i^A=\Leaf^A(g^i)$.
+\end{definition}
+
+Every $\D_i^A$ contains $\Pp^A$ by putting the decision in the first
+position and zeros elsewhere. Every $\D_i^A$ is contained in $\NP^A$
+by reading the first position or guessing a marked one. In particular
+$\D_{\mathsf u}^A=\UP^A$.
+
+\begin{theorem}[A prescribed unambiguous class]\label{three}
+For the fixed family of \dd{ternary}, the realizable inclusion
+diagrams are exactly the preorders with bottom $\mathsf b$ and top
+$\mathsf t$. The index $\mathsf u$ may occupy any position, including
+either endpoint. If the endpoints differ, all requested comparisons
+can hold with infinite $\PH^A$.
+\end{theorem}
+
+\begin{proof}
+The endpoint bounds give necessity, and a $\PS$-complete oracle
+handles the all-equal case. Fix a preorder with distinct endpoints.
+In the following proof call two indices equivalent if each is below
+the other.
+
+\paragraph{Choice of intervals.}
+If $\mathsf u$ is equivalent to an endpoint, remove it for the moment
+and use order-preserving maps into $\{0,2\}$ taking the endpoints
+to $0,2$. Otherwise use order-preserving maps into $\{0,1,2\}$
+taking $\mathsf b,\mathsf u,\mathsf t$ to $0,1,2$.
+Keep an interval open exactly when its word extends to such a map
+on the indices under consideration. Every required comparison is
+respected on all sufficiently late open intervals.
+
+For each missing edge $i\not\le_*j$, some allowed map gives $i$ a
+strictly higher digit than $j$. For two values use the upward closure
+of $i$ as in Lemma~\ref{patterns}. For three values, write
+$\uparrow a=\{v:a\le_*v\}$. If $i\not\le_*\mathsf u$, give
+$\uparrow i$ value two, the rest of $\uparrow\mathsf u$ value one
+and all others zero. If $i\le_*\mathsf u$, give $\uparrow\mathsf t$
+value two, the rest of $\uparrow i$ value one and all others zero.
+These assignments respect the three distinguished values and separate
+the pair. Their prefixes therefore supply infinitely many test lengths.
+
+\paragraph{Oracle regions.}
+Use the assisted requests of \dd{space} for these intervals and
+include fixed flags for assistance and for the lengths $N_s$ of
+open intervals. Include a fixed $\PS$-complete part as well.
+Only tables $Z_{N_s}$ on open intervals are free. All other $Z$
+tables are zero. When $\mathsf u$ is strictly internal, also allow
+independent tables $U_{N_s}$ of weight at most one on open intervals.
+All remaining $U$ tables are zero. Use verifier codes exactly when
+$\mathsf u$ is equivalent to $\mathsf t$. All fixed flags are indexed
+in unary. Disjoint tags distinguish the oracle parts.
+
+For fixed $d$ and sufficiently large $s$,
+\[
+              2^{L_s}<N_s,\qquad N_s^d<L_{s+1},
+              \qquad 2^{N_s}<L_{s+1}.
+\]
+Thus Lemma~\ref{protected} applies at $n=N_s$. Also $N_s$ is
+eventually divisible by every fixed positive integer.
+
+\paragraph{Comparisons on the retained indices.}
+On an open length with ordered digits, copy the source string if
+the digits agree or if they change from one to two. For a first-bit
+source put the answer in the first position and zeros elsewhere.
+At assisted lengths, OR on either allowed promise can be evaluated
+by the assisted request. Emit the resulting bit only at the first
+position. Handle constant index polynomials and finitely many
+exceptions as in Lemma~\ref{upper}. This proves all required inclusions.
+
+For a missing edge use a single legal generator for its source.
+At input length $n$ it reads $Z_n$ for digit two, $U_n$ for digit
+one and outputs zeros for digit zero, with index length $n$.
+On a separating interval take $n=N_s$. A target of constant index
+length can be evaluated deterministically by reading all its leaves
+and detecting illegality if necessary. Otherwise its digit is
+the prescribed smaller one. With target digit zero the unread-cell
+argument of Lemma~\ref{missing} applies to either table.
+For the remaining case, two to one, there are no verifier codes.
+The sum-of-paths argument of Lemma~\ref{position} forces failure of
+the target's promise or its answer. This treats every missing edge.
+
+\paragraph{Restoring an endpoint.}
+If $\mathsf u$ is equivalent to $\mathsf t$, guessing the verifier
+label gives the required equality. If it is equivalent to $\mathsf b$,
+Lemma~\ref{sparse} below gives the equality generically. Replacing
+an index by an equivalent one preserves all comparisons.
+
+\paragraph{The hierarchy.}
+For each fixed $k$ use $n=N_s$ with
+$b=N_s/\sum_{j=0}^k4^j$ an even integer, as holds for all large
+$s$. The free table at this exact length suffices for the finite
+disagreement proof in Theorem~\ref{universal}. Other free tables
+need not vary. Combine the countably many dense requirements.
+\end{proof}
+
+The remaining lemma explains the large gaps between consecutive
+table lengths. It uses the classical generic-oracle simulation of
+unambiguous paths, with an extra check for assisted requests.
+
+\begin{lemma}[The bottom endpoint]\label{sparse}
+In the oracle space of Theorem~\ref{three} with only the $Z_{N_s}$
+tables on open intervals variable, no verifier codes, all $U$ tables
+zero, and the specified fixed flags and $\PS$-complete part, generically
+$\UP^A=\Pp^A$.
+\end{lemma}
+\begin{proof}
+Fix a clocked unambiguous candidate and a region. If two accepting
+paths can occur together, freeze them, disqualifying the candidate.
+Otherwise it is unambiguous on every completion. Refine the region
+to fix whole tables wherever it already fixes cells. We exhibit a
+deterministic simulator on that region.
+
+On input $x$ let $t\ge2$ be a polynomial bound on all paths, query
+lengths and $|x|$. Read the fixed flags through $t$. Read every free
+table of index length at most $\log_2 t$ in full. This takes polynomial
+time since the total number of cells is at most $2t$. Hardwire the
+finite region. At most one remaining free length $N_s$ lies between
+$\log_2 t$ and $t$, since $N_{s+1}>2^{N_s}$. If present, then
+$t<2^{N_s}<L_{s+1}$. Any enabled assisted request within reach must
+have index length $m<L_s$ because interval $s$ is open. Its clock
+is below $2^{L_s}<N_s$, so its answer is independent of the unknown
+table. The same holds recursively for its subqueries. Finitely many
+initial lengths can be fixed in the starting refinement.
+
+All answers through $t$ other than the unknown cells can thus be
+computed in polynomial space from the flags, known data and query.
+For assisted requests enumerate the possible indices and recurse on
+strictly shorter queries. A polynomial-space implementation may use
+a universal interpreter truncated to the stated clock, a recursion
+stack of depth at most $t$, and a polynomial-space algorithm for
+the fixed complete language. The explicit encoding of \dd{space} makes this uniform.
+The fixed $\PS$-complete part lets the simulator perform these searches
+in polynomial time by many-one reduction.
+
+Find an accepting transcript consistent with the known data and
+answers so far, or reject if none exists. The search uses polynomial
+space by enumerating transcripts, checking repeated unknown cells
+consistently and evaluating all other answers as above. Recover a
+transcript by prefix queries. Read its at most $t$ unknown cells and
+accept if they match. After a mismatch repeat the search.
+Any two distinct feasible accepting transcripts must conflict on an
+unknown cell. Otherwise a single free table realizes both, contrary
+to unambiguity (and a fixed choice path has a unique transcript).
+Each failed round therefore reveals a new cell of every still feasible
+accepting transcript. After $t$ failures any remaining feasible
+transcript is verified in full. This gives a polynomial-time simulator.
+Intersecting the resulting dense open conditions over the candidates
+proves the lemma.
+\end{proof}
+
+\section{Independent diagrams between successive hierarchy levels}\label{ph}
+
+For a fixed $k$, the standard balanced leaf rule for $\Sigma_k^{\mathsf P}$
+is an alternating OR/AND tree, starting with OR. For $\Pi_k^{\mathsf P}$
+exchange the two gates. We use these rules to prescribe intermediate
+classes throughout the hierarchy. The actual hierarchy levels retain
+their ordinary inclusions. In particular identifying two consecutive
+$\Sigma$ levels would collapse the hierarchy above them. Ko [6] realized each
+possible finite collapse height by an oracle.
+
+\begin{definition}[Alternating leaf rules]\label{blocks}
+Fix $k\ge1$ and a starting quantifier $Q\in\{\exists,\forall\}$.
+Write $H_{k,\exists}^A=\Sigma_k^{\mathsf P,A}$ and
+$H_{k,\forall}^A=\Pi_k^{\mathsf P,A}$, with $H_{0,Q}^A=\Pp^A$.
+Split an $m$-bit index into $k$ blocks of length $\lfloor m/k\rfloor$
+and set all trailing bits to zero. For $r\in\{k-1,k\}$ let
+$T_{k,Q,r}$ quantify the first $r$ blocks alternately starting with
+$Q$, setting unused blocks to zero. The final test reads the indexed
+leaf. If $r=0$ it reads only the all-zero index.
+\end{definition}
+
+\begin{lemma}[Balanced representation]\label{balanced}
+For every oracle $A$ and $T_{k,Q,r}$ of \dd{blocks},
+$\Leaf^A(T_{k,Q,r})=H_{r,Q}^A$.
+\end{lemma}
+\begin{proof}
+Quantify the indicated blocks and run the generator at the resulting
+index. Conversely choose the index length to be $k$ times a common
+polynomial bound on all block lengths. The generator ignores padding
+inside each block and runs the final deterministic test. Repeating
+a choice does not affect either quantifier.
+\end{proof}
+
+For example, the two rules for $k=2,Q=\exists$ on a square Boolean
+matrix are $\bigvee_u z_{u,0}$ and $\bigvee_u\bigwedge_v z_{u,v}$.
+The first reads one column. The second asks whether some row is all
+ones. Duplicating the first column across the matrix simulates the
+first rule by the second without changing the index length.
+
+\begin{definition}[Intermediate rules]\label{intermediate}
+Use the binary words and intervals of \dd{bands}. Assign distinct
+positive positions to triples $(k,Q,i)$ with $i\ge1$, using a fixed
+computable pairing. Let $\sigma_s(k,Q,i)$ be the corresponding digit
+of $w_s$, zero if missing. Add permanent bottom and top indices
+$\mathsf b,\mathsf t$ with digits zero and one. For index length $m$
+in interval $s$, use the total rule
+\[
+           F^{k,Q,i}_m=(T_{k,Q,k-1+\sigma_s(k,Q,i)})_m .
+\]
+Below $L_1$ use the bottom rule except at the top. Write
+$\mathcal L_{k,Q,i}^A=\Leaf^A(F^{k,Q,i})$.
+\end{definition}
+
+For every oracle, the bottom and top give exactly $H_{k-1,Q}^A$
+and $H_{k,Q}^A$ by Lemma~\ref{balanced}. Every intermediate class
+lies between them. To raise a lower-mode computation to the upper
+mode, set the last block of the simulated index to zero regardless
+of its actual value. This works for either starting quantifier.
+
+\begin{theorem}[Simultaneous hierarchy intervals]\label{intervals}
+For each $k\ge1$ and each $Q\in\{\exists,\forall\}$ prescribe a
+preorder $\le_{k,Q}$ on $I$ with bottom $\mathsf b$, top $\mathsf t$
+and $\mathsf t\not\le_{k,Q}\mathsf b$. There is one oracle $A$ such
+that simultaneously
+\[
+ \mathcal L_{k,Q,i}^A\subseteq\mathcal L_{k,Q,j}^A
+             \quad\Longleftrightarrow\quad i\le_{k,Q} j
+ \qquad\text{for all }k,Q,i,j .
+\]
+The polynomial hierarchy is infinite. We can require $\UP^A=\NP^A$.
+The theorem prescribes comparisons within each interval. It does
+not prescribe independent comparisons between different intervals.
+\end{theorem}
+
+\begin{proof}
+An interval $s$ is open if its word is consistent with independently
+choosing for every $(k,Q)$ an upward closed set for $\le_{k,Q}$
+containing the top but not the bottom. Interpret each listed triple
+as a membership question. Lemma~\ref{patterns} applies separately
+to every pair of indices. For a missing edge use the upward closure
+of its source in that interval's preorder, and the upward closure
+of the top in every other preorder. Arbitrarily long prefixes of
+these choices appear. For a required edge every sufficiently late
+open word respects it.
+
+Use the oracle of \dd{space}, replacing the assisted OR evaluation by
+a request that also specifies $k,Q,r$ and evaluates $T_{k,Q,r}$ on
+the string generated by $V^A(x,\cdot)$ at index length $m$.
+Write $\rho$ for the rank in \dd{space} plus the length of the
+$(k,Q,r)$ tag. Require $\rho\le 2^m$ and pad to at least $3\rho^2$
+bits.
+The recursion still reads only shorter answers. The proof of
+Lemma~\ref{protected} uses only the bound on their lengths, so it
+applies verbatim. Include the verifier codes to obtain $\UP^A=\NP^A$,
+or omit them if no equality is required.
+
+For a required edge use the same generator on equal modes, and
+duplicate the last block as described after \dd{intermediate} when
+raising the mode. When lowering it, use the assisted decision and
+repeat that bit at every leaf. Lemma~\ref{upper}'s argument for
+constant index lengths and the rank cutoff applies unchanged.
+
+For a missing edge fix $k,Q$ and a separating open interval.
+Put $D_k=\sum_{\ell=0}^{k-1}4^\ell$. Choose $n=D_k b$ in
+$[N_s,2N_s]$ with $b$ even. Use a single source generator on $0^b$
+with index length $m=k4^{k-1}b$. It reads the free cell indexed by
+concatenating the first $4^\ell b$ bits of block $\ell$ for
+$0\le\ell<k$. Use constant zero leaves on nonunary inputs.
+For sufficiently late separating intervals both $m$ and $b$ lie in
+that interval. Thus the source is in upper mode and its answer is the
+alternating tree on $Z_n$ with successive block widths $4^\ell b$.
+
+The target generator's index polynomial at $b$ is constant or lies
+in the same interval for all sufficiently late choices, by the
+growth bounds of Lemma~\ref{protected}. In the former case evaluate
+all leaves deterministically. Otherwise the target is in lower mode.
+For $k=1$ the unread-cell proof of Lemma~\ref{missing} applies to OR
+on zeros or AND on ones. For $k\ge2$ the target has $k-1$ layers
+of gates as in [1], Definition 3.1. Combine its last quantifier
+with the deterministic leaf computation. A witnessing choice and
+its path certify one for an existential block or zero for a universal
+block. A deterministic test alone can use identity layers.
+
+The source is resistant to $k-1$ restrictions by [1], Lemma 8.
+For an OR root the same proof leaves an OR of independent literals,
+which must all be inspected on the all-false assignment.
+The protected window and [1], Theorem 7, now give a frozen error
+against this target, just as in Theorem~\ref{universal}.
+Combine all requirements by countability. The strict endpoint
+comparisons already imply infinite $\PH^A$.
+\end{proof}
+
+\paragraph{Which ingredients are needed?}
+Without verifier codes the finite lower bound in this proof is the
+ordinary alternating circuit depth separation. The extra content
+of the coded case is that the lower bound survives the oracle
+answers introduced to give unique witnesses. The representation
+in Lemma~\ref{balanced} is immediate from the definitions.
+The classical connection with regular leaf languages and the
+dot-depth hierarchy [5] is stronger in a different direction and
+uses a different machine convention.
+
+\section{Exact finite collapse with unique witnesses}\label{finite}
+
+Ko [6] forces collapse by storing answers in disjoint alternating
+trees. The restriction must leave each such tree capable of either
+answer. Here verifier labels create extra dependencies between trees.
+We temporarily leave the collapse equations unenforced, simplify the
+candidate with all the trees variable, then enforce the equations in
+order of increasing input length.
+
+\begin{theorem}[Exact height]\label{height}
+For each integer $r\ge0$ there is an oracle $A$ with
+\[
+  \UP^A=\NP^A,\qquad
+  \PH^A=\Sigma_r^{\mathsf P,A}=\Pi_r^{\mathsf P,A}=\PS^A,
+  \qquad
+  \Sigma_{r-1}^{\mathsf P,A}\subsetneq\Sigma_r^{\mathsf P,A}
+  \quad(r\ge1).
+\]
+For $r\ge1$ one may simultaneously prescribe all the internal
+preorders of Theorem~\ref{intervals} for $1\le k\le r$ with distinct
+endpoints, for either starting quantifier. For $k>r$ every member
+of each interval equals $\PH^A$.
+\end{theorem}
+
+\begin{definition}[Collapse tables]\label{collapse}
+Fix $r\ge1$. Start with the oracle regions in Theorem~\ref{intervals},
+including the verifier labels, using only the requested comparisons
+for $k\le r$ when deciding which intervals are open. Reserve a
+separate prefix for the following tables.
+
+Let $D^A$ be a universal bounded-space language. An input $u$ of
+length $h$ describes a deterministic oracle machine, its input and a
+unary space bound. Count the query tape toward space, and accept
+exactly for acceptance within the bound. Invalid encodings reject.
+This language is $\PS^A$-complete by padding the space bound, and
+belongs to $\PS^A$ by counting configurations to detect looping.
+Its answer depends only on oracle words of length at most $h$.
+
+For each $u$ of length $h\ge1$ use a disjoint table $B_u$ whose
+cells have addresses encoding $u$ and $r$ blocks of lengths
+$8h,8\cdot4h,\ldots,8\cdot4^{r-1}h$. Use a self-delimiting encoding
+of $u$ and include the blocks literally. Every cell address is longer
+than $h$ and has length $O_r(h)$. Require
+\[
+     \exists y_0\ \forall y_1\ \cdots Q_{r-1}y_{r-1}
+             \quad B_u(y_0,\ldots,y_{r-1})=1
+     \quad\Longleftrightarrow\quad u\in D^A .
+\]
+Here the blocks have the indicated lengths and alternate starting
+existentially. Take $D^A(\epsilon)=0$.
+\end{definition}
+
+\paragraph{Finite commitments.}
+A prefix through $h$ fixes all ordinary table cells of address length
+at most $h$, all verifier labels of rank at most $h$, and all of
+$B_u$ for $|u|\le h$. It must respect the collapse equations for
+those $u$. This determines every oracle answer through length $h$.
+Indeed assisted and verifier requests recurse on shorter words,
+and a cell of $B_u$ has length greater than $|u|$. Any such prefix
+extends one step. Choose the next ordinary data and labels, compute
+the required decisions on inputs of length $h+1$, then set the
+corresponding tables to constants giving those decisions.
+
+The next lemma shows how to keep many collapse tables adjustable
+while forcing one error. It uses only the finite estimate of [1],
+Lemma 6, and the layer argument of [1], Theorem 7.
+
+\begin{lemma}[Simultaneous freedom of the collapse tables]\label{forest}
+Fix $1\le k\le r$ and a missing comparison at level $k$ in
+Theorem~\ref{intervals}. At a sufficiently late separating open
+interval take the fresh length $n=D_k b$ used in that proof and
+extend the prefix through $n$, just below the cells of $Z_n$.
+Let $m=n^d$, for fixed sufficiently large $d$, bound all queries
+of the proposed lower-mode computation and satisfy $m>n$.
+
+Temporarily treat all $B_u$ with $n<|u|\le m$ as unrestricted.
+One can fix $Z_n$, the other ordinary data and verifier labels
+through $m$, and restrict each of these $B_u$ to two possible
+tables with opposite alternating outputs, so that the candidate
+errs on $0^b$ for \emph{every} combination of those choices.
+\end{lemma}
+\begin{proof}
+Assisted answers through $m$ are fixed by Lemma~\ref{protected}.
+Indeed every potentially active assisted computation in reach has
+clock below $n$, even when its queries include collapse cells. Fix
+other ordinary bits arbitrarily. Until the last step, verifier
+answers obey their equations for each assignment of table cells.
+
+For $k=1$ the candidate is deterministic. Simulate it answering
+negative on verifier requests of rank above $n$. Choose those labels
+to avoid its at most $m$ guesses per address. In each collapse tree
+keep just its first level by filling each subtree below it uniformly
+with one variable bit. Run the simulation on zero collapse variables
+and on the source's neutral table (zeros for OR, ones for AND).
+Each collapse root still has an unread variable and can take either
+value. An unread source cell can force an error. The simulated path
+persists for all these choices.
+
+For $k\ge2$ keep the first $k$ levels of each collapse tree by
+repeating one variable throughout each subtree below level $k-1$.
+Thus every variable cell query is a projection. The forest now
+consists of the source tree of scale $b$ and, for each $n<h\le m$,
+$2^h$ trees of scale $8h$. A tree of scale $a$ has block widths
+$B_j=4^j a$, $0\le j<k$. Its root may have either polarity.
+
+Use a polynomial scale $M$ large enough for [1], Theorem 7,
+including the logarithms of all row and gate counts. At round
+$j=k-1,\ldots,1$ use common bits neutral for the current gate in
+each tree, accounting for the polarity of earlier erasures. Require
+at least $2^{B_j-a/2}$ live children in each current row, initially
+automatic. Write $A_j=\sum_{\ell<j}B_\ell\le B_j/3$ for that tree.
+Its rows contribute at most $2^{A_j-B_j+a/2}\le2^{-a}$ to the
+reciprocal alphabet sum. Thus the whole forest contributes at most
+\[
+               2^{-b}+\sum_{h=n+1}^m 2^{h-8h}\le M^{-10}.
+\]
+The labels of ranks $n+1$ through $m$ contribute at most
+$\sum_{\ell>n}2^{\ell-3\ell^2}\le M^{-10}$.
+
+In the first round expand positive verifier answers by attaching
+accepting paths as in [1], Lemma 5. A repeated collapse variable
+is simply the same signed pair at each occurrence. There are no
+collapse equations to expand at this stage. The rank groups of [1],
+Lemma 4, simplify verifier validity in a constant number of applications
+of [1], Lemma 6, then one more application simplifies the candidate's
+bottom layer. Use independent samples without conditioning on previous
+success. The probability of a first failed implication is
+$O(2^{-M})$ by the joint bound in that lemma. Later rounds have
+only row variables and use one application per layer, as in [1],
+Theorem 7. The retention probability within a round is
+$q=M^{-O(1)}$, independently across rows.
+
+For a tree of scale $a$, each parent has $2^{B_{j-1}}$ child rows.
+The probability that some parent retains less than half its expected
+count is at most
+$4q^{-1}2^{A_{j-1}-B_{j-1}}\le4q^{-1}2^{-2a/3}$
+by Chebyshev and a union bound. Summing over the entire forest gives
+\[
+       4q^{-1}\left(2^{-2b/3}+
+          \sum_{h=n+1}^m 2^{h-16h/3}\right)=o(1).
+\]
+Since $q/2\ge2^{-a/2}$, we can fix successful choices in every round.
+
+After $k-1$ rounds the candidate is one depth-$M$ decision tree.
+Each root is an AND or OR of at least $2^{a/2}>M$ independent
+literals on its own variables. Run the decision tree with all
+root literals neutral. Fix its queried variables. Every root still
+has an unread literal. Set the source root opposite the decision,
+and for each collapse root keep two completions giving opposite
+outputs. The fixed path persists for their entire product.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{height}]
+For $r=0$ a $\PS$-complete oracle suffices. For $r\ge1$ the upper
+inclusions of Theorem~\ref{intervals} use only the assisted answers
+and the leaf rules, so they persist. Against each candidate for a
+missing edge apply Lemma~\ref{forest} above the current prefix. Specifically, choose a separating interval
+so late that $n$ exceeds the old horizon. The new prefix through $n$
+leaves $Z_n$ free since its cell addresses have length $n+1$.
+
+Restore the collapse equations for $h=n+1,\ldots,m$ in order.
+When processing $u$ of length $h$, every oracle answer through
+length $h$ is already determined, since tables still to be assigned
+have cell lengths greater than $h$. Choose the completion of $B_u$
+whose root equals $D^A(u)$. This preserves the forced error regardless
+of the answers selected. The new prefix through $m$ is legal.
+Iterate over all requirements, increasing the prefix lengths without
+bound.
+
+The verifier labels give $\UP^A=\NP^A$. The completed tables put
+$D^A$ in $\Sigma_r^{\mathsf P,A}$ and hence give
+$\PS^A=\Sigma_r^{\mathsf P,A}=\PH^A=\Pi_r^{\mathsf P,A}$ by closure
+of deterministic space under complement. The missing reverse edge
+between the endpoints at $k=r$ prevents any earlier collapse.
+For $k>r$ the interval endpoints coincide, forcing every intermediate
+class to equal them.
+\end{proof}
+
+\section{A comparison test for prescribed leaf rules}
+
+The preceding theorem chooses a particular family once and for all.
+We now start with a countable list $\FF$ of given leaf rules. Choose
+a sublist $\HH$ to make deterministic. We can predict \emph{all}
+inclusions in a corresponding oracle space by allowing the chosen
+rules as gates in a finite reduction. Promises require special care.
+A gate fed an illegal string may return either bit, consistently for
+all uses of that gate. The reduction must tolerate every such choice.
+
+\begin{definition}[Reductions with auxiliary gates]\label{reduce}
+Fix rules $f,g$ and a countable list $\HH$ as in \dd{leaf}, assigning
+each member of $\HH$ a distinct finite binary tag. Write
+$f\preceq_{\HH}g$ if there exist a constant $h$, a polynomial $p$ and
+a polynomial bound $t$ with the following property for all sufficiently
+large $n$.
+
+On input $z\in S_{f,n}$ a network has at most $h$ layers of auxiliary
+gates and at most $2^{t(n)}$ gates in total. Each gate is some
+$u_m$ with $u\in\HH$, tag length and $m$ at most $t(n)$.
+Each of its $2^m$ input bits is given by a depth-$t(n)$ decision tree
+probing $z$ and outputs of strictly earlier layers. A legal gate
+input forces the corresponding rule value. Each illegally fed gate
+can independently take either value, once per gate.
+
+Finally $2^{p(n)}$ decision trees of depth at most $t(n)$ probe $z$
+and the gate outputs. For every legal $z$ and every allowed gate
+evaluation, their output string $w$ must belong to $S_{g,p(n)}$
+and satisfy $g_{p(n)}(w)=f_n(z)$. All descriptions can depend on
+$n$, independently of $z$. The empty gate list gives the ordinary
+decision-tree reduction.
+\end{definition}
+
+The robustness requirement permits arbitrary oracle answers outside
+a gate's promise. Keeping a single bit per gate is important when
+several output positions read that bit.
+
+\begin{definition}[Oracle with auxiliary gates]\label{gateoracle}
+Use distinct prefixes for independent tables $W_{f,n}\in S_{f,n}$
+for every $f\in\FF$, a fixed library $B$ of bits, and auxiliary
+requests. Table addresses include the $n$-bit index literally with
+a nonempty prefix. An auxiliary address $a$ specifies a tag for
+$u\in\HH$, a clocked deterministic bit generator $V$, payload $x$,
+and an index length $m$. Let
+\[
+ r(a)=1+|\mathrm{tag}(u)|+t_V+|x|+m+c_V(|x|+m)
+\]
+where $t_V$ is a distinct natural tag and $c_V$ a nondecreasing
+polynomial clock. Encode each address canonically, with unary
+lengths and padding, in length at least $3r(a)^2$ and polynomial
+in $r(a)$. Use polynomial-time encoding for each fixed $V$.
+On a legal string $(V^A(x,y))_{|y|=m}$ the answer is its $u_m$ value.
+On an illegal string the answer is a freely chosen bit $b_a$.
+Give every address its own independent $b_a$. Unused words answer
+zero. Denote the resulting map by $A_{\HH,B}$.
+\end{definition}
+
+Induction on request length defines $A_{\HH,B}$. Genericity refers
+to the product of the promise tables and the bits $b_a$. By [1],
+Lemma 1, countably many dense open conditions on these coordinates
+hold together. The library may be noncomputable, but it never depends
+on the selected tables or bits.
+
+\begin{theorem}[Pairwise comparisons after selected collapses]\label{gates}
+Let $\FF$ be any countable list of rules each attaining both outputs
+at every index length, and let $\HH\subseteq\FF$.
+There is a fixed library $B$ such that generically for $A=A_{\HH,B}$
+of \dd{gateoracle}, simultaneously for every $f,g\in\FF$,
+\[
+       \Leaf^A(f)\subseteq\Leaf^A(g)
+       \quad\Longleftrightarrow\quad f\preceq_{\HH}g
+       \quad\text{as in \dd{reduce}.}
+\]
+Every $u\in\HH$ has $\Leaf^A(u)=\Pp^A$.
+\end{theorem}
+\begin{proof}
+Store legal strings of either output for each rule and length in
+$B$, accessible one bit at a time. This gives
+$\Pp^A\subseteq\Leaf^A(u)$ by emitting the string for the computed
+answer. A legal generator for a rule in $\HH$ can be evaluated
+with one auxiliary request. For each reducible pair also store a
+witnessing network at each length. At the finitely many exceptional
+lengths read the full input and use the stored strings, increasing
+the resource bound by a constant.
+
+\paragraph{Compiling a network.}
+Fix a source generator on $x$ with index length $n$. An output
+generator needs only to follow its own final tree. A library lookup
+indexed by pair, $n$, gate or output number, input position and path
+returns a node description bit by bit. All such indices and responses
+have polynomial length in $|x|$. A source probe runs the source
+generator. A probe of a gate asks the auxiliary request for that
+gate, using $x$ and its gate identifier as payload.
+
+For precision, make one fixed generator program per layer of this
+simulation. At layer one the program evaluates the requested input
+tree using only source probes and library lookups. At layer $j$ it can
+also write requests for the fixed programs at layers below $j$.
+By induction the padded lengths and running times remain polynomial,
+since the number of layers is constant. Use the same canonical
+request for every occurrence of the same gate. The oracle's replies
+are consequently an allowed evaluation, even at illegal gates.
+Robustness gives a legal, correct target generator.
+
+\paragraph{Extracting a network.}
+Take the source generator on inputs of length $n$ reading $W_{f,n}$
+verbatim. Suppose a proposed target generator is legal and correct
+on every completion of a finite region. Fix $n$ larger than all
+committed ranks and table lengths. On $0^n$ its index length is some
+$p(n)$ and each leaf runs within a fixed polynomial $M=n^d$ for
+large $n$. Hold every other table and all bits $b_a$ of rank below
+$n+1$ fixed. Low-rank answers cannot depend on the fresh table or
+higher bits.
+
+Represent every auxiliary request of length at most $M$ and rank
+at least $n+1$ by one gate. There are fewer than $2^{M+1}$ requests.
+Its tag and index length are at most $M$. Each of its input bits is
+a decision tree of depth at most $M$ on the fresh table and shorter
+gates, by simulating $V$ with the remaining answers hardwired.
+Starting with $v=n+1$, group requests by the first horizon
+$v^2,v^4,v^8,\ldots$ reaching their encoded length. The clock of
+every generator in a group is below the preceding horizon.
+Consequently the number of layers is bounded in terms of $d$ alone.
+The target leaves give the final decision trees.
+
+For any legal source string and any allowed evaluation, set $W_{f,n}$
+to that string and choose the uncommitted $b_a$ to realize each
+illegal gate answer. Induction on layers realizes the evaluation in
+an actual completion of the region. Thus the extracted network works
+for every allowed evaluation. The same bounds apply for all sufficiently
+large $n$, proving $f\preceq_{\HH}g$.
+
+If the reduction fails, no region admits that simulator throughout.
+A finite refinement witnesses its illegality or error. Intersect
+these dense open requirements over all proposed simulators and pairs.
+\end{proof}
+
+\paragraph{Using the test.}
+To realize requested equalities for a prescribed list, it suffices to
+choose $\HH$ so each required equality has reductions in both directions
+and each forbidden inclusion lacks its reduction. All these conditions
+refer to the same $\HH$. Adding gates keeps previous reductions valid
+and can destroy previous separations. In particular, if $\HH$ includes
+OR, the auxiliary oracle collapses $\NP$ to $\Pp$, so this second
+theorem makes no general infinite-hierarchy claim.
+
+\paragraph{Example.}
+Take the list consisting of the first-bit rule, OR, AND and the parity
+rule. With the parity rule alone in $\HH$, the parity class equals
+$\Pp^A$. OR and AND are still incomparable. To see the limitation
+of this argument, parity gates can generate high fan-in sums, so a
+direct count of queried positions would be insufficient. The following
+degree argument handles both directions.
+
+\begin{lemma}[Parity gates preserve the two missing edges]\label{parity}
+With only parity in $\HH$, neither OR reduces to AND nor AND to OR
+in the sense of \dd{reduce}.
+\end{lemma}
+\begin{proof}
+Over the two-element field, a depth-$t$ decision tree has degree at
+most $t$ in its probe bits. A parity gate sums its inputs. Induction
+through $h$ layers therefore bounds the degree of each final tree
+in the original bits by $\max(1,t)^{h+1}$, polynomial in $n$.
+In a reduction from OR to AND, on the zero string some output bit
+must be zero, and on every nonzero string that same bit must be one.
+It computes OR, of degree $2^n$ even over this field. In the reverse
+direction a bit that is one on the all-ones string must be zero
+everywhere else and therefore computes AND, also of degree $2^n$.
+Both possibilities contradict the degree bound for large $n$.
+\end{proof}
+
+Thus one oracle has $\Pp^A=\mathord{\oplus}\Pp^A$ and
+$\NP^A$ incomparable with $\co^A$. Here $\mathord{\oplus}\Pp$ denotes
+acceptance by an odd number of nondeterministic paths.
+
+\section*{Background and dependencies}
+[1] Christian Reitwiessner, \emph{Generic oracles, dependent codes and
+leaf rules}, companion paper, especially the finite restriction
+argument of Theorem 7. The hierarchy arguments in Theorems~\ref{universal}, \ref{three}, \ref{intervals} and~\ref{height} use this result.
+
+\medskip\noindent
+[2] For background on balanced leaf languages and reductions that
+characterize inclusion relative to every oracle, see the discussion
+of the Bovet--Crescenzi--Silvestri--Vereshchagin theorem in C. Glaßer,
+S. Travers and K. W. Wagner,
+\href{https://eccc.weizmann.ac.il/report/2005/035/download/}{\emph{A Reducibility that Corresponds to Unbalanced Leaf-Language Classes}}.
+The comparisons here use one oracle chosen for the whole family.
+No claim of historical priority is intended.
+
+\medskip\noindent
+[3] A. A. Muchnik and N. K. Vereshchagin,
+\href{https://doi.org/10.1016/0304-3975(95)00161-1}{\emph{A general method to construct oracles realizing given relationships between complexity classes}}.
+The mixing of oracle requirements has a direct precedent in their
+\href{https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=464}{technical report}, Theorems 3.1--3.4.
+
+\medskip\noindent
+[4] M. Galota, S. Kosub and H. Vollmer,
+\href{https://mediatum.ub.tum.de/doc/1094526/1094526.pdf}{\emph{Generic Separations and Leaf Languages}},
+Corollaries 6--8 of the technical report. Their simultaneous
+separation result for arithmetic total leaf languages concerns the
+order seen at generic oracles. Our interval choices also impose
+positive inclusions.
+
+\medskip\noindent
+[5] B. Borchert, K.-J. Lange, F. Stephan, P. Tesson and D. Thérien,
+\href{https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/48599/pdf/Delta.pdf}{\emph{The Dot-Depth and the Polynomial Hierarchy Correspond on the Delta Levels}},
+including the earlier $\Sigma$ and $\Pi$ correspondences of
+H.-J. Burtschick and H. Vollmer.
+
+\medskip\noindent
+[6] K.-I. Ko,
+\href{https://doi.org/10.1137/0218027}{\emph{Relativized Polynomial Time Hierarchies Having Exactly K Levels}}.
+\end{document}
