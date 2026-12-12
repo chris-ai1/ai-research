@@ -5,10 +5,9 @@
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 \usepackage{enumitem}
-\usepackage{booktabs}
 \hypersetup{
   pdftitle={An Oracle Where UP = NP and the Polynomial Hierarchy Is Infinite},
-  pdfauthor={Christian Reitwiessner}
+  pdfauthor={Christian Reitwießner}
 }
 \setlist{itemsep=2pt,topsep=5pt}
 \setlength{\emergencystretch}{2em}
@@ -21,13 +20,10 @@
 \newcommand{\UP}{\mathsf{UP}}
 \newcommand{\NP}{\mathsf{NP}}
 \newcommand{\PH}{\mathsf{PH}}
-\newcommand{\bits}{\{0,1\}}
 \newcommand{\Prb}{\mathbb{P}}
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\powset}{\mathcal{P}}
 
 \title{An Oracle Where \(\UP=\NP\) and the\texorpdfstring{\\}{ }Polynomial Hierarchy Is Infinite}
-\author{Christian Reitwiessner\thanks{\href{mailto:christian@reitwiessner.de}{\texttt{christian@reitwiessner.de}}}}
+\author{Christian Reitwie{\ss}ner\thanks{\href{mailto:christian@reitwiessner.de}{\texttt{christian@reitwiessner.de}}}}
 \date{December 2026}
 
 \begin{document}
@@ -92,6 +88,7 @@ Section~\ref{sec:finite} discusses how the construction could be
 combined with Ko's~\cite{Ko} to give every exact finite height of the
 hierarchy together with \(\UP=\NP\).
 
+\clearpage
 \subsection{Related work}
 
 \paragraph{Unambiguity and witness isolation.}
@@ -145,17 +142,17 @@ one length.
 \paragraph{Passwords give \(\UP=\NP\).}
 Words starting with \(0\) are \emph{hierarchy words}, whose membership in
 \(A\) we choose. Words starting with \(1\) encode \emph{requests}
-\(\langle i,x,s\rangle\) consisting of the index \(i\) of a
+\(1\langle i,x,s\rangle\) consisting of the index \(i\) of a
 nondeterministic polynomial-time oracle machine \(M_i\), an input
 \(x\) and a string \(s\). For each \(i\) and \(x\) we fix one string
 \(s_{i,x}\), called the password, and let \(A\) contain the request
-\(\langle i,x,s\rangle\) exactly when
+\(1\langle i,x,s\rangle\) exactly when
 \[
    s=s_{i,x}\qquad\text{and}\qquad
    M_i^A\text{ accepts }x .
 \]
-We make \(s_{i,x}\) long enough that \(M_i\) on \(x\) cannot query
-the request, so the definition is well founded. A new machine guesses
+We make \(s_{i,x}\) long enough that \(M_i\) on \(x\) can query only
+shorter words, so the definition is well founded. A new machine guesses
 \(s\) and makes one query, so at most one guess succeeds. Hence every
 choice of passwords and hierarchy bits defines an oracle with
 \(\UP^A=\NP^A\) (Lemma~\ref{lem:coding}).
@@ -164,13 +161,14 @@ choice of passwords and hierarchy bits defines an oracle with
 Consider first a language asking whether every row of a large table
 of hierarchy bits contains a \(1\). This is a universal block followed by
 an existential block. Start each row with a single \(1\) at a random
-column. Allow that \(1\) to be erased in a randomly chosen subset of
-the rows. For such tables the question is simply whether
+column. Choose a subset of rows in which we allow that \(1\)
+to be erased. For such tables the question is simply whether
 \emph{no} erasure occurred. A decision tree that adaptively reads
 individual erasure bits must read them all on the input with no
-erasures. Our aim is to make the competing existential computation
-equivalent to a tree of polynomial depth while exponentially many
-erasures remain possible.
+erasures. We aim to reduce the competing existential computation to a
+\emph{shallow} decision tree while leaving exponentially many rows
+erasable. By shallow we mean that the depth is polynomial in the
+length of the machine's input. The tree itself may have exponential size.
 
 In general, a \emph{candidate} is a machine with \(k\) alternating
 quantifier blocks, and the \emph{target} is a language with \(k+1\)
@@ -195,47 +193,46 @@ passwords. We must bound the complexity of the whole existential
 test.
 
 \paragraph{The restriction lemma.}
-We treat a row's exceptional column and a password \(s_{i,x}\) alike.
-Each is a hidden value at an address. The address is enabled when the
-row is unerased or \(M_i\) accepts \(x\), respectively, and a query can
-reveal the hidden value only at an enabled address. We expand each
-positive password answer by attaching an accepting path of
-\(M_i\) on \(x\).
-Long passwords keep the expanded paths short (Lemma~\ref{lem:expand}).
+A row's marked column and a machine's password play the same role.
+Both are hidden values. A query guesses the value at an address.
+The guess can succeed only when the address is enabled, meaning
+that the row is unerased or the machine accepts, respectively.
 
-Fix a set of erasures at which an existential test rejects, and
-sample several independent sets of additional rows. In each trial
-whose sample contains an accepting extension, choose one expanded
-accepting path. Each such path has a \emph{hit}: an address that the
-path requires to be absent with a value that is in fact its hidden
-value. Suppose
-shallow trees already decide enablement. Then an address that is a
-hit of two chosen paths is disabled in every trial world, so its
-value is still uniform given everything the trials see. Shared hits
-are therefore rare, and many successful trials would give many
-disjoint sets of hits. A counting argument shows that this happens
-only for a small fraction of hidden arrays
-(Lemmas~\ref{lem:cover} and~\ref{lem:sample}).
+Fix a set of erasures at which a test rejects. We seek a short list
+of rows such that every way to make the test accept by further
+erasures must touch the list. If no short list suffices, we can
+find many disjoint ways to make the test accept. Each supplies an
+accepting path. We include in that path a justification for every
+positive password answer.
 
-The event that a sample \emph{contains} an accepting extension is
-increasing, even if the test itself is not. The van den Berg--Kesten
-inequality~\cite{BK} then makes many disjoint accepting extensions
-unlikely. Hence a short list of rows meets every accepting extension,
-and a second sample leaves a shallow decision tree
-(Lemma~\ref{lem:switch}). The bound holds simultaneously for
-exponentially many tests, so we never condition the passwords on the
-success of earlier restrictions.
+What can change a rejection into acceptance? Some negative query
+on the expanded path must guess the actual hidden value at an
+address that is disabled when the path succeeds. We call this a
+\emph{hit}. If many paths have disjoint hit sets, we can delete
+many hidden values and recover them from short records. This is
+unlikely for random values (Lemma~\ref{lem:cover}).
 
-We apply the lemma first to password validity, in order of
-increasing query length, and then to the innermost competing block
-(Lemma~\ref{lem:ranks}).
-The remaining restrictions involve only rows. After \(k\) rounds
-the competing tree misses some input of the final AND. We force
-one disagreement, preserve it by fixing a finite part of the oracle,
-and repeat for all machines and all \(k\).
+The difficulty is that paths can share hits. We extract a family
+in which the erasures used by each path leave the enablement of
+the other paths' addresses unchanged from the rejecting input.
+A shared hit is then disabled throughout the family. We can vary
+its hidden value without losing a single path. Choosing the first
+such family in a fixed order lets us count the values that produce
+a shared hit, even though the choice of paths depends on the values
+(Lemma~\ref{lem:line}).
+
+This gives the short lists we need. We thin the rows by keeping
+one row per batch. A long computation following the lists would
+require too many particular rows to survive. The resulting shallow
+trees let us handle shorter password requests first and then remove
+one quantifier block at a time
+(Lemmas~\ref{lem:list} and~\ref{lem:switch}). We force a disagreement
+on one input, preserve it by fixing a finite part of the oracle,
+and repeat for every candidate.
 
 \paragraph{Formalization.}
-A Lean proof of Theorem~\ref{thm:main} is available in CSLib Frontier~\cite{CSLib}.
+CSLib Frontier~\cite{CSLib} contains a Lean proof of Theorem~\ref{thm:main}
+using an earlier restriction argument.
 The formal statement is
 \href{https://github.com/cslib-community/cslib-frontier/blob/93511190b39e8d117f178fc34af4b85cbd40c821/CslibFrontier/Computability/Complexity/Classes/Oracle/Unambiguous/Separation.lean\#L139}{\texttt{exists\_oracle\_up\_eq\_np\_infinite\_ph}}.
 
@@ -246,971 +243,524 @@ for all results.
 
 \section{Preliminaries}\label{sec:prelim}
 
-\paragraph{Words and sets.}
-Words are over \(\{0,1\}\), \(\varepsilon\) is the empty word and
-\(|w|\) is the length of \(w\). We write \(\{0,1\}^{\le h}\) for the
-set of words of length at most \(h\), \(\powset(U)\) for the power set
-of \(U\), and \([\varphi]\in\{0,1\}\) for the truth value of a
-statement \(\varphi\). We fix a standard injective polynomial-time
-encoding \(\langle\cdot,\ldots,\cdot\rangle\) of tuples of words and
-numbers such that \(|\langle i,x,s\rangle|\ge|s|\).
+All words are binary. We use a polynomial-time injective tuple
+encoding with \(|\langle i,x,s\rangle|\ge|s|\). A machine running
+for \(u\) steps can ask at most \(u\) queries, each of length at
+most \(u\).
 
-\paragraph{Relativized classes.}
-An \emph{oracle} is a set \(A\subseteq\{0,1\}^*\). A language \(L\)
-is in \(\NP^A\) if there are a deterministic polynomial-time oracle
-machine \(V\) and a polynomial \(p\) such that
-\[
-  x\in L \iff \exists w\in\{0,1\}^{p(|x|)}\ V^A(x,w)=1 .
-\]
-It is in \(\UP^A\) if, in addition, every \(x\) has at most one such
-\(w\). It is in \(\Sigma_k^{\mathsf P,A}\) if
-\(x\in L\iff\exists y_1\,\forall y_2\cdots Q_k y_k\
-V^A(x,y_1,\dots,y_k)=1\), where the quantifiers alternate and range
-over strings of length \(p(|x|)\). Finally
-\(\Pi_k^{\mathsf P,A}=\{\overline L\mid L\in\Sigma_k^{\mathsf P,A}\}\),
-and \(\PH^A=\bigcup_k\Sigma_k^{\mathsf P,A}\).
+An \emph{oracle} is a set \(A\subseteq\{0,1\}^*\).
+A language lies in \(\Sigma_k^{\mathsf P,A}\) if membership of \(x\)
+can be tested by \(k\) alternating quantifiers over polynomial-length
+strings, starting existentially, followed by a deterministic
+polynomial-time computation with access to \(A\). The complements of these languages form \(\Pi_k^{\mathsf P,A}\), and
+\(\PH^A\) is the union of the levels. Level zero is \(\mathsf P^A\).
+At level one, \(\NP^A\), the
+quantified string is a witness. Requiring at most one accepting
+witness on every input defines \(\UP^A\).
 
-\paragraph{Machine enumerations.}
-Let \(p_i(n)=n^i+i\). Let \(M_0,M_1,\ldots\) be a standard
-enumeration of nondeterministic polynomial-time oracle machines and
-\(F_0,F_1,\ldots\) one of deterministic polynomial-time oracle
-machines, such that \(M_i\) and \(F_i\) run in time \(p_i\) for every
-oracle. A nondeterministic machine \(M^A\) \emph{accepts} \(x\) if it
-has at least one accepting path on \(x\), and \(L(M^A)\) is the set of
-inputs it accepts. Then \(\NP^A=\{L(M_i^A)\mid i\in\mathbb N\}\) for every
-\(A\).
+\paragraph{Machines.}
+Enumerate the nondeterministic polynomial-time oracle machines as
+\(M_i\), with nondecreasing polynomial clocks \(p_i\) valid for all
+oracles. Such a machine accepts if some path accepts, so the languages
+of the \(M_i^A\) are exactly \(\NP^A\). Independently enumerate
+pairs \((F_e,q_e)\) of clocked deterministic polynomial-time oracle
+machines and polynomial block lengths.
 
-\paragraph{Decision trees and samples.}
-Let \(U\) be a finite set. A \emph{decision tree} on \(\powset(U)\)
-computes a function \(g\colon\powset(U)\to\{0,1\}\) by adaptively
-asking questions of the form ``\(u\in Y\)?'' about the unknown
-argument \(Y\). Its \emph{depth} is the maximal number of questions
-on a path. For \(p\in[0,1]\), a \emph{\(p\)-sample} of \(U\) is a
-random subset of \(U\) containing each element independently with
-probability \(p\).
+\paragraph{Decision trees.}
+A decision tree on subsets \(D\) of a finite set adaptively queries
+membership in \(D\) and outputs a bit. Its depth is the maximum
+number of queries on a path.
 
-\section{The password oracle and the separation target}\label{sec:oracle}
+\section{The oracle and the separation target}\label{sec:oracle}
 
-We will construct \(A\) from two parts. Words starting with \(0\) are
-\emph{hierarchy words}. Their membership is chosen in
-Sections~\ref{sec:instantiate} and~\ref{sec:remaining} to separate the levels of the
-hierarchy. Words starting with \(1\) answer the \emph{acceptance
-problem}: given \(i\) and \(x\), does \(M_i^A\) accept \(x\)? Every
-language in \(\NP^A\) is \(L(M_i^A)\) for some \(i\), so it suffices
-to answer each such question unambiguously. To this end we give each
-question a fixed string, its password, and let the oracle confirm a
-yes-answer only together with this string. A machine that guesses the
-password then has at most one accepting path, which gives
-\(\UP^A=\NP^A\) (Lemma~\ref{lem:coding}).
-
-Formally, an \emph{instance} of the acceptance problem is a pair
-\((i,x)\in\mathbb N\times\{0,1\}^*\). Its \emph{rank} is
-\[
- r(i,x)=1+i+|x|+p_i(|x|).
-\]
-The rank determines the password length below, and later decides
-which passwords are fixed at each stage of the construction.
-
-A \emph{request} is a word
-\(1\langle i,x,s\rangle\) with \((i,x)\in\mathbb N\times\{0,1\}^*\)
-and \(s\in\{0,1\}^{3r(i,x)^2}\). It asks whether \(s\) is the password
-of \((i,x)\) and \(M_i^A\) accepts \(x\). A \emph{password
-assignment} is a mapping
-\(\sigma\colon\mathbb N\times\{0,1\}^*\to\{0,1\}^*\) with
-\(|\sigma(i,x)|=3r(i,x)^2\) for every instance \((i,x)\). We call
-\(\sigma(i,x)\) the \emph{password} of \((i,x)\).
+The first bit distinguishes freely chosen
+\emph{hierarchy words} from password requests.
 
 \begin{definition}[Password oracle]\label{def:oracle}
-For a set \(K\subseteq 0\{0,1\}^*\) of hierarchy words and a password
-assignment \(\sigma\), the oracle \(A(K,\sigma)\) is
+An instance \((i,x)\) asks whether \(M_i^A\) accepts \(x\).
+Give it rank \(r(i,x)=1+i+|x|+p_i(|x|)\). Choose a password
+\(\sigma(i,x)\in\{0,1\}^{3r(i,x)^2}\) for each instance and a set
+\(K\subseteq 0\{0,1\}^*\) of hierarchy words. Define \(A=A(K,\sigma)\)
+by
 \[
- A(K,\sigma)=K\cup\bigl\{1\langle i,x,\sigma(i,x)\rangle \bigm|
- (i,x)\in\mathbb N\times\{0,1\}^*,\ x\in L(M_i^{A(K,\sigma)})\bigr\}.
+  A=K\cup\{1\langle i,x,\sigma(i,x)\rangle\mid M_i^A
+             \text{ accepts }x\}.
 \]
+A \emph{commitment through \(h\)} fixes \(K\) through word length
+\(h\) and \(\sigma\) through rank \(h\).
 \end{definition}
 
-This is a recursion on word length: a request
-\(w=1\langle i,x,s\rangle\) has
-\(|w|>3r(i,x)^2>p_i(|x|)\), so \(M_i\) on \(x\) queries only words
-shorter than \(w\). The rest of the paper chooses \(K\)
-and \(\sigma\) in stages. The next lemma shows that fixing them on
-short words fixes the oracle on short words.
+The rank serves two purposes. It makes the definition recursive on
+word length, and its square in the password length will limit the
+number of layers of password queries.
 
 \begin{lemma}[Coding and preservation]\label{lem:coding}
-For every \(K\subseteq 0\{0,1\}^*\) and every password assignment
-\(\sigma\), the oracle \(A=A(K,\sigma)\) satisfies
-\(\UP^{A}=\NP^{A}\). Moreover, let \(h\in\mathbb N\),
-\(K,K'\subseteq 0\{0,1\}^*\) and password assignments
-\(\sigma,\sigma'\) with
-\(K\cap\{0,1\}^{\le h}=K'\cap\{0,1\}^{\le h}\), and
-\(\sigma(i,x)=\sigma'(i,x)\) for all instances with \(r(i,x)\le h\).
-Then \(A(K,\sigma)\cap\{0,1\}^{\le h}=A(K',\sigma')\cap\{0,1\}^{\le h}\).
+Every choice of \(K,\sigma\) in Definition~\ref{def:oracle} determines
+a unique oracle \(A\) with \(\UP^A=\NP^A\). A commitment through
+\(h\) determines every oracle answer through length \(h\).
 \end{lemma}
 \begin{proof}
-For the second claim, induct on the length \(\ell\le h\) of a word
-\(w\). If \(w\) starts with \(0\), then \(w\in K\iff w\in K'\). If \(w\) is
-a request \(1\langle i,x,s\rangle\), then
-\(3r(i,x)^2<\ell\le h\), so \(\sigma(i,x)=\sigma'(i,x)\), and \(M_i\)
-on \(x\) queries only shorter words, on which the two oracles agree
-by induction. Every other word is in neither oracle.
+A request with a password of the prescribed length for an instance
+of rank \(r\) has length greater than \(3r^2\), while the machine
+runs for fewer than \(r\) steps. Thus we can fill in the oracle in
+increasing order of length, using only the committed data up to
+that length.
 
-For a fixed \(i\), a new machine on input \(x\) guesses
-\(s\in\{0,1\}^{3r(i,x)^2}\) and accepts iff
-\(1\langle i,x,s\rangle\in A\). This takes polynomial time in \(|x|\).
-It has exactly one accepting path if \(x\in L(M_i^A)\), namely
-\(s=\sigma(i,x)\), and none otherwise. This proves
-\(\NP^A\subseteq\UP^A\), and the reverse inclusion follows from the
-definitions.
+For fixed \(i\), guess a password of the prescribed polynomial length
+on input \(x\) and query the request. Exactly one guess succeeds if
+\(M_i^A\) accepts \(x\), and none otherwise. This gives
+\(\NP^A\subseteq\UP^A\). The reverse inclusion is immediate.
 \end{proof}
 
-We now define the target languages and the candidates for the
-separation of the hierarchy.
+To separate a level we need only one language outside it. We use a
+tree with one more quantifier block than the competing machine.
 
 \begin{definition}[Targets and candidates]\label{def:target}
-For \(k\ge 1\) and \(A\subseteq\{0,1\}^*\) let
+For \(k\ge1\) and \(e\in\mathbb N\) put
 \[
-  L_k^A=\bigl\{x\bigm|
-  \forall x_0\ \exists x_1\ \cdots\ Q_k x_k\ \
-  0x_0x_1\cdots x_k\in A\bigr\},
+\begin{aligned}
+ x\in L_k^A &\iff
+ \forall x_0\ \exists x_1\ \cdots\ Q_k x_k\quad
+ 0x_0x_1\cdots x_k\in A, & |x_i|&=4^i|x|,\\
+ x\in C_{k,e}^A &\iff
+ \exists y_1\ \forall y_2\ \cdots\ Q_k y_k\quad
+ F_e^A(x,y_1,\ldots,y_k)=1, & |y_i|&=q_e(|x|).
+\end{aligned}
 \]
-where the quantifiers alternate, \(Q_k\) is the last one, and \(x_i\)
-ranges over \(\{0,1\}^{4^i|x|}\). For \(k\ge1\) and \(e\in\mathbb N\) let
-\[
-  C_{k,e}^A=\bigl\{x\bigm|
-  \exists y_1\ \forall y_2\ \cdots\ Q_k y_k\ \
-  F_e^A(x,y_1,\ldots,y_k)=1\bigr\},
-\]
-where \(y_i\) ranges over \(\{0,1\}^{p_e(|x|)}\). We call \(L_k^A\)
-the \emph{target} and \((k,e)\) a \emph{candidate}.
+The quantifiers alternate, with \(Q_1=\exists\) in both lines. We call \(L_k^A\) the
+\emph{target} and \(C_{k,e}^A\) a \emph{candidate}.
 \end{definition}
 
-The final test of \(L_k^A\) is a single oracle query, so
-\(L_k^A\in\Pi_{k+1}^{\mathsf P,A}\). Note that \(Q_k\) is the same
-quantifier in both definitions. By padding the quantified strings,
-\(\Sigma_k^{\mathsf P,A}=\{C_{k,e}^A\mid e\in\mathbb N\}\) for every \(A\). We
-consider the candidates one at a time, in stages. At each stage we
-find an \(x\) with \(x\in L_k^A\iff x\notin C_{k,e}^A\).
+Padding shorter blocks with ignored bits puts the target in \(\Pi_{k+1}^{\mathsf P,A}\).
+The candidates for fixed \(k\) range over \(\Sigma_k^{\mathsf P,A}\).
+We will extend any commitment to make a given candidate fail on one input.
 
-\section{A restriction lemma with hidden values}\label{sec:restriction}
+\section{A restriction lemma for hidden values}\label{sec:restriction}
 
-\subsection*{The finite model}
+Think of the finite oracle as a table with at most one mark per row.
+A password request \(1\langle i,x,s\rangle\) asks whether the cell
+in row \(a=(i,x)\) and column \(s\) is marked. The assignment \(X\)
+fixes the password \(X(a)=\sigma(i,x)\). If \(M_i^A\) accepts \(x\),
+column \(X(a)\) is marked. Otherwise the row is empty.
 
-This section works in the following abstract setting, which
-Section~\ref{sec:instantiate} instantiates.
+For hierarchy bits we choose directly which rows to erase. For
+passwords a test on earlier rows determines whether the mark appears.
+We call both kinds of row indices \emph{addresses} and reserve \(R\)
+for the directly erasable rows.
 
-\begin{definition}[Finite model]\label{def:model}
-A \emph{finite model} consists of the following data.
+\begin{definition}[Finite oracle model]\label{def:model}
+A finite oracle model of depth \(t\ge1\) is a tuple
+\[
+  \mathcal M=\bigl(R,G_1,\ldots,G_t,\Gamma,U,\Omega,
+                    (\varphi_g)_{g\in G}\bigr),
+  \qquad G=G_1\cup\cdots\cup G_t.
+\]
 \begin{itemize}
-\item \(\Gamma=\Gamma_{\mathrm{row}}\cup\Gamma_{\mathrm{pw}}\) is a
-finite set of \emph{addresses}. Here
-\(\Gamma_{\mathrm{pw}}\subseteq\mathbb N\times\{0,1\}^*\) is a set of
-instances, called \emph{password addresses}, and
-\(\Gamma_{\mathrm{row}}\) is a finite set disjoint from
-\(\mathbb N\times\{0,1\}^*\), whose elements are called \emph{rows}.
-Each \(a\in\Gamma\) has a finite nonempty alphabet
-\(\Sigma_a\subseteq\{0,1\}^*\) of size \(s_a\). Let
-\(\lambda=\sum_{a\in\Gamma}s_a^{-1}\).
-\item A \emph{hidden array} is an element
-\(X=(X_a)_{a\in\Gamma}\) of \(\prod_a\Sigma_a\). Probabilities over
-\(X\) refer to the uniform distribution, so the coordinates are
-independent and uniform.
-\item \(R\subseteq\Gamma_{\mathrm{row}}\) is the set of rows
-\emph{available for erasure}. A \emph{world} is a set
-\(D\subseteq R\) of erased rows.
-\item For each \(a\in\Gamma\) an \emph{enablement} function
-\(\mathrm{en}_a(X,D)\in\{0,1\}\) is given, with
-\(\mathrm{en}_a(X,D)=1\iff a\notin D\) for rows \(a\).
+\item The rows \(R\) and test layers \(G_1,\ldots,G_t\) are finite, pairwise disjoint sets.
+\item \(\Gamma\) is the set of addresses, with
+\(R\subseteq\Gamma\subseteq R\cup G\).
+\item \(U\) is a finite set of column labels and
+\(\Omega\colon\Gamma\to\mathcal P(U)\) assigns each address \(a\)
+a nonempty set \(\Omega(a)\) of allowed columns.
+The possible queries form the set
+\(\mathcal Q=\{(a,y)\mid a\in\Gamma,\ y\in\Omega(a)\}\).
+\item For each \(g\in G_i\), the test
+\(\varphi_g\colon\mathcal P(\mathcal Q)\to\{0,1\}\) is specified by a
+fixed disjunction of \emph{terms}. Each term is a conjunction of
+literals of the form \((a,y)\in B\) or \((a,y)\notin B\), where
+\(B\subseteq\mathcal Q\) is the argument of \(\varphi_g\).
+We call these positive and negative queries, respectively.
+Only addresses
+\(a\in R\cup\bigcup_{j<i}G_j\) are allowed.
 \end{itemize}
-A pair \((a,y)\) with \(y\in\Sigma_a\) is \emph{present} at \((X,D)\)
-if \(\mathrm{en}_a(X,D)=1\) and \(X_a=y\).
+The \emph{width} is the maximum number of literals in a term.
+
+Fix \(\mathcal M\). An \emph{assignment} is
+a function \(X\colon\Gamma\to U\) satisfying \(X(a)\in\Omega(a)\)
+for every \(a\in\Gamma\). Given \(X\) and a set \(D\subseteq R\) of
+erased rows, define the finite oracle \(A_{X,D}\subseteq\mathcal Q\) by
+\[
+ A_{X,D}=\{(a,X(a))\mid a\in R\setminus D\}
+ \ \cup\
+ \{(g,X(g))\mid g\in G\cap\Gamma,\ \varphi_g(A_{X,D})=1\}.
+\]
+An address \(a\) is \emph{enabled} if \((a,X(a))\in A_{X,D}\)
+and \emph{disabled} otherwise.
 \end{definition}
 
-In the oracle, a row's
-hidden value is its exceptional column, and a query to a hierarchy word
-reads the presence of a pair or its complement. A password address is
-an instance, its hidden value is its password, and a request reads
-presence.
+Evaluating the rows first and then the tests in layer order determines
+\(A_{X,D}\) uniquely. If \(a\) is disabled and \(X'\) agrees with \(X\)
+off \(a\), then \(A_{X',D}=A_{X,D}\). Neither assignment inserts a
+pair at \(a\), so every later test sees the same answers.
 
-\begin{definition}[Tests and terms]\label{def:terms}
-A \emph{test} is a function
-\(F\colon\prod_a\Sigma_a\times\powset(R)\to\{0,1\}\). A \emph{term}
-\(\tau\) is a pair of disjoint sets \(\tau^+,\tau^-\) of pairs
-\((a,y)\) with \(y\in\Sigma_a\). Its \emph{width} is
-\(|\tau^+|+|\tau^-|\). It is \emph{satisfied} at \((X,D)\) if every
-pair in \(\tau^+\) and no pair in \(\tau^-\) is present. It is
-\emph{active} at \(X\) if \(X_a=y\) for all \((a,y)\in\tau^+\). Its
-\emph{hits} at \(X\) form the set
-\(\mathrm{hit}_X(\tau)=\{a\mid \exists y\ (a,y)\in\tau^-\wedge X_a=y\}\).
-For a family \(\mathcal T\) of terms, a \emph{cover} at \(X\) is a set
-\(C\subseteq\Gamma\) with \(C\cap\mathrm{hit}_X(\tau)\ne\varnothing\)
-for every \(\tau\in\mathcal T\) active at \(X\).
-\end{definition}
+An existential choice followed by an adaptive computation making
+at most \(w\) queries gives a test of width at most \(w\). Take
+one term per accepting path, recording the answers along it.
 
-\begin{definition}[Two properties of tests]\label{def:props}
-Let \(d\ge1\) and \(T\subseteq R\). A test \(F\) may have the
-following properties.
-\begin{enumerate}[label=\textup{(\arabic*)}]
-\item \textbf{Changing a disabled value.} For all \(X,X',D\) and
-\(a\in\Gamma\) with \(\mathrm{en}_a(X,D)=0\) and \(X'_b=X_b\) for all
-\(b\ne a\), we have \(\mathrm{en}_b(X',D)=\mathrm{en}_b(X,D)\) for
-all \(b\in\Gamma\) and \(F(X',D)=F(X,D)\).
-\item \textbf{Terms of width \(d\) above \(T\).} There is a finite
-family \(\mathcal T_T\) of terms of width at most \(d\), not depending
-on \(X\), such that
-\begin{enumerate}[label=\textup{(\alph*)}]
-\item for all \(X\) and all \(D\) with \(T\subseteq D\subseteq R\),
-\(F(X,D)=1\) iff some \(\tau\in\mathcal T_T\) is satisfied at
-\((X,D)\);
-\item for all \(X\) with \(F(X,T)=0\), every \(\tau\in\mathcal T_T\)
-active at \(X\) has \(\mathrm{hit}_X(\tau)\ne\varnothing\).
-\end{enumerate}
-\end{enumerate}
-\end{definition}
-
-\begin{definition}[Enablement hypothesis]\label{def:enable}
-For \(m\in\mathbb N\) and
-\(T\subseteq R\), let \(\mathcal E_m^T(X)\) be the event that for
-every address \(a\) occurring in a term of \(\mathcal T_T\), the
-function \(D\mapsto\mathrm{en}_a(X,D)\) on \(\powset(R)\) is computed
-by a decision tree of depth at most \(m\). Let \(\mathcal E_m(X)\) be
-the conjunction of \(\mathcal E_m^T(X)\) over all \(T\subseteq R\)
-with \(|T|\le m\). We call it the \emph{enablement hypothesis}.
-\end{definition}
-
-\subsection{Counting arrays with no small cover}
-
-By property~(2b), if
-\(F(X,T)=0\) then every term of \(\mathcal T_T\) active at \(X\) has
-a hit.
-
-\begin{lemma}[A small cover of the hits]\label{lem:cover}
-Let \(\mathcal T\) be a finite family of terms of width at most \(d\),
-let \(H\ge 1\) be an integer, and suppose \(2d\lambda\le 1/4\). Then
-\[
- \Prb_X\bigl[\text{every }\tau\in\mathcal T\text{ active at }X\text{
- has a hit, and }\mathcal T\text{ has no cover at }X\text{ of size at
- most }(d+1)H\bigr]\le 2^{-H}.
-\]
-\end{lemma}
-\begin{proof}
-Fix orders on \(\mathcal T\) and \(\Gamma\), and number the pairs of
-each \(\tau^-\) injectively by \(1,\ldots,d\). Let
-\(\mathrm{pos}(\tau)\subseteq\Gamma\) be the set of addresses of
-\(\tau^+\). Let \(E\) be the event of the lemma and fix \(X\in E\).
-
-\emph{Greedy process.} Let \(U_0=\varnothing\). In round \(t\ge1\),
-while \(|Z_1|+\cdots+|Z_{t-1}|<H\), let \(\tau_t\) be the first
-term active at \(X\) whose hits avoid \(U_{t-1}\) (an \emph{eligible}
-term), if any, and put
-\(Z_t=\mathrm{hit}_X(\tau_t)\) and
-\(U_t=U_{t-1}\cup Z_t\cup\mathrm{pos}(\tau_t)\); these are subsets of
-\(\Gamma\). Let \(q\) be the number of rounds,
-\(D_t=Z_t\cup\cdots\cup Z_q\) and \(h=|D_1|\). As \(X\in E\),
-each \(Z_t\) is nonempty. As \(Z_t\cap U_{t-1}=\varnothing\), the
-\(Z_t\) are disjoint and \(D_t\cap U_{t-1}=\varnothing\). Since
-\(|Z_t|+|\mathrm{pos}(\tau_t)|\le d\), if \(h<H\), then no term was
-eligible after round \(q\), so \(U_q\) is a cover of size at most
-\(dq\le dh<dH\), contradicting \(X\in E\). So \(h\ge H\).
-
-\emph{Decoding.} \(\tau_t\) is the first term \(\tau\) such that (i)
-every \((a,y)\in\tau^+\) has \(a\notin D_t\) and \(X_a=y\), and (ii) no
-\((a,y)\in\tau^-\) has \(a\notin D_t\) and \(X_a=y\). Indeed,
-\(\tau_t\) is active; \(\mathrm{pos}(\tau_t)\) avoids \(Z_t\), as no
-\((a,X_a)\) lies in both \(\tau_t^+\) and \(\tau_t^-\), and avoids
-\(Z_s\subseteq\Gamma\setminus U_t\) for \(s>t\); and its matching
-negative pairs have addresses in \(Z_t\). Conversely, a term with (i)
-and (ii) is active with hits in \(D_t\), hence outside \(U_{t-1}\),
-so it does not precede \(\tau_t\).
-
-\emph{Counting.} The \emph{record} of \(X\) lists the elements
-\(a_1,\ldots,a_h\) of \(D_1\), round by round and each round in the
-order of \(\Gamma\), with a bit marking the last element of each round
-and, for \(a_i\in Z_t\), the number of the pair \((a_i,X_{a_i})\) in
-\(\tau_t^-\). It determines the \(Z_t\) and \(D_t\). If \(X,X'\in E\)
-have the same record and agree outside \(D_1\), then by induction on
-\(t\) they agree outside \(D_t\): (i) and (ii) select the same
-\(\tau_t\), and the recorded numbers give the values on \(Z_t\). So
-for each record with address set \(D\) and each
-\(w\in\prod_{a\notin D}\Sigma_a\),
-at most one \(X\in E\) has this record and extends \(w\); it has
-probability \(\Prb[X|_{\Gamma\setminus D}=w]\prod_{a\in D}s_a^{-1}\).
-Summing over \(w\) and over records, with distinct \(a_i\),
-\[
- \Prb[E]\le\sum_{h\ge H}2^hd^h\!\!\sum_{a_1,\ldots,a_h}
- \prod_{i=1}^hs_{a_i}^{-1}\le\sum_{h\ge H}(2d\lambda)^h
- \le\tfrac43\,4^{-H}\le2^{-H}.
- \qedhere
-\]
-\end{proof}
-
-\subsection{Independent trials and invisible values}
-
-\begin{definition}[Trials]\label{def:trial}
-For a test \(F\), \(T\subseteq R\), \(p\in[0,1]\) and a hidden array
-\(X\) let
-\[
- \alpha_T(X)=\Prb_S\bigl[\exists D\subseteq S\setminus T\
- F(X,T\cup D)=1\bigr],
-\]
-where \(S\) is a \(p\)-sample of \(R\). We call \(S\) a \emph{trial};
-it \emph{succeeds} if such a \(D\) exists. Its \emph{worlds} are the
-sets \(T\cup D\) with \(D\subseteq S\setminus T\), including \(T\).
-\end{definition}
-
-\begin{lemma}[Few arrays with frequent accepting extensions]\label{lem:sample}
-Let \(T\subseteq R\), and let \(F\) be a test with properties~(1)
-and~(2) at \(T\) for width \(d\). Let \(H,m\ge 1\), \(L=(d+1)H\) and
-\(p\in[0,1]\) with
-\[
- 2d\lambda\le 1/4,\qquad
- (8L)^2 dmp\le 1/8,\qquad
- 8Ld\max_a s_a^{-1}\le 1/2.
-\]
-Then
-\[
- \Prb_X\bigl[F(X,T)=0\ \wedge\ \alpha_T(X)\ge 1/2\ \wedge\
- \mathcal E_m^T(X)\bigr]\le 4\cdot 2^{-H}.
-\]
-\end{lemma}
-\begin{proof}
-Let \(B\) be the event of the lemma, and let
-\(\bar S=(S_1,\ldots,S_{8L})\) be independent \(p\)-samples of \(R\),
-independent of \(X\). Fix orders on \(\powset(R)\) and
-\(\mathcal T_T\). An \emph{address} of a term \(\tau\) is an \(a\in\Gamma\)
-with \((a,y)\in\tau^+\cup\tau^-\) for some \(y\). Write \(\mathcal W_s\) for the worlds of trial
-\(S_s\). If trial \(s\) succeeds, let \(W_s\in\mathcal W_s\) be the
-first accepting world and \(\tau_s\in\mathcal T_T\) the first term
-satisfied at \((X,W_s)\), which exists by property~(2a) of
-Definition~\ref{def:props}. If
-\(\mathcal E_m^T(X)\) holds, fix for each address \(a\) of a term of
-\(\mathcal T_T\) a decision tree of depth at most \(m\) for
-\(D\mapsto\mathrm{en}_a(X,D)\), and let \(Q_a=Q_a(X)\subseteq R\) be the set of
-rows it queries on input \(T\). We call \(\tau_s\) \emph{stable} if
-\(S_{s'}\cap Q_a\subseteq T\) for every address \(a\) of \(\tau_s\)
-and every \(s'\ne s\). Then each \(W\in\mathcal W_{s'}\) agrees with
-\(T\) on \(Q_a\), so for every address \(a\) of a stable \(\tau_s\),
-\begin{equation}\label{eq:stable}
- \mathrm{en}_a(X,W)=\mathrm{en}_a(X,T)\qquad
- \text{for all }W\in\mathcal W_{s'},\ s'\ne s .
-\end{equation}
-Let \(G\) be the event that \(F(X,T)=0\), \(\mathcal E_m^T(X)\) holds,
-and more than \(L\) trials succeed with stable terms.
-
-\emph{Step 1: \(\Prb[G\mid X]\ge1/2\) for \(X\in B\).} Each of the
-\(4L\) pairs \((S_{2s-1},S_{2s})\) fails completely with probability
-at most \((1-\alpha_T(X))^2\le1/4\), so the expected number of such
-pairs is at most \(L\). By Markov's inequality, fewer than \(3L\)
-pairs fail completely with probability at least \(2/3\), and then
-more than \(L\) trials succeed. Since \(S_{s'}\) is independent of
-\((S_s,\tau_s)\) and \(|Q_a|\le m\), a union bound over ordered pairs
-\((s,s')\) and the at most \(d\) addresses of \(\tau_s\) shows that
-some term is unstable with probability at most \((8L)^2dmp\le1/8\).
-Hence \(\Prb[G\mid X]\ge2/3-1/8\ge1/2\).
-
-\emph{Step 2: \(\Prb_X[G]\le 2\cdot2^{-H}\) for each fixed \(\bar S\).}
-Call \(a\) \emph{invisible} at \(X\) if \(\mathrm{en}_a(X,W)=0\) for
-all \(W\in\bigcup_s\mathcal W_s\), and let \(I(X)\) be the set of
-invisible addresses. By property~(1), applied in every trial world
-(including \(T\)), changing \(X\) at one \(a\in I(X)\) changes neither
-\(I(X)\) nor \(F(X,T)\). So the sets
-\(\{X'\mid X'_a=X_a\text{ for }a\notin I(X)\}\) partition the arrays,
-\(F(\cdot,T)\) is constant on each, and the uniform distribution on a
-class is uniform on \(\prod_{a\in I(X)}\Sigma_a\).
-
-Fix a class \(\mathcal C\) meeting \(G\), an \(X^*\in\mathcal C\cap G\)
-and \(L+1\) trials with stable terms \(\tau_s\) at \(X^*\). Their
-positive pairs are present at \((X^*,W_s)\), so their addresses are
-visible, and the terms are active at every \(X\in\mathcal C\). Let
-\(a\) be a common hit of \(\tau_s\) and \(\tau_{s'}\) at \(X^*\).
-Then \(\mathrm{en}_a(X^*,W_s)=0\), as \(\tau_s\) is satisfied at
-\(W_s\). By \eqref{eq:stable} for \(\tau_{s'}\),
-\(\mathrm{en}_a(X^*,\cdot)=0\) at \(T\) and on \(\mathcal W_s\); by
-\eqref{eq:stable} for \(\tau_s\), also on all other trials. So \(a\)
-is invisible. Since \(X\in\mathcal C\) and \(X^*\) agree at visible
-addresses, a common hit at \(X\) is an invisible \(a\) with \(X_a=y\)
-for one of the at most \(8Ld\) negative pairs \((a,y)\) of the
-selected terms. This has probability at most
-\(8Ld\max_as_a^{-1}\le1/2\) within \(\mathcal C\). Every other
-\(X\in\mathcal C\) has \(F(X,T)=0\), so by property~(2b) every term of
-\(\mathcal T_T\) active at \(X\) has a hit, and the selected terms
-have \(L+1\) disjoint nonempty hit sets; so \(\mathcal T_T\) has no
-cover of size at most \(L=(d+1)H\). Thus at least half of each class meeting \(G\)
-lies in the event of Lemma~\ref{lem:cover} for \(\mathcal T_T\), and
-these classes have total mass at most \(2\cdot2^{-H}\).
-
-Since \(X\) and \(\bar S\) are independent,
-\(\tfrac12\Prb[B]\le\Prb[G]\le2\cdot2^{-H}\).
-\end{proof}
-
-\subsection{Disjoint extensions and a second sample}
-
-\begin{lemma}[Van den Berg--Kesten for the sampling used here]\label{lem:bk}
-Let \(U\) be a finite set, \(0\le p\le 1/2\), and let \(S\) be a
-\(p\)-sample of \(U\). Call \(\mathcal F\subseteq\powset(U)\)
-\emph{increasing} if it is closed under supersets. A \emph{witness}
-for \(\mathcal F\) is a set \(W\subseteq U\) all of whose supersets
-lie in \(\mathcal F\). For increasing \(\mathcal F,\mathcal G\) let
-\(\mathcal F\mathbin{\square}\mathcal G\) be the family of sets that
-contain disjoint witnesses for \(\mathcal F\) and \(\mathcal G\). Then
-\[
- \Prb[S\in\mathcal F\mathbin{\square}\mathcal G]
- \le\Prb[S\in\mathcal F]\,\Prb[S\in\mathcal G].
-\]
-Consequently, for every integer \(H\ge 1\),
-\[
- \Prb[S\text{ contains }H\text{ pairwise disjoint witnesses for
- }\mathcal F]\le\Prb[S\in\mathcal F]^H.
-\]
-\end{lemma}
-\begin{proof}
-The inequality holds for all product measures~\cite[Theorem~3.3]{BK};
-for \(p\le1/2\) we induct on \(|U|\), the case \(U=\varnothing\)
-being immediate. Otherwise fix \(u\in U\),
-let \(U'=U\setminus\{u\}\), and for \(c\in\{0,1\}\) let
-\(\mathcal F_c\subseteq\powset(U')\) consist of the \(Y\) with
-\(Y\in\mathcal F\) (\(c=0\)) or \(Y\cup\{u\}\in\mathcal F\)
-(\(c=1\)). These families are increasing, \(\mathcal
-F_0\subseteq\mathcal F_1\), and \(e_c=\Prb[S\setminus\{u\}\in\mathcal
-F_c]\) satisfies \(\Prb[S\in\mathcal F]=(1-p)e_0+pe_1\). Define
-\(\mathcal G_c\) and \(g_c\) likewise. Of two disjoint witnesses in
-\(S\), at most one contains \(u\). Hence
-\(S\in\mathcal F\mathbin{\square}\mathcal G\) iff
-\(S\setminus\{u\}\in\mathcal F_0\mathbin{\square}\mathcal G_0\) when
-\(u\notin S\), and iff \(S\setminus\{u\}\in(\mathcal
-F_1\mathbin{\square}\mathcal G_0)\cup(\mathcal
-F_0\mathbin{\square}\mathcal G_1)\) when \(u\in S\). Both sets in this
-union contain \(\mathcal F_0\mathbin{\square}\mathcal G_0\). With
-\(q=\Prb[S\setminus\{u\}\in\mathcal F_0\mathbin{\square}\mathcal
-G_0]\), induction on \(U'\) and \(1-2p\ge0\) give
-\[
- \Prb[S\in\mathcal F\mathbin{\square}\mathcal G]
- \le(1-p)q+p(e_1g_0+e_0g_1-q)
- \le(1-2p)e_0g_0+p(e_1g_0+e_0g_1).
-\]
-The right-hand side equals
-\(\Prb[S\in\mathcal F]\,\Prb[S\in\mathcal G]-p^2(e_1-e_0)(g_1-g_0)\),
-which is at most \(\Prb[S\in\mathcal F]\,\Prb[S\in\mathcal G]\) as
-\(e_1\ge e_0\) and \(g_1\ge g_0\).
-
-For the second claim, \(H\) disjoint witnesses \(W_1,\ldots,W_H\) for
-\(\mathcal F\) give disjoint witnesses \(W_1\) and
-\(W_2\cup\cdots\cup W_H\) for \(\mathcal F\) and for the family of
-sets containing \(H-1\) disjoint witnesses; induct on \(H\).
-\end{proof}
-
-\begin{lemma}[From small certificates to a shallow tree]\label{lem:tree}
-Let \(S\) be a finite set, \(F\colon\powset(S)\to\{0,1\}\),
-\(c,m,H\) positive integers and \(p\in[0,1]\). Suppose:
-\begin{enumerate}[label=\textup{(\alph*)}]
-\item for every \(Y\subseteq S\) with \(F(Y)=1\) there is
-\(C\subseteq S\) with \(|C|\le c\) such that \(F(Y')=1\) for every
-\(Y'\subseteq S\) with \(Y'\cap C=Y\cap C\);
-\item for every \(T\subseteq S\) with \(|T|\le m\) and \(F(T)=0\) there
-are no pairwise disjoint \(U_1,\ldots,U_H\subseteq S\setminus T\) with
-\(F(T\cup U_l)=1\) for all \(l\).
-\end{enumerate}
-Let \(S'\) be a \(p\)-sample of \(S\). Then with probability at least
-\(1-(2Hcp)^m\), the restriction of \(F\) to \(\powset(S')\) is
-computed by a decision tree of depth at most \(m\).
-\end{lemma}
-\begin{proof}
-For \(T\subseteq S\) with \(|T|\le m\) we find a set \(P_T\subseteq
-S\setminus T\) with \(|P_T|\le Hc\) such that every \(U\subseteq
-S\setminus T\) with \(F(T\cup U)\ne F(T)\) meets \(P_T\). If
-\(F(T)=1\), let \(P_T=C\setminus T\) for the set \(C\) of~(a) at
-\(Y=T\). If \(F(T)=0\), call \(U\subseteq S\setminus T\)
-\emph{small} if \(|U|\le c\) and \(F(T\cup U)=1\); small sets are
-nonempty. Every \(U\) with \(F(T\cup U)=1\) contains a small set,
-namely \(U\cap C\) for the set \(C\) of~(a) at \(Y=T\cup U\). Let
-\(P_T\) be the union of a maximal family of pairwise disjoint small
-sets; by~(b) it has fewer than \(H\) members, and by maximality it
-meets every small set.
-
-Fix an order on \(S\). We define a decision tree on \(\powset(S')\).
-On input \(Y\subseteq S'\) it keeps the set \(T\subseteq Y\) of queried
-elements found in \(Y\), starting with
-\(T=\varnothing\). While some element of \(P_T\cap S'\) is unqueried, it
-queries the first one. As \(|T|\) is at most the number of queries,
-\(P_T\) is defined as long as fewer than \(m\) queries were made. When
-none is left, the queried elements of \(P_T\) are not in
-\(Y\), so \(Y\setminus T\) avoids \(P_T\) and the tree outputs
-\(F(T)=F(Y)\). A run with \(m\) queries begins with elements
-\(r_1,\ldots,r_m\in S'\) and answers \(b_1,\ldots,b_m\) such that
-\(r_{j+1}\in P_{T_j}\) for \(T_j=\{r_i\mid i\le j,\ b_i=1\}\) and
-\(0\le j<m\). There are at most \((2Hc)^m\) such sequences, defined
-without reference to \(S'\), and the distinct elements of each lie in
-\(S'\) with probability \(p^m\). So with probability at least
-\(1-(2Hcp)^m\) every run makes fewer than \(m\) queries.
-\end{proof}
+The next lemma lets us replace the candidate's innermost quantifier
+block by decision trees of polynomial depth, even with password queries.
+Grouping rows by parent keeps enough inputs free at each parent to
+repeat the argument one level higher. We prove the lemma at the end
+of Section~\ref{sec:restriction}.
 
 \begin{lemma}[Simultaneous restriction]\label{lem:switch}
-There is \(m_0\) such that the following holds for all \(m\ge m_0\).
-Suppose \(|R|\le 2^m\) and \(\lambda\le 2m^{-10}\), and let
-\(G_1,\ldots,G_N\) be tests with \(N\le 2^{2m}\), each with
-property~(1) and with property~(2) for width \(d=m^2\) at every
-\(T\subseteq R\) with \(|T|\le m\). Let \(R'\) be an
-\(m^{-60}\)-sample of \(R\), independent of \(X\). Let \(\mathcal B\)
-be the event that \(\mathcal E_m(X)\) holds for every \(G_\ell\) and
-that for some \(\ell\) the function \(D\mapsto G_\ell(X,D)\) on
-\(\powset(R')\) has no decision tree of depth at most \(m\). Then
-\(\Prb_{X,R'}[\mathcal B]\le 2^{-m}\).
+Let \(m\) be a sufficiently large integer. Suppose the model of
+Definition~\ref{def:model} has at most \(2^m\) rows and tests in total,
+\(t\ge1\) layers and width at most \(w\), with
+\[
+  w+w^2+\cdots+w^t\le m,\qquad
+  \sum_a |\Omega(a)|^{-1}\le m^{-6}.
+\]
+For any partition of the rows into groups there exist an assignment \(X\)
+and a set \(S\subseteq R\) retaining
+\(\lfloor |B|/m^{10t}\rfloor\) rows from each group \(B\) such that
+for every \(g\in G\) the function \(D\mapsto\varphi_g(A_{X,D})\)
+on \(D\subseteq S\) has a decision tree of depth at most \(m\)
+querying membership in \(D\).
+\end{lemma}
+
+We first choose \(X\) for all layers. To thin the rows, we then find
+a short list for each test and each set of at most \(m\) erasures.
+Any further erasures that change the answer must touch this list.
+
+\subsection{How a rejecting test can start accepting}
+
+Fix a test \(\varphi_g\) and a \emph{base} \(T\subseteq R\). We consider only
+erasures \(D\supseteq T\). Throughout the layers, a query to a row
+in \(T\) always returns no. Discard terms requiring yes there and
+drop those queries from the remaining terms. To \emph{expand} a term, keep its queries and, for each
+positive query to a test, append one term of that test as justification.
+Repeat recursively, taking all possible choices and discarding
+contradictions. The resulting family is fixed before \(X\) is chosen.
+Each expanded term has at most \(w+\cdots+w^t\le m\) queries.
+The test accepts exactly when some expanded term is satisfied, since
+every yes-answer to a test query has a justification.
+
+A term is \emph{active} at \(X\) if \(y=X(a)\) for every positive
+query \((a,y)\), regardless of whether \(a\) is enabled. A \emph{hit} is an address \(a\) where
+the term has a negative query \((a,X(a))\). The point of expansion is
+the implication
+\[
+   \varphi_g(A_{X,T})=0\quad\Longrightarrow\quad
+   \text{every active expanded term has a hit.}
+\]
+Indeed, without hits all negative queries return no. The positive
+row queries of an active term return yes at \(T\), and the attached
+justifications give the same conclusion for positive test queries
+in order of increasing layer.
+
+For the counting argument, choose \(X(a)\) uniformly from
+\(\Omega(a)\), independently for each \(a\in\Gamma\). Write
+\(\lambda=\sum_a|\Omega(a)|^{-1}\), the expected number of matches
+if we guess once at each address. The next argument counts how much information
+we can save by deleting correct guesses.
+
+\begin{lemma}[Disjoint hits]\label{lem:cover}
+For any fixed family of terms of width at most \(m\), none containing
+a query both positively and negatively, suppose \(m\lambda\le1/4\).
+For any integer \(H\ge1\), the probability that every active term
+has a hit and \(mH\) active terms have pairwise disjoint hit sets
+is at most \(2^{-H}\).
 \end{lemma}
 \begin{proof}
-Put \(H=m^3\), \(L=(d+1)H\), \(p=m^{-30}\) and \(c=dm\), and realize
-\(R'\) as a \(p\)-sample \(S'\) of a \(p\)-sample \(S\) of \(R\), with
-\(X\), \(S\) and \(S'\) independent. Then
-\(2d\lambda\le4m^{-8}\), \((8L)^2dmp=O(m^{-17})\) and, as
-\(\max_as_a^{-1}\le\lambda\), \(8Ld\max_as_a^{-1}=O(m^{-3})\); so
-Lemma~\ref{lem:sample} applies for large \(m\). Fix a test
-\(G=G_\ell\).
+Order the terms and the queries in each term. On the stated event,
+choose \(H\) terms successively. Take the first active term whose
+hits avoid \emph{all} addresses of previously chosen terms.
+Fewer than \(mH\) addresses have been used, so one of the disjoint
+hit sets is still available.
 
-\emph{Hypothesis~(a) of Lemma~\ref{lem:tree} for \(Y\mapsto G(X,Y)\)
-on \(\powset(S)\), if \(\mathcal E_m(X)\) holds for \(G\).} Let
-\(G(X,Y)=1\). By (2a) at \(T=\varnothing\), some
-\(\tau\in\mathcal T_\varnothing\) is satisfied at \((X,Y)\). Let
-\(C\subseteq R\) be the set of rows queried on input \(Y\) by the
-enablement trees, given by \(\mathcal E_m^\varnothing(X)\), of the at
-most \(d\) addresses of \(\tau\). Then \(|C|\le dm\), and every
-\(Y'\subseteq R\) with \(Y'\cap C=Y\cap C\) gives the same enablement
-on these addresses; so \(\tau\) is satisfied at \((X,Y')\) and
-\(G(X,Y')=1\) by (2a). For \(Y,Y'\subseteq S\) it suffices that
-\(Y'\cap(C\cap S)=Y\cap(C\cap S)\), so \(C\cap S\) is the set required
-in~(a).
+Delete the hidden values at all chosen hits. At each deleted address
+record just the index, from \(1\) to \(m\), of the matching negative
+query in the term that deleted it. The decoder can infer which holes belong to each term.
 
-\emph{Hypothesis~(b).} For \(G\) and \(T\subseteq R\) with \(|T|\le m\)
-consider the events
-\(\mathcal B_1\): \(G(X,T)=0\), \(\alpha_T(X)\ge1/2\) and
-\(\mathcal E_m^T(X)\); and
-\(\mathcal B_2\): \(G(X,T)=0\), \(\alpha_T(X)<1/2\), and \(S\)
-contains \(H\) pairwise disjoint \(U\subseteq S\setminus T\) with
-\(G(X,T\cup U)=1\).
-By Lemma~\ref{lem:sample} for \(G\) at \(T\),
-\(\Prb[\mathcal B_1]\le4\cdot2^{-H}\). For
-fixed \(X\), the family of \(Y\subseteq R\) containing some
-\(U\subseteq Y\setminus T\) with \(G(X,T\cup U)=1\) is increasing,
-has probability \(\alpha_T(X)\) under \(S\), and each such \(U\) is a
-witness; so Lemma~\ref{lem:bk} gives
-\(\Prb_S[\mathcal B_2]\le\alpha_T(X)^H<2^{-H}\).
+Indeed, the next chosen term is the first whose positive guesses
+are known and correct and whose negative guesses have no known match.
+It qualifies because its own hits cannot be positive guesses and
+later deletions avoid all its addresses. Conversely, any qualifying
+term was eligible when we chose it, since all remaining holes avoid
+earlier terms. The holes mentioned by this term are exactly its
+hits. Restore their values using the recorded indices and repeat.
 
-If \(\mathcal E_m(X)\) holds and no \(\mathcal B_1\) or
-\(\mathcal B_2\) occurs, then (a) and (b) hold, and by
-Lemma~\ref{lem:tree} the tree for \(G\) on \(\powset(S')\) fails to
-exist with probability at most \((2Hcp)^m\) over \(S'\). There are at
-most \((m+1)2^{m^2}\) bases \(T\) and \(2^{2m}\) tests, so
+There are at least \(H\) holes. For a fixed set \(J\) of holes,
+each assignment outside \(J\) has at most \(m^{|J|}\) possible
+completions under this encoding. Thus the probability is at most
 \[
- \Prb[\mathcal B]\le2^{2m}\bigl(5(m+1)2^{m^2-m^3}+(2m^{-24})^m\bigr)
- \le2^{-m}
+  \sum_{|J|\ge H}\prod_{a\in J}\frac{m}{|\Omega(a)|}
+  \le \sum_{h\ge H}(m\lambda)^h\le 2^{-H}.
+  \qedhere
 \]
-for sufficiently large \(m\).
 \end{proof}
 
-\section{Applying the restriction lemma to oracle computations}\label{sec:instantiate}
+We next control shared hits. The useful case is when each witness
+leaves the other witnesses' addresses enabled or disabled just as
+they were at the base.
 
-\paragraph{The stage.}
-Let \(h\in\mathbb N\), \(K_0\subseteq 0\{0,1\}^*\) and a password assignment \(\sigma_0\). At this
-stage only \(K_0\cap\{0,1\}^{\le h}\) and the values of \(\sigma_0\)
-on instances of rank at most \(h\) are already committed. Fix a candidate \((k,e)\) with \(k\ge1\), a large
-even \(b>h\), and put
-\[
- n=1+\sum_{i=0}^k 4^i b .
-\]
-Choose an integer \(m\ge n\), polynomial in \(b\), such that
-\(m\ge k\,p_e(b)\) and \(F_e\) runs in time at most \(m\) on every
-input \((0^b,y_1,\ldots,y_k)\) with \(|y_i|=p_e(b)\). We call \(m\)
-the \emph{horizon}. We may take \(m\) to be a fixed power of \(n\) for
-all sufficiently large \(b\).
-
-\begin{definition}[Stage family]\label{def:stage}
-The hierarchy words of length \(n\) are the words \(0ux_k\) with
-\(u=x_0\cdots x_{k-1}\) and \(|x_i|=4^ib\). For each such \(u\) the
-\emph{row} \(\rho_u\) has the \emph{columns}
-\(\Sigma_{\rho_u}=\{0,1\}^{4^kb}\). Let \(\beta=1\) if \(Q_k=\exists\)
-and \(\beta=0\) if \(Q_k=\forall\). Let \(\Gamma_{\mathrm{pw}}\) be the
-set of instances of rank in \([n,m]\), with
-\(\Sigma_{(i,x)}=\{0,1\}^{3r(i,x)^2}\). For a hidden array \(X\) and a
-world \(D\subseteq R\subseteq\Gamma_{\mathrm{row}}\) define
-\(K_{X,D}\subseteq 0\{0,1\}^*\) and a password assignment \(\sigma_X\) by
-\[
- K_{X,D}=\bigl(K_0\setminus\{0,1\}^n\bigr)\cup
- \bigl\{0ux_k\in\{0,1\}^n\bigm|
- [x_k=X_{\rho_u}\wedge\rho_u\notin D]=\beta\bigr\},
-\]
-\(\sigma_X(i,x)=X_{(i,x)}\) for \((i,x)\in\Gamma_{\mathrm{pw}}\), and
-\(\sigma_X=\sigma_0\) on all other instances. Put
-\[
- A(X,D)=A(K_{X,D},\sigma_X),\qquad
- \mathrm{en}_{\rho}(X,D)=[\rho\notin D],\qquad
- \mathrm{en}_{(i,x)}(X,D)=[x\in L(M_i^{A(X,D)})].
-\]
-We call this the \emph{stage family}.
+\begin{definition}[Separated witnesses]\label{def:sep}
+Fix \(X\), a test \(\varphi_g\) and a base \(T\). A witness is a pair \((D,\tau)\)
+where \(T\subseteq D\subseteq R\) and \(\tau\) is an expanded term of \(\varphi_g\)
+satisfied by \(A_{X,D}\). A list of witnesses \((D_i,\tau_i)\) is
+\emph{separated} if, for \(i\ne j\), every address \(a\) in \(\tau_i\)
+satisfies \((a,X(a))\in A_{X,D_j}\iff (a,X(a))\in A_{X,T}\).
 \end{definition}
 
-Thus \(0ux_k\in A(X,D)\) iff \((\rho_u,x_k)\) is present when
-\(\beta=1\), and iff it is absent when \(\beta=0\). For
-\((i,x)\in\Gamma_{\mathrm{pw}}\), \(1\langle i,x,s\rangle\in A(X,D)\)
-iff \(((i,x),s)\) is present.
+The key observation is that two witnesses in such a list can share
+a hit only at an address disabled on the entire list.
 
-The exceptional column holds the decisive value \(\beta\) of the
-bottom gate, and every other column holds the neutral value. An erased
-row gives the neutral output of the bottom gate, which is the decisive
-value for its parent. An unerased row therefore contributes the
-parent's neutral value. A row outside \(R\) is always unerased and has
-no effect on the parent.
-
-
-Instances of rank below \(n\) have \(p_i(|x|)<n\), so their validity
-does not depend on \(X\) or \(D\). Requests of instances of rank above
-\(m\) are longer than any query made within the horizon. For each rank
-\(r\), the number of instances is at most \(2^r\). For a fixed index
-\(i<r\) the rank is strictly increasing in \(|x|\), so all inputs
-\(x\) at that rank have one length, at most \(r-i-1\). Summing
-\(2^{r-i-1}\) over \(i\) gives the bound. Hence
-\(\sum_{a\in\Gamma_{\mathrm{pw}}}s_a^{-1}\le\sum_{r=n}^m
-2^{r-3r^2}\le m^{-10}\) for sufficiently large \(b\).
-
-\begin{lemma}[Short expanded paths and disabled passwords]\label{lem:expand}
-Consider the stage family with some \(R\subseteq\Gamma_{\mathrm{row}}\).
-Let \(\mathcal N\) be a finite set of pairs \((N,z)\) of a
-deterministic oracle machine \(N\) and an input \(z\) such that
-\(N\) runs in time at most \(u\le m\) on \(z\) for every oracle. Let
-\(\gamma\in\{0,1\}\) and define the test
-\[
- F(X,D)=1\iff N^{A(X,D)}(z)=\gamma\text{ for some }(N,z)\in\mathcal N.
-\]
-\begin{enumerate}[label=\textup{(\alph*)}]
-\item If \(\mathrm{en}_a(X,D)=0\) and \(X'_b=X_b\) for all \(b\ne a\),
-then \(A(X',D)=A(X,D)\). In particular \(F\) has property~(1).
-\item \(F\) has property~(2) for width \(u^2\) at every
-\(T\subseteq R\). Every password address \((i,x)\) occurring in a term
-of \(\mathcal T_T\) satisfies \(3r(i,x)^2<u\).
-\end{enumerate}
+\begin{lemma}[Few separated witnesses]\label{lem:line}
+Under the hypotheses of Lemma~\ref{lem:switch}, one can choose \(X\)
+so that for every \(g\in G\) and every \(T\subseteq R\) of size at
+most \(m\) with \(\varphi_g(A_{X,T})=0\), there is no separated list of \(m^4\)
+witnesses.
 \end{lemma}
 \begin{proof}
-Recall that \(M_i\) on \(x\) queries only words shorter than a request
-\(1\langle i,x,s\rangle\), and that words starting with \(1\) that are
-not requests lie in no oracle.
+Fix \(g\) and \(T\). Let \(E\) be the event that the base rejects and such
+a list exists. On \(E\) select the first such list in a fixed order.
+If two terms in the list hit the same address \(a\), that address is
+disabled at both of their inputs, since both negative queries
+returned no. Separation then makes it disabled at \(T\) and at
+every input in the list.
 
-(a) If \(a\) is a row, then \(a\in D\), so \(K_{X',D}=K_{X,D}\) and
-\(\sigma_{X'}=\sigma_X\). If \(a=(i,x)\), only the password of
-\((i,x)\) changes. By induction on length, \(A(X,D)\) and \(A(X',D)\)
-agree on requests \(1\langle i',x',s\rangle\): acceptance of \(x'\)
-by \(M_{i'}\) is decided by shorter words, the passwords agree for
-\((i',x')\ne(i,x)\), and \(M_i\) rejects \(x\). So the oracles, all
-enablements and \(F\) agree.
+Fix \(a\) and all values except \(X(a)\). Consider only lists
+witnessing \(E\) for which \(a\) is disabled at the base and at every
+listed input. This collection is independent of \(X(a)\), since
+changing \(X(a)\) preserves the oracles \(A_{X,T}\) and \(A_{X,D_i}\)
+for every list in the collection.
 
-(b) Fix \(T\subseteq R\). A \emph{variable word} is a word
-\(w=0vx_k\) of length \(n\) with \(\rho_v\notin T\), with pair
-\(\pi(w)=(\rho_v,x_k)\), or a request \(w=1\langle i,x,s\rangle\) with
-\((i,x)\in\Gamma_{\mathrm{pw}}\), with pair \(\pi(w)=((i,x),s)\).
-Whether \(w\in A(X,D)\) is determined by the presence of \(\pi(w)\) at
-\((X,D)\). Every other word of length at most \(u\) has the same
-membership in \(A(X,D)\) for all \(X\) and \(T\subseteq D\subseteq
-R\): for hierarchy words and non-requests this is
-Definition~\ref{def:stage}; it follows for requests shorter than \(n\)
-by induction on length, and then for requests of rank below \(n\),
-whose machines query only words shorter than \(n\); requests of rank above \(m\)
-are longer than \(u\).
-
-For \(X\) and \(T\subseteq D\subseteq R\) with \(F(X,D)=1\), take the
-first \((N,z)\in\mathcal N\) with \(N^{A(X,D)}(z)=\gamma\). The
-\emph{expansion} of a computation with oracle \(A(X,D)\) consists of
-the pairs \(\pi(w)\) of its variable queries \(w\), signed by their
-presence at \((X,D)\), and, for each present request pair
-\(((i,x),s)\), the expansion of the first accepting path of
-\(M_i^{A(X,D)}\) on \(x\). Let \(\mathcal T_T\) be the finite set of
-expansions \(\tau(X,D)\) of \(N^{A(X,D)}(z)\). All signs refer to one
-world, so \(\tau^+\cap\tau^-=\varnothing\). An attached path at a
-request of length \(\ell\) belongs to an instance of rank \(r\) with
-\(3r^2<\ell\), so it runs in time \(t'<r\) and \((t')^2<\ell/3\). By
-induction on \(t\), the expansion of a computation in time \(t\) has
-at most \(t^2\) pairs: it makes at most \(t\) queries, each contributing at most \(1+(t')^2\le t\) pairs; so the
-width is at most \(u^2\). All requests occurring have length at most
-\(u\), which bounds their ranks.
-
-(2a) By construction \(\tau(X,D)\) is satisfied at \((X,D)\).
-Conversely, if \(\tau(X^\circ,D^\circ)\) is satisfied at \((X,D)\)
-with \(T\subseteq D\subseteq R\), then every query of
-\(N^{A(X^\circ,D^\circ)}(z)\) gets the same answer from \(A(X,D)\), as non-variable words are
-fixed and variable words are determined by their pairs, so
-\(N^{A(X,D)}(z)=\gamma\).
-
-(2b) Let \(F(X,T)=0\) and let \(\tau\in\mathcal T_T\) be active at
-\(X\) without hits. Its negative pairs are absent at \((X,T)\), and
-its positive row pairs are present, as their rows are not in \(T\).
-By induction on the length of the request, each positive request pair \(((i,x),s)\) is
-present: its attached path gets the recorded answers from \(A(X,T)\)
-and accepts, and \(X_{(i,x)}=s\). So \(\tau\) is satisfied at
-\((X,T)\), and \(F(X,T)=1\) by (2a), a contradiction.
+If the selected list shares a hit at \(a\), it must be the first list
+in this fixed collection. If the collection is empty this cannot
+happen. Otherwise \(E\) holds for every value of \(X(a)\), and a
+shared hit requires one of the at most \(m^4\cdot m\) guesses in
+that first list. Thus, writing \(E_a\) for the part of \(E\) where
+the selected list shares a hit at \(a\), we have
+\[
+  \Prb[E_a]\le \frac{m^5}{|\Omega(a)|}\Prb[E],
+  \qquad
+  \Prb\Bigl[\bigcup_a E_a\Bigr]\le m^5\lambda\,\Prb[E]
+     \le \tfrac12\Prb[E].
+\]
+On the rest of \(E\) the \(m^4\) listed terms are active with
+pairwise disjoint hit sets, nonempty as the base rejects.
+Lemma~\ref{lem:cover} with \(H=m^3\) bounds this part by \(2^{-m^3}\).
+Hence \(\Prb[E]\le 2^{1-m^3}\). There are at most \(2^m\) tests
+and \((m+1)2^{m^2}\) bases, so a union bound proves the claim.
 \end{proof}
 
-\begin{lemma}[Simplifying the password queries]\label{lem:ranks}
-Consider the stage family for the candidate \((k,e)\) with
-\(R=\Gamma_{\mathrm{row}}\), and suppose
-\(\sum_{\rho\in\Gamma_{\mathrm{row}}}s_\rho^{-1}\le m^{-10}\). For
-\(\bar y=(y_1,\ldots,y_{k-1})\) with \(|y_i|=p_e(b)\) define
+\subsection{From witnesses to decision trees}
+
+We use the absence of long separated lists to find a small set of
+rows whose answers suffice at the base.
+
+\begin{lemma}[A short list of rows]\label{lem:list}
+In the model of Lemma~\ref{lem:switch}, fix \(X\) as in Lemma~\ref{lem:line}. Let \(S\subseteq R\) and
+let \(\varphi_g\) be a test whose earlier layers
+have decision trees of depth at most \(m\) on subsets of \(S\).
+For each \(T\subseteq S\) with \(|T|\le m\), there is a set
+\(P_T\subseteq S\setminus T\) of at most \(3m^8\) rows such that
 \[
- G_{\bar y}(X,D)=1\iff Q_k y_k\ F_e^{A(X,D)}(0^b,\bar y,y_k)=1,
+ T\subseteq D\subseteq S,\quad \varphi_g(A_{X,D})\ne\varphi_g(A_{X,T})
+ \quad\Longrightarrow\quad (D\setminus T)\cap P_T\ne\varnothing .
 \]
-with \(y_k\) ranging over \(\{0,1\}^{p_e(b)}\). There are a constant
-\(c\) and random sets
-\(\Gamma_{\mathrm{row}}=R_0\supseteq R_1\supseteq\cdots\supseteq R_c\),
-where \(R_{l+1}\) is an \(m^{-60}\)-sample of \(R_l\) and the samples
-are independent of each other and of \(X\), such that with
-probability \(1-O(2^{-m})\) as \(b\to\infty\) the following holds: for
-every \(\bar y\), the function \(D\mapsto G_{\bar y}(X,D)\) on
-\(\powset(R_c)\) is computed by a decision tree of depth at most
-\(m\). The constants may depend on \(k\), \(e\) and the exponent
-chosen for \(m\).
 \end{lemma}
 \begin{proof}
-We use the stage family (Definition~\ref{def:stage}); it has
-\(|\Gamma_{\mathrm{row}}|\le2^n\le2^m\) rows. The passwords contribute
-at most \(m^{-10}\) to \(\lambda\) (see after Definition~\ref{def:stage})
-and the rows at most \(m^{-10}\) by hypothesis, so
-\(\lambda\le2m^{-10}\). Row enablement \(D\mapsto[\rho\notin D]\) is a
-tree of depth one. Call \((i,x)\in\Gamma_{\mathrm{pw}}\)
-\emph{affordable at \(u\)} if \(3r(i,x)^2\le u\).
+At any accepting input, at most \(m^2\) rows suffice to certify
+acceptance. Choose a satisfied term. For each of its at most \(m\)
+addresses, deciding whether it is enabled costs one query for a row
+or at most \(m\) queries for an earlier test.
+Agreement on the rows read preserves every answer in the term.
+If \(T\) accepts, use these rows outside \(T\) for \(P_T\).
 
-Let \(u_0=n\) and \(u_{l+1}=\min(u_l^2,m)\), and let \(c\) be the
-least index with \(u_{c-1}=m\); as \(m\) is a fixed power of \(n\),
-\(c\) is a constant. For \(0\le l\le c-1\) let \(\mathcal P_l\) be the
-statement that, for every \((i,x)\) affordable at \(u_l\), the function
-\(D\mapsto\mathrm{en}_{(i,x)}(X,D)\) on \(\powset(R_l)\) has a decision
-tree of depth at most \(m\). \(\mathcal P_0\) holds, as
-\(\Gamma_{\mathrm{pw}}\) has ranks \(r\ge n\) and so \(3r^2>n\).
+Suppose \(T\) rejects. Every accepting extension contains one
+adding at most \(m^2\) rows, since we need keep only the additions
+in its certificate. Take a maximal disjoint family of such additions
+\(U_i\subseteq S\setminus T\), so \(D_i=T\cup U_i\) accepts.
+Their union meets every accepting extension. We bound its size.
 
-\emph{Step \(l<c-1\).} Apply Lemma~\ref{lem:switch} to the stage
-family with \(R=R_l\) and the at most \(\sum_{r\le m}2^r\le2^{2m}\)
-tests \(F(X,D)=\mathrm{en}_{(i,x)}(X,D)\) for \((i,x)\) affordable at
-\(u_{l+1}\). Such an \(M_i\) runs in time less than \(r(i,x)\le u_l\).
-So by Lemma~\ref{lem:expand}, with one deterministic computation per
-path and \(\gamma=1\), the test has properties~(1) and~(2) for width
-\(u_l^2\), hence for width \(m^2\), and its terms mention only rows and instances
-affordable at \(u_l\). Hence \(\mathcal P_l\) gives the enablement
-hypothesis, and the event that \(\mathcal P_l\) holds and
-\(\mathcal P_{l+1}\) fails lies in the event \(\mathcal B\) of
-Lemma~\ref{lem:switch}.
+Choose a satisfied expanded term \(\tau_i\) at each \(D_i\).
+Draw an arrow \(i\to j\) for \(i\ne j\) if an address in \(\tau_i\)
+changes enablement from \(T\) to \(D_j\). Checking the addresses
+of \(\tau_i\) at \(T\) reads at most \(m^2\) rows. Each outgoing
+arrow requires \(U_j\) to contain one of these rows, so disjointness
+bounds the outdegree by \(m^2\).
 
-\emph{Last step.} Apply Lemma~\ref{lem:switch} with \(R=R_{c-1}\) to
-the at most \(2^{(k-1)p_e(b)}\le2^m\) tests \(G_{\bar y}\). If
-\(Q_k=\exists\), \(G_{\bar y}\) is the test of Lemma~\ref{lem:expand}
-for the computations \(F_e(0^b,\bar y,y_k)\) and \(\gamma=1\). If
-\(Q_k=\forall\), \(1-G_{\bar y}\) is the test for \(\gamma=0\), and
-we complement the leaves of its tree. These computations run in time
-at most \(m\), so by Lemma~\ref{lem:expand} the tests have
-properties~(1) and~(2) for width \(m^2\), and their terms mention only
-instances affordable at \(m=u_{c-1}\); so \(\mathcal P_{c-1}\) gives
-the enablement hypothesis.
-
-The samples are independent of \(X\), so \(X\) is uniform given
-\(R_l\), and each step loses its trees, that is, \(\mathcal P_l\) holds and
-the conclusion of the step fails, with probability at most \(2^{-m}\) for
-large \(b\). A union bound over the \(c\) steps completes the proof.
+Ignoring directions, every induced subgraph has average degree at
+most \(2m^2\). Repeatedly keep a vertex of minimum degree and remove
+it and its neighbors. This keeps at least a \(1/(2m^2+1)\) fraction
+with no arrows between them. Their witnesses are separated, so
+Lemma~\ref{lem:line} gives fewer than \((2m^2+1)m^4\) original sets.
+Their union has size at most \(3m^8\), as required.
 \end{proof}
 
-\section{Removing the remaining quantifiers}\label{sec:remaining}
+\begin{proof}[Proof of Lemma~\ref{lem:switch}]
+Fix \(X\) by Lemma~\ref{lem:line}.
+Start with all rows and process the layers in order. At a given
+layer let \(S\) be the remaining rows. Within each group partition
+them into batches of \(m^{10}\), dropping any remainder. Keep one
+uniformly random row per batch independently, obtaining \(S'\).
 
-We remove the remaining quantifier blocks one at a time. Each step
-chooses a new restriction, which fixes some children of every row at
-the neutral value of their gate; the other children are \emph{live}.
-The next lemma shows that every row keeps enough live children. In
-the proof of Lemma~\ref{lem:disagree} the live children of a row
-\(w\) are the \(wv\in V\), and invariant \(I_j\) records that their
-values can be set freely.
+For a test \(\varphi_g\) in this layer fix the sets \(P_T\) of
+Lemma~\ref{lem:list} before sampling. On input \(D\subseteq S'\),
+start with \(T=\varnothing\) and query any unread row in
+\(P_T\cap S'\). Add it to \(T\) if the answer is yes and repeat. When no such
+row remains, return \(\varphi_g(A_{X,T})\). This is correct because \(D\setminus T\)
+then avoids \(P_T\). Count reaching \(m\) queries as failure.
 
-\begin{lemma}[Survival in every parent row]\label{lem:survival}
-Let \(b\) be even, \(B_i=4^i b\), \(A_i=\sum_{l<i}B_l\), \(j\ge 1\),
-\(C>0\), and let \(m=m(b)\) be polynomial in \(b\) with
-\(m\to\infty\).
-\begin{enumerate}[label=\textup{(\alph*)}]
-\item If \(s_a\ge 2^{B_j-b/2}\) for all \(a\in\{0,1\}^{A_j}\), then
-\(\sum_{a\in\{0,1\}^{A_j}}s_a^{-1}\le m^{-10}\) for all sufficiently
-large \(b\).
-\item Let \(R'\) be an \(m^{-C}\)-sample of \(\{0,1\}^{A_j}\). Then
-\[
- \Prb\bigl[\forall u\in\{0,1\}^{A_{j-1}}\ \
- |\{v\in\{0,1\}^{B_{j-1}}\mid uv\in R'\}|\ge 2^{B_{j-1}-b/2}\bigr]
- \to 1\quad (b\to\infty).
-\]
-\end{enumerate}
-Here \(a\in\{0,1\}^{A_j}\) indexes the rows at level \(j\), \(s_a\)
-is the number of live children of row \(a\), and \(u\) indexes the
-parents.
-\end{lemma}
-\begin{proof}
-Note \(A_i=(4^i-1)b/3\le B_i/3\).
-
-(a) The sum is at most
-\(2^{A_j}2^{-B_j+b/2}\le2^{-2B_j/3+b/2}\le2^{-b}\), since
-\(B_j\ge4b\) as \(j\ge1\). As \(m\) is polynomial in \(b\), this is at
-most \(m^{-10}\) for large \(b\).
-
-(b) Let \(q=m^{-C}\) and \(N=2^{B_{j-1}}\); then
-\(qN/2\ge2^{B_{j-1}-b/2}\) for large \(b\). For each
-\(u\in\{0,1\}^{A_{j-1}}\) the number of \(v\in\{0,1\}^{B_{j-1}}\) with
-\(uv\in R'\) (note \(A_j=A_{j-1}+B_{j-1}\)) is binomial with mean \(qN\) and variance at most
-\(qN\). By Chebyshev's inequality it is below \(qN/2\) with
-probability at most \(4/(qN)\). A union bound over the
-\(2^{A_{j-1}}\) parents bounds the failure probability by
-\(4m^C2^{A_{j-1}-B_{j-1}}\le4m^C2^{-2b/3}\), as \(B_{j-1}\ge b\); this
-tends to \(0\).
+The first \(m\) queries and answers, if reached, form one of at most
+\((6m^8)^m\) sequences, since the past queries and answers determine
+the next list. The \(m\) distinct rows in any fixed sequence survive
+with probability at most \(m^{-10m}\), zero if two share a batch.
+Thus with probability at least \(1-2^m(6/m^2)^m>0\) every test in
+the layer finishes before \(m\) queries. Fix such a choice.
+Earlier trees remain valid with discarded rows fixed unerased.
+After \(t\) layers the repeated integer divisions give exactly
+\(\lfloor |B|/m^{10t}\rfloor\) survivors in each group \(B\).
 \end{proof}
+
+\section{Separating all levels with one oracle}\label{sec:instantiate}
+
+We apply Lemma~\ref{lem:switch} once per quantifier block. Only the
+first application needs the layers that handle password queries.
 
 \begin{lemma}[Finite disagreement]\label{lem:disagree}
-Let \(h\in\mathbb N\), \(K_0\subseteq 0\{0,1\}^*\), a password assignment \(\sigma_0\), and let
-\((k,e)\) be a candidate with \(k\ge 1\). There are an even \(b>h\),
-an \(m\ge h\), \(K_1\subseteq 0\{0,1\}^*\) and a password assignment \(\sigma_1\) such that
-\begin{enumerate}[label=\textup{(\alph*)}]
-\item \(K_1\cap\{0,1\}^{\le h}=K_0\cap\{0,1\}^{\le h}\), and
-\(\sigma_1(i,x)=\sigma_0(i,x)\) for all instances with
-\(r(i,x)\le h\);
-\item for all \(K\subseteq 0\{0,1\}^*\) and password assignments \(\sigma\) with
-\(K\cap\{0,1\}^{\le m}=K_1\cap\{0,1\}^{\le m}\) and
-\(\sigma=\sigma_1\) on instances of rank at most \(m\), the set
-\(A=A(K,\sigma)\)
-satisfies
-\[
- 0^b\in L_k^A\iff 0^b\notin C_{k,e}^A.
-\]
-\end{enumerate}
+For any \(k\ge1\) and \(e\in\mathbb N\), every commitment through
+\(h\) extends to a finite commitment forcing \(L_k^A\) and
+\(C_{k,e}^A\) to disagree on some \(0^b\) with \(b>h\).
 \end{lemma}
 \begin{proof}
-Choose \(b\), \(n\) and the horizon \(m\) as in
-Section~\ref{sec:instantiate}, write \(B_j=4^jb\) and
-\(A_j=\sum_{i<j}B_i\), and let \(\beta_j=1\) if \(Q_j=\exists\) and
-\(\beta_j=0\) otherwise; so \(\beta_1=1\) and
-\(\beta_{j-1}=1-\beta_j\). For an oracle \(\mathcal O\), \(1\le j\le
-k\) and \(u=x_0\cdots x_{j-1}\in\{0,1\}^{A_j}\) let
-\(\mathrm{val}_j^{\mathcal O}(u)=[Q_jx_j\cdots Q_kx_k\
-0ux_j\cdots x_k\in\mathcal O]\), with \(|x_i|=B_i\). So
-\(0^b\in L_k^{\mathcal O}\) iff \(\mathrm{val}_1^{\mathcal O}(x_0)=1\)
-for all \(x_0\).
+Take \(b>h\) sufficiently large and write
+\[
+  B_j=4^j b,\qquad A_j=\sum_{i<j}B_i,\qquad n=1+\sum_{j=0}^k B_j .
+\]
+On \(0^b\) the target is an alternating tree, with an AND at the
+root, \(2^{B_j}\) children per gate at level \(j\), and distinct
+hierarchy words of length \(n\) at its leaves. Choose \(u=n^c\)
+for a fixed integer \(c\ge1\) large enough to bound both the total
+candidate block length and the running time of its final machine
+on every choice of quantified strings and oracle.
+Extend the commitment through \(n-1\). Through \(u\) leave open
+only the target bits and passwords of ranks in \([n,u]\).
 
-\emph{Invariant \(I_j\), for \(1\le j\le k\).} There are a set
-\(V\subseteq\{0,1\}^{A_j}\) and, for each \(z\in\{0,1\}^V\), an oracle
-\(\mathcal O_z=A(K_z,\sigma_z)\), where \(K_z\subseteq0\{0,1\}^*\)
-differs from \(K_0\) only on words of length \(n\) and the password
-assignment \(\sigma_z\) differs from \(\sigma_0\) only on instances
-of rank in \([n,m]\), such that:
-(i) \(\mathrm{val}_j^{\mathcal O_z}(u)=\beta_j\oplus z_u\) for
-\(u\in V\), and \(=\beta_j\) for \(u\notin V\);
-(ii) every \(w\in\{0,1\}^{A_{j-1}}\) has at least \(2^{B_{j-1}-b/2}\)
-extensions \(wv\in V\) with \(v\in\{0,1\}^{B_{j-1}}\);
-(iii) for all \(y_1,\ldots,y_{j-1}\in\{0,1\}^{p_e(b)}\), the bit
-\([Q_jy_j\cdots Q_ky_k\ F_e^{\mathcal O_z}(0^b,y_1,\ldots,y_k)=1]\) is
-computed from \(z\) by a decision tree of depth at most \(m\).
+\paragraph{The same operation at each level.}
+At levels \(j=k,k-1,\ldots,1\) we remove the bottom layer of the
+current target and the last remaining block of the candidate together.
+At the start of a round each bottom gate has at least \(2^{B_j/2}\)
+independently variable inputs, called live inputs. All other inputs
+are neutral for the gate, meaning \(0\) for OR and \(1\) for AND. Initially every input is live.
 
-\emph{\(I_k\).} In the stage family with \(R=\Gamma_{\mathrm{row}}\),
-Lemma~\ref{lem:survival}(a) with \(s_a=2^{B_k}\) gives the hypothesis
-of Lemma~\ref{lem:ranks}. Its final rows \(R_c\) form an
-\(m^{-60c}\)-sample of \(\Gamma_{\mathrm{row}}\), so
-Lemma~\ref{lem:survival}(b) with \(C=60c\) applies. For large \(b\)
-both succeed with positive probability; fix such \(X\) and \(R_c\),
-and let \(V=\{u\mid\rho_u\in R_c\}\) and
-\(\mathcal O_z=A(X,\{\rho_u\mid z_u=1\})\). Then (i) holds by
-Definition~\ref{def:stage}, since an unerased row contains one
-decisive bit \(\beta_k\) and an erased row none; (ii) is
-Lemma~\ref{lem:survival}(b), and (iii) is Lemma~\ref{lem:ranks}, as
-the bit in (iii) is \(G_{\bar y}(X,D)\).
+For each bottom gate \(a\), take \(\Omega(a)\) to be its set of
+live inputs. The row query \((a,y)\in A_{X,D}\) says that input
+\(y=X(a)\) is marked and its mark has not been erased. In an
+OR row set the marked input to \(1\) and the others to \(0\).
+In an AND row reverse the bits. Erasing the mark leaves only neutral inputs.
+\[
+\begin{array}{c|cc|c}
+  \text{bottom gate}&\text{unerased output}&\text{erased output}&\text{parent}\\\hline
+  \mathrm{OR}&1&0&\mathrm{AND}\\
+  \mathrm{AND}&0&1&\mathrm{OR}
+\end{array}
+\]
+An unerased row is neutral for its parent. Each row retained for
+possible erasure gives the parent one independent live input.
+Reading a live input of the current gate asks one row query, possibly
+with the answer complemented.
 
-\emph{From \(I_j\) to \(I_{j-1}\), for \(j\ge2\).} Use the finite
-model with \(\Gamma_{\mathrm{pw}}=\varnothing\), rows
-\(w\in R=\{0,1\}^{A_{j-1}}\) and alphabets
-\(\Sigma_w=\{v\in\{0,1\}^{B_{j-1}}\mid wv\in V\}\). For a new hidden
-array \(X\in\prod_w\Sigma_w\) and \(D\subseteq R\), let
-\(z=z(X,D)\in\{0,1\}^V\) with \(z_{wv}=[(w,v)\text{ present at
-}(X,D)]\). By (i),
-\(\mathrm{val}_{j-1}^{\mathcal O_z}(w)=\beta_{j-1}\oplus[w\in D]\): if \(w\notin D\), exactly one child \(wv\) has
-\(z_{wv}=1\) and hence value \(1-\beta_j=\beta_{j-1}\), which decides
-\(Q_{j-1}\); if \(w\in D\), all children have value \(\beta_j\).
-Fix \(y_1,\ldots,y_{j-2}\in\{0,1\}^{p_e(b)}\), and let \(t_{y}\) be the tree of (iii) for
-\((y_1,\ldots,y_{j-2},y)\). If \(Q_{j-1}=\exists\), let \(G(X,D)=[\exists
-y\ t_y(z)=1]\); otherwise let \(G(X,D)=[\exists y\ t_y(z)=0]\), to
-which we apply Lemma~\ref{lem:switch}, complementing the leaves of the
-resulting tree. Each path of
-\(t_y\) to the relevant leaf gives a term, with \((w,v)\) positive if
-the path reads \(z_{wv}=1\) and negative otherwise; it is satisfied at
-\((X,D)\) iff \(z(X,D)\) follows the path. Property~(1) holds since
-\(z\) does not depend on \(X_w\) for \(w\in D\). For property~(2) at
-\(T\), drop the terms with a positive pair in a row of \(T\) and the
-negative pairs in rows of \(T\); as such pairs are absent at
-\((X,D)\) for \(D\supseteq T\), this gives (2a). If a remaining term
-is active without hits at \(X\), then all its pairs, positive ones in
-enabled rows outside \(T\), are as required at \((X,T)\), so
-\(G(X,T)=1\); this gives (2b). The widths are at most \(m\le m^2\),
-\(|R|\le2^m\) as \(A_{j-1}<n\le m\), there are at most \(2^m\) tests,
-the enablement hypothesis holds trivially, and \(\lambda\le m^{-10}\)
-by (ii) and Lemma~\ref{lem:survival}(a) for \(j-1\ge1\). So
-Lemma~\ref{lem:switch} and Lemma~\ref{lem:survival}(b) with \(C=60\)
-(for level \(j-1\)) succeed together with positive probability for
-large \(b\). Fix such \(X\) and
-\(R'\). For \(z'\in\{0,1\}^{R'}\) let \(D=\{w\mid z'_w=1\}\) and
-\(\mathcal O'_{z'}=\mathcal O_{z(X,D)}\). Then (i) was shown, (ii) is
-Lemma~\ref{lem:survival}(b), and (iii) is the conclusion of
-Lemma~\ref{lem:switch}; this is \(I_{j-1}\) with \(V=R'\).
+Group the rows by parent. For any polynomial parameter \(m\ge u\)
+and constant number \(t\) of layers, the sum of reciprocal row sizes and the number
+retained per parent in Lemma~\ref{lem:switch} satisfy
+\[
+ \sum_{\text{rows }a}|\Omega(a)|^{-1}
+ \le 2^{A_j-B_j/2}\le 2^{-B_j/6},
+ \qquad
+ \left\lfloor\frac{2^{B_{j-1}}}{m^{10t}}\right\rfloor
+ \ge 2^{B_{j-1}/2}
+\]
+for large \(b\), since \(A_j\le B_j/3\). Hence the live input
+bound propagates to the next level.
 
-\emph{Conclusion.} By \(I_1\), (i) and \(\beta_1=1\),
-\(0^b\in L_k^{\mathcal O_z}\) iff \(z=0\), and by (iii)
-\(0^b\in C_{k,e}^{\mathcal O_z}\) iff \(t(z)=1\) for a tree \(t\) of
-depth at most \(m\). By (ii), \(|V|\ge2^{b/2}>m\) for large \(b\). If
-\(t(0)=0\), take \(z=0\). Otherwise take the \(z\) with \(z_u=1\) for
-one \(u\in V\) not read by \(t\) on input \(0\) and \(z_{u'}=0\)
-otherwise; then \(t(z)=1\) and \(0^b\notin L_k^{\mathcal O_z}\).
+\paragraph{The innermost block.}
+Fix the outer blocks. If \(Q_k=\exists\), test for a value
+of \(y_k\) making the machine accept. If \(Q_k=\forall\), test for
+one making it reject. In the latter case we complement
+the output of the resulting decision tree. These tests have width
+at most \(u\), since each path makes at most \(u\) queries.
 
-Let \(K_1=K_z\) and \(\sigma_1=\sigma_z\) for this \(z\). As \(n>b>h\),
-(a) holds, and \(m\ge n>h\). Deciding
-\(0^b\in L_k^A\) queries words of length \(n\), and deciding
-\(0^b\in C_{k,e}^A\) queries words of length at most \(m\). By
-Lemma~\ref{lem:coding} with \(m\) in place of \(h\), every \(K\) and
-\(\sigma\) as in (b) give the same answers, which proves (b).
+Use each open instance \(g=(i,x)\) as a test address with
+\(\Omega(g)=\{0,1\}^{3r(i,x)^2}\). Its test asks whether \(M_i^A\)
+accepts \(x\), again an OR of paths of width at most \(u\).
+Set \(\sigma(i,x)=X(g)\). Then a request \(1\langle i,x,s\rangle\)
+to \(A\) asks exactly whether \((g,s)\in A_{X,D}\). All other
+queries through length \(u\) are row queries up to polarity, or
+constants. In particular, instances of rank below \(n\) see only
+committed words.
+
+Group open instances by rank, with layer \(\ell+1\) covering
+\(n^{2^\ell}\le r<n^{2^{\ell+1}}\) for \(\ell\ge0\). A computation
+of rank \(r\) can query a request of rank \(s\) only if \(3s^2<r\),
+so it looks only into earlier layers. Since \(u=n^c\), including
+the final candidate tests gives just \(t=O_c(1)\) layers.
+
+Take \(m=(2u)^{t+1}\) in all rounds, so \(u+\cdots+u^t\le m\).
+There are at most \(2^u\) rows and \(2^u\) candidate tests.
+At rank \(r\), each \(i<r\) fixes at most one input length, bounded by
+\(r-i-1\), giving at most \(\sum_{i<r}2^{r-i-1}<2^r\) instances.
+Thus there are fewer than \(2^m\) rows and tests in total, and
+\(\sum_a|\Omega(a)|^{-1}\le 2^{-B_k/6}+\sum_{r=n}^u 2^{r-3r^2}\le m^{-6}\).
+Lemma~\ref{lem:switch} fixes the passwords and marked columns and
+gives a depth-\(m\) tree for each candidate test on the retained
+erasure bits, equivalently on the new live inputs.
+
+\paragraph{All later rounds.}
+The next block quantifies over trees of depth at most \(m\).
+Again take the OR of paths to the desired output for each outer
+assignment, complementing for a universal block. As the trees read
+only live inputs, Lemma~\ref{lem:switch} applies with \(t=1\)
+and \(w=m\). We recover the same depth bound. Each new erasure
+assignment sets the previous live inputs, hence still specifies
+actual oracle data.
+
+\paragraph{The last unread input.}
+After \(k\) rounds the target is an AND of at least \(2^{b/2}>m\)
+live inputs and the candidate is one tree of depth at most \(m\).
+On all ones the tree either errs or accepts. In the latter case
+change one unread input to zero. The tree still accepts and the
+target rejects. Commit the resulting data through \(u\).
+Lemma~\ref{lem:coding} preserves the disagreement since neither
+computation queries a longer word.
 \end{proof}
 
-\section{One oracle for every level}
-
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Enumerate all candidates \((k_s,e_s)\), \(s\ge1\), with \(k_s\ge1\).
-Starting from \(h_0=0\), \(K^0=\varnothing\) and any \(\sigma^0\),
-stage \(s\) applies Lemma~\ref{lem:disagree} to \(h_{s-1}\),
-\(K^{s-1}\), \(\sigma^{s-1}\) and \((k_s,e_s)\), and lets \(h_s=m_s\),
-\(K^s=K_1\) and \(\sigma^s=\sigma_1\). As \(h_s>b_s>h_{s-1}\), by (a)
-the \(K^s\) and \(\sigma^s\) converge to some \(K\) and \(\sigma\)
-that agree with \(K^s\) through length \(h_s\) and with \(\sigma^s\)
-through rank \(h_s\). Let \(A=A(K,\sigma)\). By (b),
-\(0^{b_s}\in L_{k_s}^A\iff0^{b_s}\notin C_{k_s,e_s}^A\) for all \(s\),
-so \(L_k^A\in\Pi_{k+1}^{\mathsf P,A}\setminus\Sigma_k^{\mathsf P,A}\)
-for \(k\ge1\); and \(\Sigma_0^{\mathsf P,A}\subseteq\Sigma_1^{\mathsf
-P,A}\). Finally \(\UP^A=\NP^A\) by Lemma~\ref{lem:coding}.
+Starting with the empty commitment, apply Lemma~\ref{lem:disagree}
+once to each pair \((k,e)\) with \(k\ge1\). The commitment lengths strictly
+increase, so their union fixes \(K,\sigma\). By Lemma~\ref{lem:coding}
+the resulting oracle \(A\) has \(\UP^A=\NP^A\). Every disagreement
+persists, giving
+\(L_k^A\in\Pi_{k+1}^{\mathsf P,A}\setminus\Sigma_k^{\mathsf P,A}\)
+for each \(k\ge1\). Level zero is contained in level one.
 \end{proof}
 
 \section{Exact collapse levels}\label{sec:finite}
 
-Let \(\mathsf{PSPACE}^A\) be the class of languages decided by
-deterministic polynomial-space oracle machines whose query tape counts
-towards the space bound.
-
 \begin{remark}\label{rem:finite}
-We expect that for each \(r\ge0\) there is an oracle \(A\) with
-\(\UP^A=\NP^A\) and \(\PH^A=\Sigma_r^{\mathsf P,A}=\mathsf{PSPACE}^A\),
-and with \(\Sigma_{r-1}^{\mathsf P,A}\ne\Sigma_r^{\mathsf P,A}\) if
-\(r\ge1\). For \(r=0\) a \(\mathsf{PSPACE}\)-complete oracle suffices.
-For \(r\ge1\) one would combine our construction with
-Ko's~\cite{Ko}. The oracle encodes each answer of a
-\(\mathsf{PSPACE}^A\)-complete set at \(u\) as the value of a depth-\(r\)
-alternating tree on words longer than \(u\), which puts the set in
-\(\Sigma_r^{\mathsf P,A}\), and the target \(L_{r-1}^A\) is separated
-from \(\Sigma_{r-1}^{\mathsf P,A}\) as in Lemma~\ref{lem:disagree}.
-That lemma must then treat the target and all trees on lengths in
-\([n,m]\) at once. Definition~\ref{def:stage} needs a set of trees,
-each with its own block lengths and polarity. The number of rows
-exceeds \(2^m\), so Lemma~\ref{lem:switch} needs a larger parameter.
-Finally each tree needs an input not read by the candidate's decision
-tree, so that its value can be chosen afterwards in increasing order of
-\(|u|\). We have not written out these changes and do not claim the
-statement as a theorem.
+We expect that for each \(r\ge0\) one can also arrange
+\(\UP^A=\NP^A\) and
+\(\PH^A=\Sigma_r^{\mathsf P,A}=\mathsf{PSPACE}^A\), with
+\(\Sigma_{r-1}^{\mathsf P,A}\ne\Sigma_r^{\mathsf P,A}\) for \(r\ge1\).
+Here the query tape counts toward the space bound. A
+\(\mathsf{PSPACE}\)-complete oracle suffices for \(r=0\).
+
+For positive \(r\), Ko's idea~\cite{Ko} is to store each bounded-space
+acceptance answer in a separate alternating tree of depth \(r\)
+whose cells lie beyond the query bound. One would apply the row
+operation of Lemma~\ref{lem:disagree} to the target and all these
+trees simultaneously, grouping rows by parent in each tree.
+Each root needs one unread input so that its answer can be set
+afterwards, in increasing order of query bound. This requires
+choosing the tree widths and the parameter \(m\) for the combined
+row count and reciprocal sum. We leave this extension unproved.
 \end{remark}
 
 \small
 \begin{thebibliography}{DKvMW13}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 \bibitem[BBS86]{BBS} J. L. Balc{\'a}zar, R. V. Book and U. Sch{\"o}ning.
 The polynomial-time hierarchy and sparse oracles.
 \emph{J. ACM} 33(3), 603--617, 1986.
@@ -1218,10 +768,6 @@ The polynomial-time hierarchy and sparse oracles.
 \bibitem[BFK\textsuperscript{+}10]{BFKRV} H. Buhrman, L. Fortnow, M. Kouck{\'y}, J. D. Rogers and N. Vereshchagin.
 \href{https://doi.org/10.1007/s00224-008-9160-8}{Does the polynomial hierarchy collapse if onto functions are invertible?}
 \emph{Theory Comput. Syst.} 46(1), 143--156, 2010.
-
-\bibitem[vdBK85]{BK} J. van den Berg and H. Kesten.
-\href{https://doi.org/10.2307/3213860}{Inequalities with applications to percolation and reliability}.
-\emph{J. Appl. Probab.} 22(3), 556--569, 1985.
 
 \bibitem[CSL26]{CSLib} CSLib Frontier.
 Lean library of formalized results in computer science.
