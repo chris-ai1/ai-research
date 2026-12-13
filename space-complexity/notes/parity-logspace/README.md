@@ -37,6 +37,10 @@ The explicit bit savings for W = T = n still have order log² n.
 
 ## Reading guide
 
+- [Weak row prediction](weak-rows.md) reduces the required agreement
+  to an inverse-logarithmic advantage over guessing. [Row probes](row-probes.md)
+  gives a uniform baseline and a cubic worst-case query lower bound
+  for deterministic candidate bits at the target advantage.
 - [Noisy row lists](noisy-rows.md) reduces near-logarithmic space
   simulation to producing a polynomial list of approximate product
   rows in logspace. The uniform predictor is open.

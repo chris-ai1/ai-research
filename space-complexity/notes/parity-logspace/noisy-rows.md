@@ -4,6 +4,9 @@ Research argument, December 2026. Unrefereed. This is a worst-case
 reduction. I do not have the predictor required by the hypothesis.
 No experiments or Lean verification. All logs are binary.
 
+[Weak row prediction](weak-rows.md) relaxes the agreement requirement
+below to any constant advantage over half and handles vanishing advantages.
+
 ## The prediction problem
 
 Take any product of at most N binary matrices of common dimension at

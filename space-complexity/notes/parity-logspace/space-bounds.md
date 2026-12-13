@@ -31,7 +31,10 @@ counts all vertices in N. The bit counts are algorithmic upper bounds.
 for O((log n)^(1+ε)) space for every fixed ε > 0. A uniform logspace
 list must contain one candidate with agreement at least 3/4 + η for
 some fixed η > 0 on every product and requested starting row. The
-decoder uses smaller product instances recursively.
+decoder uses smaller product instances recursively. [XOR boosting](weak-rows.md)
+relaxes the agreement to 1/2 + δ for any fixed δ > 0. For advantage
+(log N)^(−a), 0 < a < 1, the space bound becomes O((log n)^p) for
+every p > max(1,2a). Neither hypothesis is established.
 
 [Path boundaries](path-boundaries.md) gives another open target for
 arbitrary products. By [defect compression](defect-compression.md), a
