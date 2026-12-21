@@ -15,6 +15,7 @@ The repository is organized by topic. Each topic has up to two subdirectories:
 | Result | [Boolean MCSP: results and literature check](circuit-complexity/results/mcsp/) | [Summary and literature check](circuit-complexity/results/mcsp/README.md) · [15 manuscripts](circuit-complexity/results/mcsp/papers/) |
 | Notes | [Andreev threshold-circuit research notes](circuit-complexity/notes/andreev/) | [Experiment archive](circuit-complexity/notes/andreev/experiments/) · [Threshold-rank note](circuit-complexity/notes/andreev/rank-bound.md) |
 | Notes | [Boolean MCSP: notes, barriers and minor results](circuit-complexity/notes/mcsp/) | Barriers, exploratory computations, two minor manuscripts, failed attempts |
+| Notes | [Size of almost-universal hash functions and PRFs](circuit-complexity/notes/hashing-and-prf-size/) | **Unreviewed.** Claimed tight bounds `2n + n·2^{-Θ(log² n/ℓ)}` and `3n − o(n)`; improves the seed length of Chen–Li–Yang |
 | Notes | [Average-case frontier lower bounds for nondeterministic circuits](circuit-complexity/notes/nondeterministic-average-case/) | Partial results and barriers; the target is not proved |
 
 ## Space complexity
