@@ -1,0 +1,963 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Between Fortnow's Undecidability Theorem and the Goldbach Circuit}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Np}{\mathbb{N}^{+}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\MC}{\mathrm{MC}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\Pow}{\mathrm{Pow}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\M}{\mathbb{M}}
+\newcommand{\co}{\overline{\phantom{a}}}
+\newcommand{\ops}{\cup,\cap,\co,+,\times}
+\setlist{itemsep=1pt,topsep=3pt}
+
+\title{Between Fortnow's Undecidability Theorem and the Goldbach Circuit:\\[3pt]
+\large Circuits over Sets of Natural Numbers with Few Arithmetic Gates}
+\author{}
+\date{Research draft, December 2026\thanks{This manuscript was drafted with AI
+assistance. Its proofs have not been independently refereed.}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+McKenzie and Wagner asked whether membership is decidable for circuits over
+sets of natural numbers with union, intersection, complement, addition and
+multiplication. Fortnow has recently shown that it is not. Goldbach's
+conjecture, on the other hand, asks whether one fixed set, computed with a
+single multiplication and a single addition besides dilations and
+translations, contains the progression $4+2\N$. We study circuits of this size
+from both directions. We construct a decidable set $S$, computed with two such
+multiplications and one such addition, for which deciding $h\N\subseteq S$ is
+$\Pi_1$-complete. Consequently, membership of $0$ is undecidable for one fixed
+formula in which a single input gate varies, and the general membership
+problem is Turing equivalent to the halting problem. One multiplication
+suffices if the circuit may read the additional input
+$\{2^{2^r}+2:r\in\Lambda\}$. The index set $\Lambda$ can be chosen so that
+this input meets every arithmetic progression in very few points and so that,
+without essential multiplications, coverage is decidable. The case of one
+multiplication, one addition and no additional input, which contains the
+Goldbach circuit, remains open.
+\end{abstract}
+
+\section{Introduction}
+
+\paragraph{Circuits over sets of natural numbers.}
+McKenzie and Wagner~\cite{MW} studied circuits whose input gates carry
+natural numbers and whose inner gates compute union, intersection,
+complement, and the elementwise sum $A+B=\{a+b:a\in A,b\in B\}$ and product
+$A\times B=\{ab:a\in A,b\in B\}$ of sets. They determined the complexity of
+the membership problem $\MC(\mathcal O)$ for almost all
+$\mathcal O\subseteq\{\ops\}$, but for the full set of operations even
+decidability remained open. Fortnow~\cite{F} has recently shown that
+$\MC(\ops)$ is undecidable. His manuscript has not yet been refereed, and his
+reduction from Diophantine equations already produces formulas.
+
+\paragraph{The Goldbach circuit.}
+With $A=\{2,3,\ldots\}$ the set of primes is $\mathbb P=A\cap\overline{A\times A}$,
+and Goldbach's conjecture states that $4+2\N\subseteq\mathbb P+\mathbb P$.
+This inclusion is a single instance of $\MC(\ops)$~\cite{MW,GHRTW}. Apart from
+Boolean operations, ultimately periodic sets and dilations, its circuit uses
+one multiplication and one addition. The circuits in Fortnow's reduction are
+much larger, and his theorem says nothing about circuits of this size. We ask
+how far the circuits can be restricted before undecidability is lost, and,
+from the other direction, how much of the Goldbach circuit a decidable class
+can accommodate.
+
+\paragraph{Coverage and essential gates.}
+To make these questions precise, we fix a set $S$ computed by a circuit and
+ask which progressions $h\N$ it contains. Goldbach's conjecture is a
+statement of this form. We count only the \emph{essential} arithmetic gates,
+that is, sums and products in which neither operand is an input number.
+Dilations $n\times B$ and translations $B+n$ are free.
+
+\paragraph{Results.}
+Theorem~\ref{thm:main} gives a decidable set $S$, computed with two essential
+multiplications and one essential addition, for which the set of all $h$ with
+$h\N\subseteq S$ is $\Pi_1$-complete. Unfolding the circuit yields a fixed
+formula with one varying input gate for which membership of $0$ is
+$\Sigma_1$-complete (Corollary~\ref{cor:formula}). Combined with the upper
+bound of Glaßer et al.~\cite{GHRTW}, this shows that $\MC(\ops)$ is Turing
+equivalent to the halting problem (Corollary~\ref{cor:degree}). One of the two
+multiplications can be removed if the circuit may read the set
+$F_\Lambda=\{2^{2^r}+2:r\in\Lambda\}$ as an additional input
+(Theorem~\ref{thm:one}). For suitable $\Lambda$ this set is very sparse, and
+coverage is decidable for circuits that read $F_\Lambda$ but use no essential
+multiplication. The Goldbach circuit has one essential multiplication, one
+essential addition and no additional input, so it falls between these
+results (Table~\ref{tab:frontier}).
+
+\paragraph{Related work.}
+Integer expressions go back to Stockmeyer and Meyer~\cite{SM}, and circuits
+over sets of natural numbers to Wagner~\cite{Wag}. Yang~\cite{Yang} proved that
+$\MC(\cup,+,\times)$ is PSPACE-complete, and McKenzie and Wagner~\cite{MW}
+classified $\MC(\mathcal O)$ for most $\mathcal O$. Breunig~\cite{Bre} and
+Travers~\cite{Tra} considered the variants over $\Np$ and over $\mathbb Z$.
+Glaßer, Herr, Reitwießner, Travers and Waldherr~\cite{GHRTW} studied
+equivalence problems. They express Goldbach's conjecture and several of its
+variants as equivalence instances, show that equivalence and membership for
+$\{\ops\}$-circuits are equivalent, and prove that $\MC(\ops)$ is Turing
+reducible to the halting problem $K$. As $\MC(\ops)$ is many-one equivalent to
+its complement, they note that it is either decidable or not recursively
+enumerable. Any $\Sigma_1$-hardness proof, Fortnow's or ours, therefore
+determines its degree (Corollary~\ref{cor:degree}). Glaßer, Reitwießner,
+Travers and Waldherr~\cite{GRTW} studied satisfiability, where some input
+gates are left unassigned and are existentially quantified. Satisfiability is
+undecidable already for $\{\cap,+,\times\}$-circuits by a reduction from
+Diophantine equations, and the case $\{\cup,\cap,\co,\times\}$ is open. In
+Corollary~\ref{cor:formula} the varying input is given, not quantified, so the
+search for a witness has to be carried out by the circuit itself. Barth et
+al.~\cite{B} classified the emptiness problems, and Dose~\cite{Dose} proved
+that the balance problem is undecidable for $\{\co,\times\}$-circuits, which
+have a single arithmetic operation. Sacher~\cite{Sac} added integer division,
+and Düntsch and Pratt-Hartmann~\cite{DPH} studied such circuits as elements of
+complex algebras. If recursion is allowed, addition alone is enough for
+universality: Je\.z and Okhotin~\cite{JO} showed that systems of equations over
+sets of natural numbers with union and addition represent all recursive sets.
+Without recursion, circuits with $\cup$, $\cap$, $\co$ and $+$ define only
+Presburger-definable sets. Theorem~\ref{thm:one}(b) extends this
+decidability, via Büchi's theorem, to circuits with one additional input that
+is not Presburger-definable.
+
+\section{Preliminaries}
+
+\paragraph{Notation.}
+Let $\N=\{0,1,2,\ldots\}$ and $\Np=\N\setminus\{0\}$. For $B\subseteq\N$ we
+write $\overline B=\N\setminus B$, $nB=\{n\}\times B$ and $B+n=B+\{n\}$. For a
+prime $q$, $\nu_q(n)$ is the exponent of $q$ in $n$, and $q^k\,\|\,n$ means
+$\nu_q(n)=k$. We write $\ord_q(2)$ for the order of $2$ modulo $q$.
+
+\paragraph{Circuits.}
+We follow~\cite{MW,B}.
+
+\begin{definition}[Circuits over sets of natural numbers]\label{def:circuit}
+Let $\mathcal O\subseteq\{\ops\}$. An \emph{$\mathcal O$-circuit} $C$ is a
+finite directed acyclic graph, possibly with parallel edges, whose nodes are
+called \emph{gates}, together with a designated \emph{output gate} $g_C$.
+Gates of indegree $0$ are \emph{input gates}, and each of them carries a
+natural number. Every other gate is an \emph{inner gate} and is labelled by an
+operation from $\mathcal O$; gates labelled $\co$ have indegree $1$, and gates
+labelled $\cup$, $\cap$, $+$ or $\times$ have indegree $2$. Each gate $g$
+computes a set $I(g)\subseteq\N$, defined inductively:
+\begin{itemize}
+\item if $g$ is an input gate carrying $n$, then $I(g)=\{n\}$;
+\item if $g$ is labelled $\co$ with predecessor $g_1$, then
+$I(g)=\overline{I(g_1)}$;
+\item if $g$ is labelled $\cup$, $\cap$, $+$ or $\times$ with predecessors $g_1$
+and $g_2$, then $I(g)$ is, respectively,
+\begin{gather*}
+I(g_1)\cup I(g_2),\qquad I(g_1)\cap I(g_2),\\
+I(g_1)+I(g_2)=\{x+y:x\in I(g_1),\,y\in I(g_2)\},\\
+I(g_1)\times I(g_2)=\{xy:x\in I(g_1),\,y\in I(g_2)\}.
+\end{gather*}
+\end{itemize}
+The circuit computes $I(C)=I(g_C)$. A \emph{formula} is a circuit in which
+every gate has outdegree at most $1$. The membership problem $\MC(\mathcal O)$
+asks, given an $\mathcal O$-circuit $C$ and $b\in\N$, whether $b\in I(C)$.
+\end{definition}
+
+If both predecessors of a $+$ or $\times$ gate are the same gate $g_1$, the gate
+computes $I(g_1)+I(g_1)$ or $I(g_1)\times I(g_1)$; this is why parallel edges
+are allowed. Theorem~\ref{thm:one} departs from Definition~\ref{def:circuit}
+by allowing one input gate $g$ with $I(g)=F_\Lambda$, a fixed decidable set.
+
+\paragraph{Periodic sets.}
+A set $B\subseteq\N$ is \emph{ultimately periodic} (UP) if there are $n_0$ and
+$\pi\ge1$ with $n\in B\Leftrightarrow n+\pi\in B$ for all $n\ge n_0$.
+
+\paragraph{Coverage.}
+
+\begin{definition}\label{def:coverage}
+For $S\subseteq\N$, the \emph{coverage} of $S$ is
+\[
+ \Cov(S)=\{h\in\Np: h\N\subseteq S\}.
+\]
+A term of $h\N$ outside $S$ is a \emph{miss}. A $+$ or $\times$ gate is
+\emph{essential} if neither of its predecessors is an input gate carrying a
+number.
+\end{definition}
+
+If $S$ is decidable, then $\Cov(S)\in\Pi_1$. Every inessential arithmetic gate
+computes a dilation $n\times B$ or a translation $B+n$, and ultimately
+periodic sets need no essential gates (Lemma~\ref{lem:free}). Binary Goldbach
+states that $2\in\Cov\bigl((\mathbb P+\mathbb P)\cup\{0,2\}\cup(2\N+1)\bigr)$,
+and the circuit for this set has one essential multiplication and one
+essential addition.
+
+\section{Main results}\label{sec:results}
+
+In all statements of this section the circuit is fixed and only the
+progression varies.
+
+\paragraph{Two multiplications.}
+
+\begin{theorem}\label{thm:main}
+There is a decidable set $S\subseteq\N$, computed by a circuit with two
+essential multiplication gates and one essential addition gate, such that
+$\Cov(S)$ is $\Pi_1$-complete. More precisely, there are a $\Sigma_1$-complete
+set $E$ and a constant $e_0$ such that for all $e\ge e_0$
+\[
+ h_e\N\not\subseteq S \iff e\in E, \qquad\text{where }
+ h_e=2^{2^{2^{e+1}}+1}+1 .
+\]
+\end{theorem}
+
+\paragraph{Consequences for membership.}
+Unfolding the circuit for $S$ into a formula gives a version of Fortnow's
+theorem in which only one input varies and the queried number is $0$. The
+unfolding duplicates gates, so the number of essential gates is not
+preserved.
+
+\begin{corollary}\label{cor:formula}
+There is a $\{\ops\}$-formula $C(h)$ in which one input gate carries $h$ and all
+other input gates carry fixed numbers, such that
+$\{h\in\Np:0\in I(C(h))\}$ is $\Sigma_1$-complete. The problem that asks,
+given a Boolean formula $\beta$ and $h_1,\ldots,h_k$, whether $0\in
+I(\beta(C(h_1),\ldots,C(h_k)))$, is many-one complete for the class of sets
+truth-table reducible to the halting problem.
+\end{corollary}
+
+With the upper bound of Glaßer et al.~\cite{GHRTW}, we obtain the degree of the
+general membership problem.
+
+\begin{corollary}\label{cor:degree}
+$\MC(\ops)$ is Turing equivalent to the halting problem $K$, and it lies
+neither in $\Sigma_1$ nor in $\Pi_1$.
+\end{corollary}
+
+\begin{proof}
+By~\cite{GHRTW}, $\MC(\ops)$ is Turing reducible to $K$. By
+Corollary~\ref{cor:formula}, $K$ many-one reduces to $\MC(\ops)$ via
+$h\mapsto(C(h),0)$. Adding a complement gate at the output many-one reduces
+$\MC(\ops)$ to its complement, so $\overline K$ many-one reduces to
+$\MC(\ops)$ as well. Hence $\MC(\ops)$ is $\Sigma_1$-hard and $\Pi_1$-hard,
+and so lies in neither class.
+\end{proof}
+
+\paragraph{One multiplication and an additional input.}
+In Theorem~\ref{thm:main}, the first essential multiplication produces the double powers
+$P_j=2^{2^j}$, together with the powers of two and one divisor mask. The
+second tests divisibility by numbers $P_r+2$. If such numbers are supplied
+as an input, one essential multiplication suffices. Let $T=200$, and call
+$\Lambda\subseteq\{r\in\N:r>T+5\}$ \emph{rich} if it is decidable and contains
+arbitrarily large primes in every reduced residue class modulo every
+positive integer. Put $F_\Lambda=\{P_r+2:r\in\Lambda\}$.
+
+\begin{theorem}\label{thm:one}
+For every rich $\Lambda$ there is a decidable set $S_\Lambda$, computed by a
+circuit with one essential multiplication gate, one essential addition gate,
+and one additional input gate carrying $F_\Lambda$, such that $\Cov(S_\Lambda)$
+is $\Pi_1$-complete. Moreover, for every computable, nondecreasing and
+unbounded $f:\N\to\N$ there is a rich $\Lambda$ such that
+\begin{enumerate}[label=(\alph*)]
+\item every arithmetic progression with $k$ terms contains at most $2+f(k)$
+elements of $F_\Lambda$, and
+\item given $a,h\in\N$ and a circuit $C$ with input $F_\Lambda$ and no
+essential multiplication gate, it is decidable whether $a+h\N\subseteq I(C)$.
+\end{enumerate}
+Property~(b) also holds for the rich set $\Lambda=\{r:r>T+5\}$.
+\end{theorem}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Ess.\ $\times$ & Ess.\ $+$ & Inputs & Coverage\\
+\midrule
+$0$ & any & numbers, $F_\Lambda$ & decidable, uniformly, for suitable $\Lambda$ (Thm.~\ref{thm:one}(b))\\
+$1$ & $1$ & numbers, $F_\Lambda$ & $\Pi_1$-complete for some fixed set (Thm.~\ref{thm:one})\\
+$1$ & $1$ & numbers & open; a uniform algorithm would settle Goldbach\\
+$2$ & $1$ & numbers & $\Pi_1$-complete for some fixed set (Thm.~\ref{thm:main})\\
+\bottomrule
+\end{tabular}
+\caption{Coverage for circuits by number of essential gates. Boolean gates,
+dilations and translations are unrestricted.}
+\label{tab:frontier}
+\end{table}
+
+\paragraph{The open case.}
+Table~\ref{tab:frontier} collects the results. For the row that contains the
+Goldbach circuit we do not know whether some fixed set has undecidable
+coverage, nor whether coverage is decidable uniformly; an algorithm of the
+second kind would decide Goldbach's conjecture. An undecidability proof for
+this row has to do without the second essential multiplication of
+Theorem~\ref{thm:main} or without the additional input of
+Theorem~\ref{thm:one}. A decidability proof has to extend
+Theorem~\ref{thm:one}(b) to one essential multiplication.
+
+\paragraph{Outline of the proofs.}
+The misses are an affine image of numbers $N=2^z+2P_u$. A split
+$N=P_t+y$ selects an address $v$, and cell $i$ of a computation at time $h$
+is stored at address $2^i3^{H+1-h}s$, so halving moves left and division by
+three advances time. The labels at $v$, $v/2$, $v/3$ and $2v/3$ are read from
+$y$ alone through divisors of $y+P_a$; these are common divisors of $N$ and
+$P_t-P_a$, so the labels depend only on $N$ and $v$ (Lemma~\ref{lem:readout}).
+The step $h_e$ forces $N$ to encode the input $e$ (Lemma~\ref{lem:step}).
+Section~\ref{sec:tools} contains the gadgets that save essential gates.
+Section~\ref{sec:machine} explains how a computation is checked locally, and
+Section~\ref{sec:misses} relates misses to accepting computations. The
+circuits are assembled in Section~\ref{sec:circuits}. Section~\ref{sec:sparse}
+treats sparse inputs and the decidable side, and Section~\ref{sec:open}
+returns to the Goldbach circuit.
+
+\section{Building blocks}\label{sec:tools}
+
+\paragraph{Available sets.}
+In a circuit under construction, $X\subseteq\N$ is \emph{available with
+scale $D\ge1$ and offset $\theta\ge0$} if some gate computes
+$DX+\theta=\{Dx+\theta:x\in X\}$, and \emph{purely available} if moreover
+$\theta=0$.
+
+\begin{lemma}[Free operations]\label{lem:free}
+The following hold if only inessential arithmetic gates are added.
+\begin{enumerate}[label=(\alph*)]
+\item Every UP set is purely available with scale $1$.
+\item If $X$ and $Y$ are available with scales $D_X$ and $D_Y$, there are
+$\theta$ such that $X\cup Y$, $X\cap Y$ and $\overline X$ are available with
+scale $D_XD_Y$ and offset $\theta$. If $X$ and $Y$ are purely
+available, so are the results.
+\item If $X$ is available with scale $D$, $a\ge1$ and $b\in\mathbb Z$, then
+$\{w\in\N:aw+b\in X\}$ is available with scale $aD$. If $X$ is purely
+available with scale $D$ and $b\ge0$, then $aX+b$ is purely available with
+scale $D$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\N=\overline{\{0\}\cap\{1\}}$, and a UP set is a finite union of
+singletons and sets $b+\pi\N$. (b) Dilate $D_XX+\theta_X$ by $D_Y$ and $D_YY+\theta_Y$ by $D_X$, and translate
+the one with the smaller offset forward. For the complement use
+$D\overline X+\theta=(D\N+\theta)\cap\overline{DX+\theta}$.
+(c) Translating forward, we may assume $\theta+Db\ge0$. Then
+$(DX+\theta)\cap(aD\N+\theta+Db)$ consists of the numbers $aDw+\theta+Db$
+with $w\in\N$ and $aw+b\in X$. The second claim follows from
+$D(aX+b)=a(DX)+Db$.
+\end{proof}
+
+\paragraph{Divisor tests.}
+Let $V=\{w\in\Np:7\nmid w\}$. For $X\subseteq V$ and $n\in V$, we have
+$n\in X\times V$ if and only if $n$ has a divisor in $X$, since every divisor
+of $n$ lies in $V$.
+
+\begin{lemma}[One multiplication]\label{lem:product}
+Let $X_0,\ldots,X_k\subseteq V$ be purely available with a common scale $D$.
+One essential multiplication gate makes all $X_i\times V$ purely available with
+scale $7^kD$.
+\end{lemma}
+
+\begin{proof}
+One gate computes $\bigl(\bigcup_i 7^iDX_i\bigr)\times V=\bigcup_i
+D7^i(X_i\times V)$. Since $X_i\times V\subseteq V$, the $i$th part consists of the
+elements with $\nu_7=\nu_7(D)+i$, a UP condition. Dilate it by $7^{k-i}$.
+\end{proof}
+
+\paragraph{Several sums at once.}
+Tags in the low-order digits let one addition gate compute several sums.
+
+\begin{lemma}[One addition]\label{lem:sum}
+Let $U_0,\ldots,U_{q-1}$ and $W_0,\ldots,W_{q-1}$ be available. One essential
+addition gate makes all $U_j+W_j$ available, with scale multiplied by a power
+of two.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:free}(b) all $2q$ sets are available with one scale $D$ and
+offset $\theta$. Put $\Theta=4(q+1)^2$, give $U_j$ the tag $\sigma_j=(q+1)j$
+and $W_j$ the tag $\tau_j=\Theta+j-\sigma_j$, and let $B>4\Theta$ be a power of
+two. Add the gate $Z+Z$, where
+\[
+ Z=\bigcup_{j<q}\Bigl(\bigl(B(DU_j+\theta)+\sigma_j\bigr)\cup\bigl(B(DW_j+\theta)+\tau_j\bigr)\Bigr).
+\]
+Each element of $Z+Z$ is $B(D(x+x')+2\theta)$ plus a sum of two tags, which is
+below $B$. Two $U$-tags sum to less than $\Theta$. Two $W$-tags sum to at least
+$2\Theta-2q^2>\Theta+q$. Finally, $\sigma_i+\tau_j=\Theta+j+(q+1)(i-j)$ lies in
+$[\Theta,\Theta+q)$ only if $i=j$. Hence
+$(Z+Z)\cap(B\N+\Theta+j)=B\bigl(D(U_j+W_j)+2\theta\bigr)+\Theta+j$.
+\end{proof}
+
+\paragraph{Double powers.}
+Let $P_j=2^{2^j}$, $R_j=2^j-1$, $\PP=\{P_j:j\ge4\}$ and
+$\Pow=\{2^n:n\in\N\}$. Put
+\[
+ Q_1=\{w\in V:w\text{ odd},\ w>1\},\qquad Q_3=\{w\in V:w\equiv3\pmod 4\}.
+\]
+An element of $V$ lies outside $Q_3\times V$ if and only if all its odd prime
+factors are $1\bmod4$.
+
+\begin{lemma}\label{lem:clock}
+One essential multiplication gate makes $\Pow$, $\PP$ and $Q_3\times V$
+purely available with scale $7$. For $f\ge1$ and $c\in\N$, the set
+$\{P_j:j\ge4,\ j\equiv c\pmod f\}$ is the intersection of $\PP$ with a UP set.
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:product} to $Q_1$ and $Q_3$. Then $\Pow=V\setminus(Q_1\times
+V)$. Let $Y=V\setminus(Q_3\times V)$. We claim that
+$\PP=\Pow\cap(3Y+1)\cap\{n:n\ge 2^{16}\}$, which is purely available by
+Lemma~\ref{lem:free}. Let $n\ge16$. If $n=2^j$, then
+$(2^n-1)/3=\prod_{k=1}^{j-1}(P_k+1)$. Every prime factor $p$ of $P_k+1$ has
+$\ord_p(2)=2^{k+1}$, so $p\equiv1\pmod4$, and in particular $p\ne7$. Hence
+$(2^n-1)/3\in Y$. If $n$ has an odd divisor $s\ge3$, then $2^s-1$ divides
+$2^n-1$, is $3\bmod 4$, and is prime to $3$. If $(2^n-1)/3$ is an integer in
+$V$, then its divisor $2^s-1$ lies in $Q_3$, so $(2^n-1)/3\notin Y$.
+
+For the second claim let $f\ge2$ and $M_f=2^{2^f-1}-1$. Then
+$\ord_{M_f}(2)=2^f-1$, since $2^k<M_f$ for $k<2^f-1$, and
+$\ord_{2^f-1}(2)=f$. Hence $P_i\equiv P_j\pmod{M_f}$ if and only if $i\equiv
+j\pmod f$.
+\end{proof}
+
+\section{Verifying a computation}\label{sec:machine}
+
+\paragraph{The machine.}
+Fix a $\Sigma_1$-complete set $E\subseteq\N$ and a deterministic Turing
+machine $\M$ with a tape that is infinite to the right. Started on $e$ strokes
+with the head on the leftmost cell, $\M$ eventually enters an accepting state
+if and only if $e\in E$. A left move on the leftmost cell keeps the head in
+place. Let $\Gamma$ be the finite set of cell contents, each a tape symbol,
+possibly together with a state that marks the head. In one step, the new
+content of a cell is a function $\delta(\gamma_-,\gamma,\gamma_+)$ of its old
+content and those of its two neighbours, with $\gamma_-=\#$ for the leftmost
+cell.
+
+\paragraph{Words.}
+Fix $\ell$ and an injective code by nonzero words in $\{0,1\}^\ell$ of all
+tuples consisting of a left entry in $\Gamma\cup\{\#\}$, a center in
+$\Gamma$, a right entry in $\Gamma\cup\{\#\}$, an initial flag and a last flag.
+Coded words are \emph{active}, $0^\ell$ is \emph{inactive}, and all other
+words are illegal. An \emph{address} is a positive multiple of three.
+
+\paragraph{Local rules.}
+Cell $i$ at time $h$ will be stored at an address of the form
+$2^i3^{H+1-h}s$. Halving an address moves one cell to the left, and dividing
+by three moves one step forward in time.
+
+\begin{definition}\label{def:verify}
+Let $m$ be an address, $G$ a set of addresses and $w$ a map from addresses
+to words. We say that $(G,w)$ \emph{verifies} $m$ if $m\in G$, the word $w(m)$
+is active, initial and last, and for every $v\in G$ with $v\le m$ the word
+$w(v)$ is not illegal and, if it is active, satisfies the following.
+\begin{enumerate}[label=(R\arabic*)]
+\item The left entry is $\#$ if and only if $v$ is odd. The right entry is $\#$ if
+and only if $w(v)$ is last. If $v$ is even, then $w(v/2)$ is active, not last,
+has the same initial flag, and its center and right entry are the left entry
+and center of $w(v)$.
+\item If $w(v)$ is initial, its center is a stroke if $w(v)$ is not last and
+a blank otherwise. It carries the start state if $v$ is odd and no state
+otherwise.
+\item If $9\mid v$, then $w(v/3)$ is active, neither initial nor last, and
+its center is $\delta$ applied to the three entries of $w(v)$, with a right $\#$
+read as a blank. If moreover $w(v)$ is last, then $w(2v/3)$ is active, last
+and not initial, and its center is $\delta(\gamma,\text{blank},\text{blank})$,
+where $\gamma$ is the center of $w(v)$.
+\item If $9\nmid v$, the center of $w(v)$ carries no state or an accepting state.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Soundness]\label{lem:sound}
+Suppose $(G,w)$ verifies $m$. Suppose also that $v/2\in G$ for every even
+$v\in G$, and that $v/3,2v/3\in G$ for every $v\in G$ with $9\mid v$. Then $\M$
+accepts the input $\nu_2(m)$.
+\end{lemma}
+
+\begin{proof}
+Write $m=2^e3^{H+1}s$ with $\gcd(s,6)=1$, and put
+$v_{h,i}=2^i3^{H+1-h}s$ for $0\le h\le H$ and $0\le i\le e+h$. These are
+distinct addresses, at most $m$, and $v_{0,e}=m$. Let $\Phi_h$ be the
+configuration after $h$ steps on input $e$. We show by induction on $h$ that
+every $v_{h,i}$ lies in $G$, and that $w(v_{h,i})$ is active, has center equal
+to cell $i$ of $\Phi_h$, is initial exactly if $h=0$, and is last exactly if
+$i=e+h$. Given this, rule (R1) at the even addresses $v_{h,i}$ with $i\ge1$
+shows that the left and right entries of each word are the centers of its
+neighbours, or $\#$ at the two ends.
+
+For $h=0$, start at $m$ and apply (R1) $e$ times. Rule (R2) then gives $e$
+strokes, a blank, and the head in the start state on cell $0$. This is $\Phi_0$ on
+cells $0$ to $e$.
+
+Let $h<H$. Then $9\mid v_{h,i}$, and (R3) yields $v_{h+1,i}=v_{h,i}/3$ with
+center $\delta$ of the triple at cell $i$ of $\Phi_h$. At the last cell, (R3)
+also yields $v_{h+1,e+h+1}=2v_{h,e+h}/3$. After $h$ steps the head is on one of
+the cells $0,\ldots,h$, and all cells to the right of cell $e+h$ are blank.
+Hence these centers are cells $0$ to $e+h+1$ of $\Phi_{h+1}$.
+
+Finally, $9\nmid v_{H,i}$, so by (R4) the head in $\Phi_H$ is accepting.
+\end{proof}
+
+\section{Accepting witnesses}\label{sec:misses}
+
+We now define numbers $N$, called accepting witnesses, whose image under a
+fixed affine map is the set of misses.
+
+\paragraph{Parameters.}
+Fix the following data.
+\begin{itemize}
+\item The offsets $a_b=T-10b$ for $b\in\{0,6,9,12,18\}$, where $T=200$.
+\item A prime $p_*>\max(\ell+1,5)$, $K=30p_*$, and residues
+$g_0,\ldots,g_\ell$ with $g_i\equiv1\pmod{30}$ and $g_i\equiv i+1\pmod{p_*}$.
+\item A rich set $\Lambda$. By Dirichlet's theorem~\cite{Apostol}, the set
+$\{r:r>T+5\}$ is rich.
+\end{itemize}
+\paragraph{Guards and words.}
+For $r\ge1$ let $D_r=2^{R_r}+1$, so that $2D_r=P_r+2$. For $N,n\in\Np$ and
+$0\le i\le\ell$ define
+\[
+ C_i^N(n)\iff \text{some } r\in\Lambda \text{ with } r\equiv g_i\ (\mathrm{mod}\ K)
+ \text{ satisfies } r\mid n \text{ and } D_r\mid N .
+\]
+Channel $0$ serves as a guard, and channels $1$ to $\ell$ give the bits of a
+word:
+\[
+ G_N=\{v\in3\Np: C_0^N(v)\},\qquad w_N(v)=\bigl(C_1^N(v+6),\ldots,C_\ell^N(v+6)\bigr).
+\]
+Every $r$ in these tests is prime to $30$. Hence $G_N$ satisfies the closure
+condition of Lemma~\ref{lem:sound}, and
+\begin{equation}\label{eq:neighbours}
+ r\mid \tfrac v2+6\iff r\mid v+12,\qquad r\mid \tfrac v3+6\iff r\mid v+18,
+ \qquad r\mid \tfrac{2v}3+6\iff r\mid v+9 .
+\end{equation}
+So the guard at $v$ and the words at $v$, $v/2$, $v/3$ and $2v/3$ are given by
+the tests $C_i^N(v+b)$ for $b=0,6,12,18,9$.
+
+\paragraph{Shaped numbers and splits.}
+A number $N$ is \emph{shaped} if $N=2^z+2P_u$ with $6\mid z$, $u>T$ and
+$u\equiv T\pmod{30}$. Its binary ones are at the even position $z$ and the
+odd position $2^u+1$, so $z$ and $u$ are determined by $N$. Put
+$m_N=(u-T)/10$, which is an address. A \emph{split} of $N$ is a
+decomposition $N=P_t+y$ with $t>T$, $t\equiv T\pmod{30}$ and $y>0$. Its
+address is $v=(t-T)/10$, and an address is \emph{inspected} if it is the address
+of a split. Modulo $7$ we have $P_t\equiv P_u\equiv2$ and $2^z\equiv1$, so
+$y\equiv3$ and $2(y+P_{a_b})\equiv3$. Hence all numbers to which we apply
+divisor tests lie in $V$.
+
+\paragraph{Reading the labels.}
+The next lemma is the reason for the shape of $N$: a divisor test on the
+summand $y$ of a split gives information about $N$ and the address alone.
+
+\begin{lemma}[Readout]\label{lem:readout}
+Let $N=2^z+2P_u$ and $y=N-P_t>0$ with $z\in\N$ and $u,t\ge1$. Let $r>T+5$ and
+$20\le a\le T$. Then $D_r\mid y+P_a$ if and only if $D_r\mid N$ and $r\mid t-a$.
+\end{lemma}
+
+\begin{proof}
+Since $2^{R_r}\equiv-1\pmod{D_r}$, we have $\ord_{D_r}(2)=2R_r$. Let $n\ge1$
+and $i=n\bmod r$. Then $2^n\equiv2^i\pmod{R_r}$. If $i\ge1$, both numbers are
+even, so $2^n\equiv2^i\pmod{2R_r}$ and $P_n\equiv P_i\pmod{D_r}$. If $i=0$,
+then $2^n\equiv R_r+1\pmod{2R_r}$ and $P_n\equiv-2$. Thus $P_n\equiv\rho(n)$,
+where $\rho(n)=P_{n\bmod r}$ if $r\nmid n$ and $\rho(n)=-2$ if $r\mid n$.
+Also $P_a=\rho(a)$, and $2^z\equiv\epsilon2^k$ for some $\epsilon=\pm1$ and
+$0\le k<R_r$. Hence, modulo $D_r$,
+\[
+ y+P_a\equiv\epsilon2^k-\Delta,\qquad N\equiv\epsilon2^k+2\rho(u),\qquad
+ \Delta=\rho(t)-2\rho(u)-P_a .
+\]
+Here $|\epsilon2^k|\le2^{R_r-1}$ and $|\Delta|\le4P_{r-1}$, so both
+right-hand sides have absolute value less than $D_r$. Hence $D_r\mid y+P_a$ if
+and only if $\epsilon2^k=\Delta$, and $D_r\mid N$ if and only if
+$\epsilon2^k=-2\rho(u)$. If $r\mid t-a$, then $\rho(t)=P_a$, and the two
+conditions agree.
+
+Now let $r\nmid t-a$. We show that $\Delta$ is not $\pm$ a power of two. Let
+$j=t\bmod r\ne a$ and $i=u\bmod r$. The three terms of $\Delta$ are signed
+powers of two with exponents $2^j$, $2^i+1$ and $2^a$. This includes the cases
+$\rho(t)=-2=-2^{2^0}$ and $2\rho(u)=-4=-2^{2^0+1}$. Suppose the exponents
+are $x_1<x_2<x_3$ with gaps of at least two. Then $\Delta=2^{x_1}(\pm1+4k')$
+with $k'\ne0$, because the two higher terms do not cancel. So $\Delta$ is
+not $\pm$ a power of two. The exponents $2^j$ and $2^a$ differ by at least two
+since $a\ge20$. The other two pairs are closer only in three cases. If $i=a$,
+then $\Delta=\rho(t)-3P_a$, whose odd part is an odd number other than
+$\pm1$. If $i=j$, then $\rho(t)=\rho(u)$ and $\Delta=-\rho(t)-P_a$, which is
+$-(P_j+P_a)$ or $2-P_a$. If $(j,i)$ is $(1,0)$ or $(2,1)$, then $\Delta=8-P_a$.
+None of these is $\pm$ a power of two.
+\end{proof}
+
+For a split at address $v$, we have $t-a_b=10(v+b)$, and since $r$ is prime to
+$10$, $r\mid t-a_b$ if and only if $r\mid v+b$. With
+$\cD_i=\{P_r+2:r\in\Lambda,\ r\equiv g_i\pmod K\}$, Lemma~\ref{lem:readout}
+therefore gives the following for every split of a shaped $N$:
+\begin{equation}\label{eq:tests}
+ C_i^N(v+b)\iff 2(y+P_{a_b})\in\cD_i\times V .
+\end{equation}
+Thus the summand $y$ alone determines the guard at $v$ and the words at $v$
+and its neighbours.
+
+\paragraph{Accepting witnesses.}
+The addition gate does not know which split has $t=u$. Condition (M1) below
+identifies this split by a test on $y$ alone.
+
+\begin{definition}\label{def:miss}
+A shaped number $N$ is an \emph{accepting witness} if
+\begin{enumerate}[label=(M\arabic*)]
+\item for every split whose $y$ has all odd prime factors $\equiv1\pmod4$,
+the address $v$ lies in $G_N$ and $w_N(v)$ is active, initial and last, and
+\item for every inspected $v\in G_N$ the word $w_N(v)$ is not illegal and, if
+it is active, satisfies (R1)--(R4) with $w=w_N$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}\label{lem:miss-sound}
+If $N$ is an accepting witness, then $\M$ accepts $\nu_2(m_N)$.
+\end{lemma}
+
+\begin{proof}
+Let $N=2^z+2P_u$ and $m=m_N$. The split with $t=u$ has $y=2^z+P_u$. Here $z$
+and $2^u$ are distinct even numbers, since $3$ divides $z$ but not $2^u$. So
+$y=2^{k}(1+4^{k'})$ with $k'\ge1$. Every odd prime $q$ dividing $4^{k'}+1$ has
+$(2^{k'})^2\equiv-1\pmod q$, so $q\equiv1\pmod4$. By (M1), $m\in G_N$ and $w_N(m)$
+is active, initial and last. Every address $v\le m$ is inspected, since
+$P_t\le P_u<N$. So (M2) shows that $(G_N,w_N)$ verifies $m$, and
+Lemma~\ref{lem:sound} applies.
+\end{proof}
+
+\paragraph{Fixing the input.}
+The factor $J=2^{2^T-1}$ in the next lemma makes $JN=2^\alpha+2^\beta$ with
+$\alpha$ odd and $\beta=2^T(2^{u-T}+1)$.
+
+\begin{lemma}[Step]\label{lem:step}
+Let $\lambda\ge4$ be even, let $e\in\N$ with $d=2^{2^{e+1}}+1>\lambda+3$, and
+put $J=2^{2^T-1}$, $c=2^\lambda-1$ and $h_e=2^d+1$. For $N=2^z+2P_u$ with
+$z$ even and $u>T$,
+\[
+ h_e\mid JN+c \iff 2^{e+1}\,\|\,u-T \ \text{ and }\ z\equiv2^u+1+\lambda\pmod d .
+\]
+\end{lemma}
+
+\begin{proof}
+We have $JN=2^\alpha+2^\beta$ with $\alpha=z+2^T-1$ and $\beta=2^u+2^T$.
+Modulo $h_e$ we have $2^d\equiv-1$, so each $2^x$ is congruent to
+$\pm2^{x\bmod d}$, with sign $+$ exactly when $x\bmod 2d<d$. The sum $s$ of
+the two signed powers lies in $[-2^d,2^d]$ and must be congruent to
+$1-2^\lambda$, so $s$ is $1-2^\lambda$ or $2^d+2-2^\lambda$. The second value
+exceeds $2^{d-1}$, so both signs would be positive. But it has $d-\lambda+1>2$
+binary ones. Hence $s=1-2^\lambda$. Two negative terms are impossible, since
+$2^\lambda-1$ has more than two binary ones. A difference
+$2^{x}-2^{x'}=1-2^\lambda$ forces $x=0$ and $x'=\lambda$. Since $\beta$ is
+even, $\alpha$ is odd, and $d+\lambda$ is odd, we get
+\[
+ h_e\mid JN+c\iff \beta\equiv0\pmod{2d}\ \text{ and }\ \alpha\equiv d+\lambda\pmod{2d}.
+\]
+As $d$ is odd and $\ord_d(2)=2^{e+2}$, $2d\mid\beta$ holds if and only if $d\mid
+2^{u-T}+1$, that is, if and only if $u-T$ is an odd multiple of $2^{e+1}$. In that case
+$2^T\equiv-2^u\pmod d$, so $\alpha\equiv z-2^u-1\pmod d$. Since $\alpha$ and
+$d+\lambda$ are odd, the congruence for $\alpha$ is equivalent to
+$z-2^u-1\equiv\lambda\pmod d$.
+\end{proof}
+
+\begin{lemma}[Realization]\label{lem:real}
+Let $\lambda$ and $e$ be as in Lemma~\ref{lem:step}, and suppose $e\in E$. Then
+there is an accepting witness $N=2^z+2P_u$ with $h_e\mid JN+c$.
+\end{lemma}
+
+\begin{proof}
+\textbf{Words.} Let $\M$ be in an accepting state after $H$ steps on input $e$,
+and put $\mu=2^e3^{H+1}$. For $1\le j\le\mu$ define $\omega_j=0^\ell$ unless
+$j=2^i3^{H+1-h}$ with $0\le h\le H$ and $0\le i\le e+h$. In that case let
+$\omega_j$ be the active word with center cell $i$ of $\Phi_h$, left and right
+entries cells $i\pm1$ of $\Phi_h$ (or $\#$ if $i=0$ or $i=e+h$), initial flag
+$[h=0]$ and last flag $[i=e+h]$.
+
+\textbf{Primes.} For each pair $(j,i)$ with $i\ge1$ such that bit $i$ of
+$\omega_j$ is one, choose a prime $q_{j,i}\in\Lambda$ with $q_{j,i}\equiv
+g_i\pmod K$ and $q_{j,i}>\mu+6$, all distinct. Let $\Sigma_q=\sum q_{j,i}$.
+Since $\Lambda$ is rich, there is a prime $p\in\Lambda$ with $p\equiv g_0\pmod
+K$, $p\equiv-6j^{-1}\pmod{q_{j,i}}$ for all pairs, and
+$p>\Sigma_q+\log_2 d+\mu+100$. Then $q_{j',i}\mid jp+6$ iff $j=j'$, for $1\le j\le\mu$. Let $\mathcal S$ be the set of these primes, and put
+$m=\mu p$ and $u=T+10m$.
+
+\textbf{The exponent.} We choose an integer $A$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $1<A<2^{u-1}$, $A\equiv5\pmod6$ and $A\equiv-\lambda\pmod d$,
+\item $R_s\mid A$ for every $s\in\mathcal S$, and
+\item $R_r\nmid A$ for every $r\in\Lambda\setminus\mathcal S$ with $r\le m+18$
+and $\gcd(r,30)=1$.
+\end{enumerate}
+The numbers $R_s$ for distinct primes $s$ are pairwise coprime. For odd $r$,
+$R_r$ is prime to $6$ and to $d$, since a common prime factor with $d$ would
+have an order dividing both $r$ and $2^{e+2}$. So (i) and (ii) define a
+residue class modulo $L=6d\prod_{s\in\mathcal S}R_s$, and $\log_2L<\log_2d+3+
+p+\Sigma_q$. For $r$ as in (iii), $\gcd(L,R_r)=\prod_{s\in\mathcal S,\,s\mid
+r}R_s$. If no $s$ divides $r$, this is $1$. Otherwise $r$ is composite with
+prime factors at least $7$, so the sum of its distinct prime factors is at
+most $r/2$, and $\gcd(L,R_r)<2^{r/2}$. So among any $n$ consecutive members of
+the residue class at most $n2^{r/2}/R_r+1$ violate (iii) for this $r$. Since
+$\sum_{r>205}2^{r/2}/R_r<1/2$, fewer than $n/2+m+18$ members violate (iii).
+The interval in (i) contains $n\ge2^{u-1}/L-2$ members, and by the choice of
+$p$ this exceeds $2(m+18)$. So a suitable $A$ exists.
+
+\textbf{Checking $N$.} Put $z=2^u+1-A$ and $N=2^z+2P_u$. Then $z$ is even, $3\mid
+z$ because $A\equiv2\pmod3$, and $2^{u-1}<z<2^u$. So $N$ is shaped with
+$m_N=m$, and $N=2^z(2^A+1)$. As $\ord_{D_r}(2)=2R_r$ and $A$ is odd, $D_r\mid
+N$ if and only if $R_r\mid A$. By (ii) and (iii), for $n\le m+18$, $C_i^N(n)$
+holds exactly when some $s\in\mathcal S$ with $s\equiv g_i\pmod K$ divides $n$.
+Hence $G_N$ consists of the multiples of $p$ up to $m$, and
+$w_N(jp)=\omega_j$.
+
+Since $N<P_{u+1}$, every split has $t\le u$. If $t<u$, then $z\ge2^t+2$ and
+$y\equiv-P_t\pmod{4P_t}$. So the odd part of $y$ is $3\bmod4$, and $y$ has a
+prime factor that is $3\bmod4$. Thus (M1) concerns only $v=m=\mu p$, where
+$w_N(m)=\omega_\mu$ is the last cell of the initial row. Condition (M2) holds
+because the words $\omega_j$ describe the actual computation. In particular,
+(R3) applies exactly to the rows $h<H$, and (R4) to row $H$, which is
+accepting. Finally, $u-T=10\mu p$ has $2$-adic valuation $e+1$, and
+$z-2^u-1=-A\equiv\lambda\pmod d$, so $h_e\mid JN+c$ by Lemma~\ref{lem:step}.
+\end{proof}
+
+\section{The circuits}\label{sec:circuits}
+
+\paragraph{Accepting witnesses are available.}
+Suppose that $\Pow$, $\PP$, $Q_3\times V$ and all $\cD_i\times V$ are
+available, with scales that are products of powers of $2$ and $7$. We show
+that one further essential addition gate makes the set $\W$ of accepting
+witnesses available. By Lemmas~\ref{lem:free} and~\ref{lem:clock}, the
+sets $Z_1=\{2^z:6\mid z\}=\Pow\cap(63\N+1)$,
+$Z_2=\{2P_u:u>T,\ u\equiv T\pmod{30}\}$,
+$X_\kappa=\{P_t:t>T,\ (t-T)/10\equiv\kappa\pmod{18}\}$ for
+$\kappa\in\{0,3,\ldots,15\}$, $Y_{i,b}=\{y:2(y+P_{a_b})\in\cD_i\times V\}$ and
+$Y_*=\{y:y\notin Q_3\times V\}$ are available. By~\eqref{eq:neighbours} and~\eqref{eq:tests}, whether a split at an address
+$v\equiv\kappa\pmod{18}$ violates (M1) or (M2) is a fixed Boolean function of
+$\kappa$ and of the memberships of $y$ in the sets $Y_{i,b}$ and $Y_*$ (for
+example, $y\in Y_*\setminus Y_{0,0}$ violates (M1)). Let $\mathrm{Bad}_\kappa$,
+available by Lemma~\ref{lem:free}(b), be the set of $y$ reported as violating. Then
+\[
+ \W=(Z_1+Z_2)\setminus\bigcup_\kappa(X_\kappa+\mathrm{Bad}_\kappa).
+\]
+Lemma~\ref{lem:sum} makes these seven sums available with one essential
+addition gate. Lemma~\ref{lem:free}(b) then makes $\W$ available with some
+scale $D$ and offset $\theta$. By Lemmas~\ref{lem:free},~\ref{lem:product}
+and~\ref{lem:sum}, and since Lemma~\ref{lem:free}(c) is used only with $a=2$,
+$D$ is a product of powers of $2$ and $7$. We use this below: $3$ divides
+every $h_e$, so the scale must not contain the factor $3$.
+
+\paragraph{The output gate.}
+Choose an even $\lambda\ge4$ with $D(2^\lambda-1)\ge J\theta$, put $c=2^\lambda-1$,
+and let $e_0$ be least with $2^{2^{e_0+1}}+1>\lambda+3$. Dilating $D\W+\theta$
+by $J$ and translating by $Dc-J\theta$ gives $D(J\W+c)$. Put
+\[
+ S=\overline{D(J\W+c)} .
+\]
+The misses of $S$ are exactly the numbers $D(JN+c)$ with $N\in\W$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use Lemma~\ref{lem:clock} for the first essential multiplication. With
+$\Lambda=\{r:r>T+5\}$, each $\cD_i$ is a translate of the intersection of $\PP$
+with a UP set, so it is purely available. Lemma~\ref{lem:product} applied to
+$\cD_0,\ldots,\cD_\ell$ uses the second essential multiplication, and the
+construction above uses one essential addition. Both operands of each
+essential multiplication are subsets of $\Np$, the other multiplications have a
+singleton operand, and sums are bounded. So membership in every gate is
+decidable, and in particular $S$ is decidable.
+
+The number $h_e$ is odd, and $7\nmid h_e$ since $2^d\not\equiv-1\pmod7$. So
+$h_e$ is prime to $D$, and $h_e\N\not\subseteq S$ if and only if $h_e\mid JN+c$
+for some $N\in\W$. Let $e\ge e_0$. If $e\in E$, Lemma~\ref{lem:real} provides such
+an $N$. Conversely, for such an $N$, Lemma~\ref{lem:step} gives $2^{e+1}\,\|\,u-T=10m_N$,
+so $\nu_2(m_N)=e$, and $e\in E$ by Lemma~\ref{lem:miss-sound}. Since $E$ and
+$\overline E$ are infinite, the finitely many $e<e_0$ can be sent to fixed
+elements of $\Cov(S)$ and of its complement. This gives a many-one reduction
+from the $\Pi_1$-complete set $\overline E$ to $\Cov(S)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:formula}]
+Unfold the circuit for $S$ into a formula $C_S$, and let
+$C(h)=0\times\bigl((h\times\N)\cap\overline{C_S}\bigr)$, where
+$\N=\overline{\{0\}\cap\{1\}}$. Then $0\in I(C(h))$ if and only if
+$h\N\not\subseteq S$, and Theorem~\ref{thm:main} applies. For the second claim,
+whether $0$ lies in $I(\overline B)$, $I(B\cap B')$ or $I(B\cup B')$ depends only on
+whether $0$ lies in $I(B)$ and in $I(B')$. So each instance is a Boolean
+combination of $\Sigma_1$ questions. Conversely, a truth-table reduction to
+the halting problem becomes such an instance by replacing each query with
+some $C(h)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:one}, first part]
+We have $F_\Lambda\subseteq V$ as $P_r+2\equiv4,6\pmod7$, and each $\cD_i$ is
+$F_\Lambda$ intersected with a UP set (Lemma~\ref{lem:clock}). One essential
+multiplication applied to $Q_1$, $Q_3$ and the $\cD_i$ provides everything used
+above; Lemma~\ref{lem:real} needs only that $\Lambda$ is rich.
+\end{proof}
+
+\section{Sparse inputs and the decidable side}\label{sec:sparse}
+
+\paragraph{Sparse rich sets.}
+
+\begin{proposition}\label{prop:sparse}
+For every computable, nondecreasing and unbounded $f$, there is a rich set
+$\Lambda=\{r_1<r_2<\cdots\}$ such that every arithmetic progression with $k$
+terms contains at most $\max(2,f(k))$ elements of $F_\Lambda$, and such that
+$(r_j\bmod n!)_{j\ge n}$ is periodic for every $n$, with a period computable
+from $n$.
+\end{proposition}
+
+\begin{proof}
+For each $n$, we list the units modulo $n!$ in an order $L_n$ such that
+reducing $L_{n+1}$ modulo $n!$ gives $L_n$ repeated. This is possible because
+all units modulo $n!$ have the same number of lifts modulo $(n+1)!$. We build
+$L_{n+1}$ in rounds, each going through $L_n$ and taking an unused lift of each
+entry. At step $j$, choose a prime $r_j>\max(r_{j-1},T+5)$ in the class of
+entry number $j\bmod|L_j|$ of $L_j$. For $j\ge2$, also require
+$f(\lfloor a_j/a_{j-1}\rfloor)\ge j$, where $a_j=P_{r_j}+2$. Dirichlet's
+theorem and the unboundedness of $f$ ensure that this search succeeds. Then
+$r_j\bmod n!$ is entry number $j\bmod|L_n|$ of $L_n$ for $j\ge n$. Every
+modulus divides some $n!$, so every reduced class contains infinitely many
+$r_j$. The set $\Lambda$ is decidable because the $r_j$ increase.
+
+Let a progression with $k$ terms contain at least three elements of
+$F_\Lambda$, the largest being $a_j$. Its step is at most the difference of the
+two smallest of these, so it is less than $a_{j-1}$. It contains $a_j$ and an
+element at most $a_{j-1}$, so $(k-1)a_{j-1}>a_j-a_{j-1}$, that is,
+$k>a_j/a_{j-1}$. Hence $j\le f(k)$, and the progression contains at most $j$
+elements of $F_\Lambda$.
+\end{proof}
+
+\paragraph{The decidable side.}
+Without essential multiplications, coverage can be expressed in monadic
+second-order logic, and the additional input $F_\Lambda$ only adds a unary
+predicate.
+
+\begin{proposition}\label{prop:decidable}
+Let $\Lambda=\{r_1<r_2<\cdots\}$ be infinite and decidable. Suppose that for every
+$n$ the sequence $(r_j\bmod n)_j$ is ultimately periodic, with threshold and
+period computable from $n$. Then, given $a,h\in\N$ and a circuit $C$ with
+input $F_\Lambda$ and no essential multiplication gate, it is decidable whether
+$a+h\N\subseteq I(C)$.
+\end{proposition}
+
+\begin{proof}
+Encode numbers by the finite sets of positions of their binary ones; then
+addition (via carries), dilations and UP sets are expressible in monadic
+second-order logic over $(\N,<)$. Membership in
+$F_\Lambda$ says that the positions of $n$ are $1$ and one element of
+$\mathcal E=\{2^r:r\in\Lambda\}$. Defining each gate of $C$ in turn, coverage
+becomes a sentence over $(\N,<,\mathcal E)$. By Büchi's theorem~\cite{Buchi}, it
+suffices to decide whether a given Büchi automaton $\mathfrak A$ accepts the
+characteristic word $\chi=0^{n_0}10^{n_1}1\cdots$ of $\mathcal E$, where
+$n_0=2^{r_1}$ and $n_j=2^{r_{j+1}}-2^{r_j}-1$. We use the contraction method
+of Elgot and Rabin~\cite{ER}. For a finite word $x$, let $\tau(x)$ record, for
+each pair of states, whether some run on $x$ leads from the first to the
+second, and whether some such run visits an accepting state. These summaries
+form a finite monoid, and acceptance of $\chi$ depends only on the sequence
+$\tau(0^{n_j}1)$. The sequence $\tau(0^n)$ is ultimately periodic in $n$, with
+computable threshold $n^*$ and period $\pi$. The gaps $n_j$ increase, and
+$n_j\bmod\pi$ depends only on $2^{r_j}$ and $2^{r_{j+1}}$ modulo $\pi$. By the
+hypothesis, $n_j\bmod\pi$ is ultimately periodic in $j$ with computable
+parameters. Thus $\tau(0^{n_j}1)$ is a computable, effectively ultimately
+periodic sequence over a finite set, and acceptance can be checked on a finite
+graph.
+\end{proof}
+
+\noindent Theorem~\ref{thm:one}(a) is Proposition~\ref{prop:sparse}, and (b)
+follows from Proposition~\ref{prop:decidable}, whose hypothesis holds for the
+sequence of Proposition~\ref{prop:sparse} (as $n\mid n!$) and for
+$\Lambda=\{r:r>T+5\}$.
+
+\section{Towards the Goldbach circuit}\label{sec:open}
+
+\paragraph{Periodic supersets.}
+The open case in Table~\ref{tab:frontier} has one essential multiplication,
+one essential addition, and only numbers as inputs. Our construction uses
+multiplication for two purposes. It generates the double powers, and it tests
+divisibility by numbers $P_r+2$ for $r$ in prescribed classes. Replacing
+each $\cD_i$ by an ultimately periodic superset does not work directly: with
+$\pi$ an eventual period, the superset also contains $2(2^\gamma+1)$ for large
+primes $\gamma$ with $2^\gamma\equiv2^{R_r}\pmod\pi$. If $\gamma\mid A$ in
+Lemma~\ref{lem:real} and $\ord_\gamma(2)\mid v+6$, then $2^\gamma+1$ divides $N$
+and $P_t-P_{a_6}$, so the modified test reads a spurious one at $v$.
+
+\paragraph{Questions.}
+Undecidability in this case would need a substitute for the double powers
+that the same multiplication can produce while it performs the divisor tests.
+A uniform decision procedure would settle Goldbach's conjecture. We also do
+not know
+whether coverage is decidable for circuits with one essential multiplication
+and no essential addition.
+
+\providecommand{\etalchar}[1]{$^{#1}$}
+\begin{small}\begin{thebibliography}{BBD{\etalchar{+}}20}
+\bibitem[Apo76]{Apostol} T.~M.~Apostol. \emph{Introduction to Analytic Number
+Theory}, Chapter~7. Springer, 1976.
+
+\bibitem[BBD{\etalchar{+}}20]{B} D.~Barth, M.~Beck, T.~Dose, C.~Glaßer, L.~Michler and
+M.~Technau. Emptiness problems for integer circuits. \emph{Theoretical
+Computer Science} 824--825 (2020), 11--35.
+
+\bibitem[Bre03]{Bre} H.~Breunig. \emph{Die Komplexität von
+Auswertungsproblemen für Schaltkreise über Mengen positiver natürlicher
+Zahlen}. Diploma thesis, Universität Würzburg, 2003.
+
+\bibitem[Büc62]{Buchi} J.~R.~Büchi. On a decision method in restricted second order
+arithmetic. In \emph{Proc.\ International Congress on Logic, Methodology and
+Philosophy of Science 1960}, Stanford University Press, 1962, 1--11.
+
+\bibitem[DP09]{DPH} I.~Düntsch and I.~Pratt-Hartmann. Complex algebras
+of arithmetic. arXiv:0911.5246, 2009.
+
+\bibitem[Dos19]{Dose} T.~Dose. Balance problems for integer circuits.
+\emph{Theoretical Computer Science} 799 (2019), 124--139.
+
+\bibitem[ER66]{ER} C.~C.~Elgot and M.~O.~Rabin. Decidability and undecidability of
+extensions of second (first) order theory of (generalized) successor.
+\emph{Journal of Symbolic Logic} 31 (1966), 169--181.
+
+\bibitem[For26]{F} L.~Fortnow. The membership problem for circuits over sets of
+natural numbers is undecidable. Manuscript, December 2026.
+\url{https://github.com/fortnow/AI-Papers/blob/main/circuits-over-sets-undecidable.pdf}
+
+\bibitem[GHR{\etalchar{+}}10]{GHRTW} C.~Glaßer, K.~Herr, C.~Reitwießner,
+S.~Travers and M.~Waldherr. Equivalence problems for circuits over sets of
+natural numbers. \emph{Theory of Computing Systems} 46 (2010), 80--103.
+Technical report version:
+\url{https://www1.pub.informatik.uni-wuerzburg.de/pub/TRs/tr392.pdf}
+
+\bibitem[GRTW10]{GRTW} C.~Glaßer, C.~Reitwießner, S.~Travers and
+M.~Waldherr. Satisfiability of algebraic circuits over sets of natural
+numbers. \emph{Discrete Applied Mathematics} 158 (2010), 1394--1403.
+Technical report version:
+\url{https://www1.pub.informatik.uni-wuerzburg.de/pub/TRs/glretrwa07.pdf}
+
+\bibitem[JO14]{JO} A.~Je\.z and A.~Okhotin. Computational completeness
+of equations over sets of natural numbers. \emph{Information and
+Computation} 237 (2014), 56--94.
+
+\bibitem[MW07]{MW} P.~McKenzie and K.~W.~Wagner. The complexity of membership
+problems for circuits over sets of natural numbers. \emph{Computational
+Complexity} 16 (2007), 211--244.
+
+\bibitem[Sac25]{Sac} S.~C.~Sacher. Arithmetic circuits with division.
+arXiv:2506.12246, 2025.
+
+\bibitem[SM73]{SM} L.~J.~Stockmeyer and A.~R.~Meyer. Word problems
+requiring exponential time. In \emph{Proc.\ 5th ACM Symposium on Theory of
+Computing}, 1973, 1--9.
+
+\bibitem[Tra06]{Tra} S.~Travers. The complexity of membership problems
+for circuits over sets of integers. \emph{Theoretical Computer Science} 369
+(2006), 211--229.
+
+\bibitem[Wag84]{Wag} K.~W.~Wagner. The complexity of problems concerning
+graphs with regularities. In \emph{Proc.\ 11th MFCS}, LNCS 176, Springer,
+1984, 544--552.
+
+\bibitem[Yan01]{Yang} K.~Yang. Integer circuit evaluation is
+PSPACE-complete. \emph{Journal of Computer and System Sciences} 63 (2001),
+288--303.
+\end{thebibliography}\end{small}
+
+
+\end{document}

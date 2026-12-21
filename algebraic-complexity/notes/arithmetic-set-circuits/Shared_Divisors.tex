@@ -1,0 +1,431 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=24mm,bottom=23mm,left=25mm,right=25mm,headheight=21pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{microtype,booktabs,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{152735}
+\definecolor{blue}{HTML}{005F65}
+\definecolor{mute}{HTML}{435D6A}
+\definecolor{line}{HTML}{B2CECE}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,bookmarksopen=true,pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={Shared divisors in arithmetic set circuits},pdfsubject={Two reductions at the one-product boundary},pdfauthor={Goldbach project, research draft}}
+\usepackage{bookmark}
+\linespread{1.112}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2.2pt,topsep=3pt,parsep=0pt,leftmargin=1.65em}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .55pt\hfill}}
+\newcommand{\running}[1]{\sffamily\color{mute}\fontsize{8.6}{10}\selectfont #1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\running{Shared divisors in arithmetic set circuits}}
+\fancyhead[R]{\running{\nouppercase{\leftmark}}}
+\fancyfoot[L]{\running{Goldbach project \hspace{.6em}\textperiodcentered\hspace{.6em} Research draft \hspace{.6em}\textperiodcentered\hspace{.6em} 20 December 2026}}
+\fancyfoot[R]{\small\sffamily\bfseries\color{blue}\thepage}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\newcommand{\sect}[2]{\refstepcounter{section}\markboth{#1}{}\pdfbookmark[1]{\thesection. #2}{sectiontitle\thesection}\par\noindent{\color{blue}\sffamily\bfseries\large\thesection\quad #2\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\noindent\textbf{#1.}\enspace}
+\newtheoremstyle{result}{5pt}{4pt}{\itshape}{}{\bfseries\color{blue}}{.}{.48em}{}
+\theoremstyle{result}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\AP}{\operatorname{AP}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\G}{\mathcal G}
+\allowdisplaybreaks[1]
+\widowpenalty=10000 \clubpenalty=10000
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{6pt plus 1.5pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 1.5pt minus 2pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{4pt plus 1pt minus 1pt}
+\thispagestyle{first}
+\pdfbookmark[0]{Shared divisors in arithmetic set circuits}{paper}
+\noindent{\fontsize{25}{29}\selectfont\bfseries Shared divisors in arithmetic set circuits\par}
+\vspace{2pt}
+\noindent{\sffamily\color{blue}\fontsize{14}{17}\selectfont Two reductions at the one-product boundary\par}
+\vspace{8pt}{\color{blue}\hrule height .95pt}\vspace{7pt}
+\begingroup\small\leftskip=1em\rightskip=1em
+\noindent\textbf{Abstract.}
+We study progression coverage for a fixed set built with one set product and one sum. Ultimately periodic inputs suffice to force a unique endpoint and a two-parameter family of targets. On these targets one extra comparison, the residue modulo $23$ of a greatest common divisor across a split, suffices for co-c.e.-complete coverage. With ordinary addition we obtain the same hardness using a single additional divisor family. Its counting function on arbitrary finite progressions can grow as slowly as prescribed. Finally, no finite collection of products with power-of-two operand periods can implement our gcd readout locally, even with arbitrary target colors and full knowledge of the address. Both hardness proofs allow the progression to start at zero. The ordinary one-product, one-sum problem with only ultimately periodic inputs remains open.\par
+\endgroup
+\vspace{7pt}
+\sect{Introduction}{A fixed set and a varying step}
+\noindent Fortnow's work on membership in arithmetic set circuits~\cite{F} motivates a more constrained question. Can one keep the set fixed and the two arithmetic gates as simple as in the Goldbach circuit? Work over $\N=\{0,1,\ldots\}$. An ultimately periodic (UP) set is given by a finite prefix and a periodic tail. Boolean operations, reuse, fixed positive integer dilations and forward translations are free. The two counted gates are
+\[
+ A\cdot B=\{ab:a\in A,b\in B\},\qquad A+B=\{a+b:a\in A,b\in B\}.
+\]
+Repeated operands make independent choices. We ask whether $a+h\N\subseteq S$ for $h>0$. A term outside $S$ is a \emph{miss}. It suffices for hardness to vary $h$ alone.
+
+\begin{thm}\label{main}
+Each of the following models has a fixed decidable output $S$ for which $\{h\ge1:h\N\subseteq S\}$ is co-c.e.-complete.
+\begin{enumerate}[label=\textnormal{(\Alph*)}]
+\item One UP product and one sum allowing a fixed Boolean combination of tests $\gcd(kx+b,ky+c)\equiv1\pmod{23}$ on the same split, with fixed $k>0$ and integer offsets. Arguments must be positive.
+\item One ordinary product and one ordinary sum, with UP inputs and one extra decidable set $F$ used only in one product operand. Given any computable nondecreasing unbounded function $f:\mathbb N\to\mathbb N$, we can arrange $|F\cap I|\le 2+f(l)$ for every progression $I$ of $l$ terms.
+\end{enumerate}
+\end{thm}
+\noindent The models impose different extra costs. Part A uses a relation between the two summands. Part B uses a nonperiodic input. We can choose that input so that coverage for arbitrary sums without products is uniformly decidable. With $D=\{2,3,\ldots\}$ the ordinary circuit $\mathbb P=D\setminus(D\cdot D)$, $S=\mathbb P+\mathbb P$ lies in the original UP model. Its single query $(a,h)=(4,2)$ remains open.
+
+\topic{How the constructions differ}
+Both reductions use a number with two binary ones. One position locates the first cell to inspect. In Part A the circuit forces the other position to be a sum of two powers. This gives a closed formula for the gcd on any required split. In Part B the second position can vary more freely. We impose congruences on it that make one divisor family identify both the addresses to inspect and the letters stored there.
+
+\newpage
+\sect{The UP construction}{Forcing a unique endpoint with ordinary gates}
+\noindent Write $P_i=2^{2^i}$ and $R_i=2^i-1$. All fixed indices below may be very large. Let $V$ be the positive integers prime to seven. A single product supplies the two divisor masks on $V$ with respective first operands
+\[
+ F_0=\{d\in V:d>1,\ d\text{ odd}\},\qquad
+ F_1=\{d\in V:d\equiv3\bmod4,\ 3\nmid d\}
+\]
+and common cofactor $V$. Indeed $(F_0\cup7F_1)\cdot V$ separates the answers by exact valuation at seven. The first complement in $V$ gives the powers of two. Put
+\[
+ G=\{y\in V:\nu_3(y)=1,\ 257\mid y,\ y\notin F_1\cdot V\}.
+\]
+Every member has odd part $3\bmod4$, since its odd prime factors besides $3$ are $1\bmod4$.
+
+\begin{lem}\label{gap}
+For $b\ge0$, $D>0$, one has $2^b(2^D-1)\in G$ exactly when $D=2^W$ for some $W\ge4$.
+\end{lem}
+\begin{proof}
+An odd factor $s>1$ of $D$ gives a divisor $2^s-1$ that is $3\bmod4$ and prime to three. If the argument is in $V$ this violates the divisor mask. When $D$ is a power of two, the order of two at any odd prime of $2^D-1$ other than three is a multiple of four. Three occurs exactly once by the order six modulo nine, provided $D$ is even. Seven is absent by order three. The order modulo $257=2^8+1$ is sixteen. This proves both directions.
+\end{proof}
+Consequently $w$ a power of two and $w-1\in G$ selects precisely $P_i$ for $i\ge4$. For any fixed $f\ge2$ the residue of $P_i$ modulo $2^{2^f-1}-1$ determines $i\bmod f$, since the successive orders of two are $2^f-1$ and $f$ by size.
+
+Fix a sufficiently large multiple $T$ of $30$. Use two separately readable sums,
+\begin{align}
+ N&=2P_u+2^z,&u&=T+30m,\quad 3\mid m,\quad m>0,\quad z\text{ even},\quad z\equiv3\bmod R_{30},\label{sh}\\
+ N&=3P_t+y,&t&=T+30v,\quad 3\mid v,\quad v>0,\quad y\in G.\label{ep}
+\end{align}
+The exponent test on $2^z$ uses its residue modulo $2^{2R_{30}}-1$. The two binary positions in~\eqref{sh} have opposite parity, making this representation unique.
+
+\begin{prop}\label{shape}
+The conjunction of~\eqref{sh} and~\eqref{ep} is UP-only of cost $(1,1)$. Its values are exactly
+\[
+ N=P_u(P_W+2),\qquad W\ge4,\quad W\equiv1\bmod30
+\]
+with $u$ as above. The only possible endpoint in~\eqref{ep} is $t=u$.
+\end{prop}
+\begin{proof}
+For $t<u$ the lower of $z,2^t$ is isolated by at least two positions, since they are even and distinct modulo three, and $2^u+1$ is larger than $2^t+1$. The odd part of $y$ is $1$ or $-3$ modulo four. For $t>u$, positivity forces $z>2^t$, giving odd part $1\bmod4$ again. Both contradict $G$. At $t=u$, $y=2^z-P_u>0$, so Lemma~\ref{gap} gives $z=2^u+2^W$. Since $2^u\equiv1\bmod R_{30}$ and two has order thirty there, the required residue is equivalent to $W\equiv1\bmod30$. The same steps give sufficiency. Section~\ref{pack} gives the simultaneous implementation.
+\end{proof}
+
+\newpage
+\sect{Shared divisors}{Reading several cells from one split}
+\noindent Here we use the extension in Theorem~\ref{main}A. All comparisons are on the logical split $x=3P_t$, $y=N-x>0$. Testing any nonzero residue of a gcd modulo $23$ takes a single allowed test, by multiplying both arguments by the same modular inverse. Zero is the complement of the union of the other residues.
+
+\topic{Direction and range}
+Put $L_t=P_t+1$. At the unique endpoint require $\gcd(x+3,y)\not\equiv3\bmod23$. This forces $W>u$. Indeed $3\mid N$, $3\nmid L_t$ and
+\[
+ \gcd(x+3,y)=3\gcd(L_u,P_W-1)=
+ \begin{cases}3L_u& W>u,\\3&W<u.\end{cases}
+\]
+Here $P_u\equiv-1\bmod L_u$, and every prime divisor of $L_j$ has order $2^{j+1}$ for the base two. Equality $W=u$ is excluded by parity. The two answers differ modulo $23$ because $23\nmid P_u$.
+
+Admit the endpoint and those splits with $y>6$ and $\gcd(x+3,y-6)\not\equiv3\bmod23$. This second gcd is $3\gcd(L_t,N-3)$. For $t<u$ both $P_u,P_W$ are $1\bmod L_t$, giving $3L_t$. At $t=u$, $N-3\equiv-6\bmod L_t$. For $t>u$ positivity implies $t<W$ since $t\ne W$ and $P_{W+1}>N$. Now $N-3\equiv3(P_u-1)\bmod L_t$. The last two cases give just three. Thus the admitted addresses are exactly the positive multiples of three $v\le m$.
+
+\begin{lem}[Exact readout]\label{gcd}
+For any fixed $b\ge0$ with $a=T-30b>0$, set $g=\gcd(W,v+b)$. At every admitted split,
+\begin{equation}\label{read}
+ \gcd(x-3P_a,y+3P_a)=P_a(2^{\,2^g-1}+1).
+\end{equation}
+The residue of the left side modulo $23$ determines $g\bmod5$.
+\end{lem}
+\begin{proof}
+The gcd equals $\gcd(x-3P_a,N)$. We have
+\[
+ x-3P_a=3P_a(2^{\,2^a R_{t-a}}-1),\qquad
+ N=2P_u(2^{R_W}+1).
+\]
+Since $W$ is odd, $R_W\equiv1\bmod3$ and $\nu_3(N)=1$. Three already divides the parenthesis in $x-3P_a$, so the leading three can be discarded. For odd $A,B$ and $a>0$,
+\[
+ \gcd(2^A+1,2^{2^a B}-1)=2^{\gcd(A,B)}+1 .
+\]
+Indeed the gcd divides $2^{2\gcd(A,B)}-1$ and is coprime to $2^{\gcd(A,B)}-1$. The reverse divisibility follows from parity. Now $\gcd(R_W,R_{t-a})=R_g$ by Euclid's algorithm and $(W,30)=1$. This proves~\eqref{read}.
+
+Divide the residue by $P_a$, subtract one and double to recover $P_g\bmod23$. Since $2^{11}-1=23\cdot89$, two has order eleven modulo $23$. Its order modulo eleven is ten since $2^5\equiv-1$ and $2^2\not\equiv1$. Thus the residue determines $g\bmod10$, which suffices.
+\end{proof}
+
+\topic{Affine tests}
+Write $D_0$ for the common product scale of Section~\ref{pack}. Given $D_0A$ and a desired test $aw+b\in A$, represent $w$ by $Lw+F_*$ and test membership in
+\[
+ \frac L{aD_0}(D_0A)+(F_*-Lb/a).
+\]
+Here $L=2D_0$ suffices for $a=1,2$ and $F_*=LP_T$ suffices for all positive shifts, including the doubled probes of Part B. Use direct dilations for $2P_u$ and $3P_t$ as sets. Intersect complements with the logical row. In particular no inverse dilation is required.
+
+\newpage
+\sect{The machine}{A common finite verification rule}
+\noindent Fix a deterministic one-sided tape machine recognizing a c.e.-complete set $E$ of positive unary lengths. After fixing the machine and all circuit constants, we restrict the reduction to $e\ge e_0$ for a sufficiently large constant $e_0$. Removing finitely many inputs preserves completeness. Halting states are absorbing. A left move from the first square stays there. Each cell has a tape symbol, optionally carrying a head state.
+
+An all-zero word is inactive. An active word codes a triple of cell symbols (left, center, right), an initial-row flag and a rightmost-column flag. An exterior symbol is legal only in neighbor entries. Fix a binary code of length $\ell$ and distinct primes $\ell_i>5$, $1\le i\le\ell$. Put $c_i=6\ell_i$. In both constructions take $T$ so large that $T-90\max_i c_i>20$. Require $m$ and the addresses $v$ inspected to be prime to every $\ell_i$. This restriction is inherited by the descendants used below.
+
+For Part A the guard and letter bits are
+\[
+ \gcd(W,v)\bmod5\in\{2,3\},\qquad
+ B_i(v)=[\,\gcd(W,v+c_i)\equiv4\bmod5\,].
+\]
+The guard is inherited under removing or adding factors two and three. Lemma~\ref{gcd} reads it with $b=0$. The offsets for the current, left, next and new rightmost letters are respectively
+\[
+ c_i,\qquad 2c_i,\qquad 3c_i,\qquad 3c_i/2.
+\]
+For example, $\gcd(W,2v/3+c_i)=\gcd(W,v+3c_i/2)$ when $3\mid v$. The same table will work in Part B.
+
+\topic{Conditions for a miss}
+Require the endpoint to be guarded, active, initial and rightmost. At every inspected guarded address reject illegal codes. At every active one among them impose the following conditions.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item The left entry is exterior exactly when $v$ is odd. The right entry is exterior exactly when the rightmost flag is set. For even $v$, the cell $v/2$ is active, nonrightmost, with the same initial flag. Its center and right entries equal the current left and center.
+\item An initial center is a stroke unless rightmost, in which case it is blank. The initial head occurs precisely at the left endpoint in its starting state.
+\item If $9\mid v$, the cell $v/3$ is active, noninitial and nonrightmost. Its center is the one-step update from the triple, treating the right exterior as blank. At a rightmost cell require also an active noninitial rightmost cell at $2v/3$, updated from a blank with the old center on its left and a blank on its right.
+\item If $9\nmid v$, every head at the center must be accepting.
+\end{enumerate}
+\topic{Soundness}
+Write $m=2^e3^{H+1}p$, $(p,6)=1$. Starting from $m$, the conditions force the array
+\begin{equation}\label{cone}
+ v_{h,i}=2^i3^{H+1-h}p,\quad 0\le h\le H,\quad 0\le i\le e+h .
+\end{equation}
+Halving fills the first row. Division by three and the extra rightmost update force each next row, whose last address is $(2/3)^hm$. All addresses are distinct by their valuations. Overlap gives the true triples. The first row has $e$ strokes and one blank. A one-head row produces the unique next row since no head can reach beyond the added blank. The last row therefore contains an accepting head. This argument uses only guard inheritance and the presence of all required addresses.
+
+\newpage
+\sect{Realization}{Programming the gcd residues and selecting the input}
+\noindent Suppose $e\in E$, $e\ge e_0$, and let $H$ be an accepting time. Put $M=2^e3^{H+1}$. We will take $m=Mp$ with $p$ a large prime. Prescribe words at $jp$, $1\le j\le M$, using~\eqref{cone} on the array and zero elsewhere. Only indices $j$ prime to every $\ell_i$ need inspection. Put $n=2^{e+1}$ and fix an odd $w_0>T+1$ with $w_0\equiv1\bmod6$.
+
+For each prescribed one at $(j,i)$ take a distinct prime $q_{ji}>2M\max c_i$ with $q_{ji}\equiv4\bmod5$ and $q_{ji}\equiv1\bmod 6(2n)$. Choose a prime $p$ larger than all markers and all fixed offsets, with
+\[
+ p\equiv2\bmod5,\quad p\equiv1\bmod 6(2n),\quad
+ p\equiv-c_i j^{-1}\pmod{q_{ji}} .
+\]
+These choices use the Chinese remainder theorem (CRT) and Dirichlet's theorem~\cite{Dir}. Put $u=T+30m$. Choose a further prime $w>u+m+\max c_i$ with $w\equiv(p\prod q_{ji})^{-1}\bmod30$ and $w\equiv w_0\bmod 2n$, and set $W=pw\prod q_{ji}$. Then $W>u$ and $W\equiv1\bmod30$.
+
+The guard holds exactly when $p\mid v$, since $w>m$ and the markers are $-1\bmod5$. At any inspected $j'p$, neither $p$ nor $w$ divides $j'p+c_k$. Moreover
+\[
+ q_{ji}\mid j'p+c_k\quad\Longleftrightarrow\quad jc_k=j'c_i
+ \quad\Longleftrightarrow\quad (j,i)=(j',k).
+\]
+The first equivalence uses the size bound. The second follows since no $\ell_i$ divides $j$ or $j'$. Thus the gcd is $q_{ji}$ for a one and $1$ for a zero. This realizes every letter and gives a miss.
+
+\begin{lem}[Zero-start queries in Part A]\label{zeroA}
+Let $J=P_T$, $c=P_{w_0}+2$, $d=2^T(2^n+1)$ and $h_e=2^d+1$. For sufficiently large fixed $e_0$ the condition $h_e\mid JN+c$ forces $\nu_2(m)=e$ on every Part A miss. The preceding realization satisfies this divisibility.
+\end{lem}
+\begin{proof}
+The exponents in $JN$ are $\alpha=2^u+2^T+2^W$ and $\beta=2^u+2^T+1$, respectively even and odd. Reduce each power to a signed power of exponent below $d$ using $2^d\equiv-1$. Take $e_0$ so $d>2^{w_0}+4$. Their sum lies in $[-2^d,2^d]$. Besides $-c$ the only possible representative is $2^d-2^{2^{w_0}}-1$. This exceeds $2^{d-1}$ and has more than two binary ones, so is impossible. A difference of powers cannot give $-c$, whose magnitude has two nonadjacent ones. Hence both signs are negative. Since $d$ is even, parity forces $\beta\equiv d+1\bmod 2d$. Thus $2^{u-T}\equiv-1\bmod 2^n+1$. The order of two is $2n$ as $n$ is a power of two, forcing $\nu_2(30m)=e+1$.
+
+Conversely, this valuation gives the same congruence, and $(2^{u-T}+1)/(2^n+1)$ is odd. Hence $\beta\equiv d+1\bmod 2d$. Also $W\equiv w_0\bmod 2n$ with both indices above $T$, giving $2^W\equiv2^{w_0}\bmod 2d$. This yields $\alpha\equiv d+2^{w_0}\bmod 2d$ as required.
+\end{proof}
+
+\topic{The cost of sharing}
+At every cell the same pair $x,y$ supplies all the comparison arguments in~\eqref{read}. Even though each residue is an element of a fixed finite set, the argument involves both summands. A truth table on the resulting residues is legal in Part A. An ordinary sum would require a finite union of conditions on the arms separately. Sections 10 and 11 show a limitation on producing such conditions by ordinary products.
+\newpage
+\sect{An ordinary sum}{One divisor family with no channel labels}
+\noindent For Part B let $\mathcal R$ be any decidable set of primes $r>T+5$ containing arbitrarily large primes in every reduced residue class of every modulus. Write
+\[
+ D_r=2^{R_r}+1,\qquad F=\{P_r+2:r\in\mathcal R\}=\{2D_r:r\in\mathcal R\}.
+\]
+One extra product component $F\cdot V$ recognizes on $s\in V$ the predicate $B(s)$ that some $D_r$ divides $s$, by testing $2s$. All $P_r+2$ are in $V$ since $P_r\equiv2$ or $4\bmod7$. This time use
+\[
+ N=2P_u+2^z,\quad u=T+10m,\quad x=P_t,\quad t=T+10v,\quad y=N-x .
+\]
+Keep the previous restrictions on $m,v$ and require $z$ even and divisible by three. Shape uniqueness again follows by parity. Every required address $v\le m$ has $y>0$. Define $A=2^u+1-z$, which may be negative on an arbitrary candidate, and $C=2^T+1-100$.
+
+\begin{lem}\label{signedread}
+For $r\in\mathcal R$, $a=T-10b$ with $20\le a\le T$, and $y>0$,
+\begin{align}
+ D_r\mid y+P_a
+ &\ \Longleftrightarrow\ R_r\mid A,\quad r\mid t-a,\label{wordD}\\
+ D_r\mid y-P_T-2^{100}
+ &\ \Longleftrightarrow\ R_r\mid A-C,\quad r\mid t-T,\quad r\mid u-T.\label{guardD}
+\end{align}
+\end{lem}
+\begin{proof}
+Modulo $D_r$ use the representative $U$ for $P_u$ given by $P_i$ if $i=u\bmod r$ is positive, and $-2$ otherwise. Indeed $2^u\equiv2^i\bmod R_r$. Its even representative modulo $2R_r$ is $2^i$ if $i>0$ and $1+R_r$ otherwise. Define $X$ for $P_t$ in the same way, with index $j$. Reduce $2^z$ to $\epsilon 2^p$, $0\le p<R_r$. Each divisibility becomes an integer equality of this signed power with, respectively,
+\[
+ X-2U-P_a,\qquad X-2U+P_T+2^{100}.
+\]
+In fact the total absolute size of the terms moved to one side is at most $P_{r-1}^2/4+5P_{r-1}<D_r$.
+
+Group terms at equal clock indices, combining all indices at most three into one block. The small block has magnitude at most $3\cdot2^8$. Subsequent blocks have coefficients of magnitude at most three at exponents $2^i$ for $i\ge4$, plus the isolated exponent $100$. Adjacent exponents differ by at least eight. Two or more nonzero blocks cannot give a signed power. The lowest determines the valuation, while the rest form a nonzero multiple of the next power with magnitude more than twice that of the lowest block.
+
+The contribution $X-2U$ never cancels by itself, since among the representatives none is twice another. In the first expression a single block therefore requires $j=a$ (if only $i=a$, its coefficient is $-3$). In the second, the isolated $100$ requires $X-2U+P_T=0$, hence $i=j=T$. In the first case $D_r\mid N$ is equivalent to $R_r\mid A$ since $A$ is odd. In the second, $2^z\equiv2^{100}$ is equivalent to $R_r\mid z-100$ by evenness and order $2R_r$. This order follows by size and $2^{R_r}\equiv-1$. Now $r\mid u-T$ gives the stated condition on $A-C$. The implications reverse directly.
+\end{proof}
+
+\topic{Domain of the probes}
+Use every indicated split with $y>0$. The guard is $B(y-P_T-2^{100})$, and the offsets for $B(y+P_{T-10b})$ are those of Section 4. All arguments are positive. Indeed $N$ and $x$ are multiples of $2P_T$ unless $z$ is small. If $z\le 2^T+1$, positivity forces $t\le u$, whence $y\ge P_u$. Otherwise $y$ is a positive multiple of $2P_T$. Modulo seven $N,x,y$ are $5,2,3$ and the guard and letter arguments are $-1,5$. Thus all tests survive the cofactor restriction.
+
+\newpage
+\sect{Sparse programming}{A second realization with ordinary gates}
+\noindent By Lemma~\ref{signedread} the guard says that some $r\in\mathcal R$ divides $v$ and $m$ with $R_r\mid A-C$. It is inherited. A letter test says $r\mid v+b$ and $R_r\mid A$ for some $r\in\mathcal R$. For $a=T-10b$, each such $D_r$ divides both $N$ and $x-P_a$, so the single unary test supplies a genuine common divisor. Every $r$ is prime to $30$, giving exactly the neighbor identities of Section 4.
+
+Require the endpoint conditions at every split where $y$ has no divisor $3\bmod4$, using the common cofactor $V$. At $t=u$, $y=P_u+2^z$ always passes. Indeed after removing powers of two the sum is either $1$ or $1+2^{2k}$ with $k>0$. At an odd prime dividing the latter, $2^k$ has order four. This proves soundness even if other splits also pass.
+
+\topic{Programming}
+For an accepting computation take the same $M$ and words as in Section 5. Choose the distinct $q_{ji}$ now in $\mathcal R$ above the same size bound. Choose $p\in\mathcal R$ arbitrarily large with $p\equiv-c_i/j\bmod q_{ji}$ for all markers. Put $m=Mp$, $u=T+10m$. Let
+\[
+ n=2^{e+1},\quad d=2^n+1,\quad \lambda=2^{T+2},\quad
+ J=P_T/2,\quad c=2^\lambda-1,\quad h_e=2^d+1.
+\]
+We seek $1<A<2^{u-1}$ satisfying
+\[
+ A\equiv5\bmod6,\quad A\equiv C\bmod R_p,\quad
+ A\equiv0\bmod R_{q_{ji}},\quad A\equiv-\lambda\bmod d .
+\]
+The moduli are pairwise coprime. In particular $d$ and all $R_r$ here are prime to six. A common prime of $d$ and $R_r$ would have order dividing both $2n$ and the odd prime $r$. We can also ensure $R_r\nmid A$ for every unchosen $r\in\mathcal R$. For $r=p$ this follows from $0< C<R_p$. For all others the CRT progression is invertible modulo $R_r$. If the interval contains $L$ candidates, at most $L/R_r+1$ fail for each $r\le u$, and no larger $r$ matters. Here $L/u\to\infty$ as $p$ grows, since the total modulus is at most a fixed constant times $2^p$ and $u=T+10Mp$. The sum of $1/R_r$ over $r>T+5$ is less than $1/2$ by geometric comparison. A valid choice follows.
+
+Set $z=2^u+1-A$. As $A\equiv5\bmod6$, the exponent $z$ is even and divisible by three. We have $2^{u-1}<z<2^u$. Larger $t$ give no positive split. For $t<u$ the odd part of $y$ is $-1\bmod4$, leaving just the true endpoint. Since $p$ is the only prime of $\mathcal R$ dividing $m$, precisely the multiples of $p$ are guarded. The collision argument in Section 5 gives the prescribed words.
+
+\begingroup\linespread{1.035}\selectfont
+\begin{lem}[Zero-start queries in Part B]
+With the constants just defined, $h_e\mid JN+c$ forces $\nu_2(m)=e$ on every Part B miss. The preceding realization satisfies this divisibility.
+\end{lem}
+\begin{proof}
+Take $e_0$ large enough that $d>\lambda+4$. The exponents in $JN$ are
+\[
+ \beta=2^u+2^T,\qquad \alpha=z+2^T-1=\beta-A .
+\]
+They are even and odd respectively. Reduce as in Lemma~\ref{zeroA}. The signed sum must be $1-2^\lambda$ or $2^d-2^\lambda+2$. The latter exceeds $2^{d-1}$ and has more than two binary ones. The former cannot be a sum of two negative powers, since its magnitude has $\lambda$ ones. A difference of powers equaling this odd integer must be $1-2^\lambda$ with the indicated powers. Now $d$ is odd and $\lambda$ even. The positive unit must come from the even exponent and the negative power from the odd one. We obtain precisely
+\[
+ \beta\equiv0\bmod 2d,\qquad \alpha\equiv d+\lambda\bmod 2d .
+\]
+As before $2^{u-T}\equiv-1\bmod d$ forces $\nu_2(10m)=e+1$. Conversely, the chosen $m$ gives $d\mid\beta$, hence $2d\mid\beta$. The chosen odd $A\equiv-\lambda\bmod d$ gives the other congruence.
+\end{proof}
+
+\endgroup
+\newpage
+\sect{Sparsity and decidability}{Why arbitrary thinning is possible}
+\noindent The computation in Part B never needs access to a prescribed prime. It needs a fresh prime in a prescribed reduced class. This distinction allows us to thin the input independently of the accepting computation. We arrange the thinning so its residue sequences remain simple enough for an independent decision procedure.
+\begin{prop}\label{thin}
+For each function $f$ in Theorem~\ref{main}B there exists a strictly increasing computable sequence of prime indices $r_1,r_2,\ldots$ satisfying the residue requirement of Section 6 and the progression bound of the theorem.
+\end{prop}
+\begin{proof}
+For $j\ge1$ list the units modulo $j!$ in an order such that the list for $(j+1)!$ projects to repetitions of the list for $j!$. This is possible by equal fiber sizes under reduction, taking one lift per unit in each round. At step $j$ take the $j$th entry cyclically in the list for $j!$. Choose a prime $r_j>T+5$ in this class, larger than its predecessor, and put $a_j=P_{r_j}+2$. Thus modulo $k!$ the sequence of primes from $j=k$ onward cycles through all units. Every reduced residue class occurs infinitely often by projection. For $j\ge2$ also impose
+\[
+ f\big(\lfloor a_j/a_{j-1}\rfloor\big)\ge j .
+\]
+Dirichlet's theorem and unboundedness guarantee termination of a search. Both the index set and $F$ are decidable by increasing enumeration. If an $l$-term progression contains at least three members with last member $a_j$, its step is at most the distance between two earlier hits and hence less than $a_{j-1}$. Its span is at least $a_j-a_{j-1}$. Thus $l>a_j/a_{j-1}$ and even $j\le f(l)$. At most two hits need no estimate.
+\end{proof}
+\noindent The tagged product operand in Section 9 differs from a purely periodic set at $O(1)+f(l)$ points of any $l$-term progression. A fixed dilation pulls the progression back to one of at most the same length and the UP part adds only a finite discrepancy.
+
+\begin{cor}[Addition alone]
+For the $F$ of Proposition~\ref{thin}, progression coverage for circuits with UP sets and $F$, arbitrary sums and no products is decidable uniformly in circuit descriptions.
+\end{cor}
+\begin{proof}
+Encode numbers by finite sets of binary positions. Monadic second-order logic on the positions expresses finiteness by boundedness, addition by a carry set with the local binary addition rule, and hence constants, progressions and the entire circuit. The test for $F$ requires exactly position one and one position in the predicate $\{2^{r_j}\}$.
+
+By B\"uchi's theorem~\cite{Buchi} it suffices to decide acceptance of this predicate word by a given B\"uchi automaton. Record for each finite block its possible state pairs and which pairs admit an accepting visit. These summaries compose in a finite monoid, so summaries of zero runs are effectively eventually periodic in their lengths. Modulo any fixed integer the sequence $2^{r_j}$ is effectively eventually periodic by the cyclic lists and eventual periodicity of powers. Thus the growing gaps between markers give effectively eventually periodic block summaries. On their periodic tail a finite graph on states and phases decides whether a reachable cycle can visit acceptance. This gives the claimed algorithm.
+\end{proof}
+
+\topic{The threshold}
+The algorithm uses $f$ only through the effective enumeration of the prime sequence. No bound on the running time of the selection of a prime is needed. The cyclic lists control all residue sequences while the spacing condition controls the count on each progression.
+
+\newpage
+\sect{Gate accounting}{Implementing the fixed circuits}\label{pack}
+\topic{One product}
+Use $(F_0\cup7F_1)\cdot V$ in Part A, adding the component $7^2F$ to the first operand in Part B. Exact valuations at seven isolate the components. Bring all to scale $D_0=7^2$ by dilation. In Part B the endpoint mask for divisors $3\bmod4$ can use a further component $7^3\{d\in V:d\equiv3\bmod4\}$ and common scale $7^3$. All arguments on which the proof relies were shown to be seven-units. Both models produce the powers $P_i$ after the product. In Part B the particular set $F$ is supplied independently.
+
+\topic{One sum}
+Use separately readable queries for the shape, the required endpoint in Part A and all forbidden configurations. A Boolean condition on unary answers expands to finitely many pairs $U_j,V_j$ by its truth table. In Part A retain the fixed Boolean condition on the joint gcd answers for each pair. Part A needs at most ten pairs. Use one for the shape, one for the endpoint with the direction test, and eight for errors, classified by parity of $v$, $9\mid v$ and $y\in G$. Within a class the entire error rule, including the range check, is a Boolean function of gcd tests. Both arms have known residues modulo $23$ on shaped targets since $u,t$ are multiples of thirty and $z\equiv3\bmod R_{30}$, with $11\mid R_{30}$. Restrict the arms to these residues. With $q$ pairs indexed from $0$, set
+\[
+ H=4(q+1)^2,\quad c_j=(q+1)j,\quad d_j=H+j-c_j,\quad B>512H
+\]
+where $B$ is a power of two. Use the self-sum on the union of
+\[
+ B(LU_j+F_*)+C_j,\qquad B(LV_j+F_*)+E_j .
+\]
+Take $C_j=128c_j+\delta_j$, $E_j=128d_j+\epsilon_j$ with perturbations in $[0,22]$. In Part B take both perturbations zero. In Part A choose them to make the two encoded residues modulo $23$ equal to $2j,2j+1$. The joint test identifies the residue pair by testing $\gcd(X+r,Y+s)\equiv0\bmod23$ with suitable positive shifts. Only the intended pair contributes to residue $C_j+E_j\bmod B$, since division of the tag sum by $128$ discards both perturbations. Two left tags are too small, two right tags too large, and $c_i+d_j=H+j+(q+1)(i-j)$ lies in the designated interval only if $i=j$. There is no wrap. In Part A the joint relation branches on the two tags in either order. For encoded summands $X,Y$, testing $g=\gcd(x+b,y+c)$ uses
+\[
+ \gcd(X-BF_*-C_j+BLb,\ Y-BF_*-E_j+BLc)=BLg .
+\]
+The scale is a unit modulo $23$. Multiply both arguments by the same positive constant to select any desired nonzero residue by a test for one. This describes exactly the extra permission in Part A.
+
+\topic{Final row}
+Translating the selected rows by $256H-C_j-E_j$ aligns all answers at $DN+F'$, with $D=BL$, $F'=2BF_*+256H$. Apply the indicated Boolean conditions for a miss. Dilate this row of misses by $J$ and translate by $Dc-JF'\ge0$, using $F'/D<2P_T+1$ and the values of $c,J$ in each model. Complement the result to obtain $S$. Its misses are exactly $D(JN+c)$. The scale $D$ is supported on two and seven, both prime to $h_e$ since two has odd order modulo seven. Hence for $e\ge e_0$ in both models
+\[
+                  h_e\N\not\subseteq S\quad\Longleftrightarrow\quad e\in E .
+\]
+All memberships are decidable by bounded factor and split searches with decidable operands. Enumerating missed terms gives the co-c.e. upper bound. This proves Theorem~\ref{main}.
+
+
+\newpage
+\sect{A local obstruction}{What dyadic product tests cannot recover}
+\noindent Return to the Part A targets with $W>u>t$. Allow the reader to know the entire address $t$, an arbitrary fixed finite coloring of $N$, and any finite list of UP tests on the remainder $y=N-3P_t$. Also allow any finite list of tests
+\begin{equation}\label{flat}
+ Z=(Ay+B)/D\in U\cdot V',\qquad A,D>0,\quad B\in\mathbb Z ,
+\end{equation}
+where $U,V'$ are UP with eventual periods powers of two. Nonintegral arguments fail. Different tests may have unrelated constants, periods and finite prefixes.
+
+\begin{thm}\label{obs}
+No reader of this kind always recovers $[\,\gcd(W,v+c_i)\equiv4\bmod5\,]$ at inspected guarded addresses. This holds even if the reader is given all the other bits at that address and its required neighbors.
+\end{thm}
+\noindent We prove a stronger statement. Without the finite coloring, the same observations at arbitrarily many fixed addresses are compatible with all words of prescribed bits at those addresses. We may prescribe the guard and other bits at the same time. The targets need only have the shape and the required direction, with no machine assumptions.
+
+\topic{Progressions of indices}
+Start with independent progressions of $t,u,W$ satisfying all index restrictions and $W\equiv1\bmod5$. Keep $W>u>t$ and allow the indices to be arbitrarily large. A refinement replaces each progression by a subprogression and may increase a common lower bound. For each fixed modulus the sequence $P_j$ is eventually periodic modulo it, by iterated squaring. Thus we can freeze any finite list of ordinary congruences by refinement. This includes integrality, UP tests and the cases where one factor in~\eqref{flat} is below its periodic threshold. Indeed fixing a positive small factor gives a UP test of the other factor. All $Z$ grow uniformly on this region.
+
+\begin{lem}\label{stable}
+After refinement, for every integral probe $Z$ and every pair of residues modulo its common dyadic period $2^s$, the existence of positive factors $Z=ab$ in those residues, ignoring size thresholds, is constant throughout the region.
+\end{lem}
+\begin{proof}
+Enlarge $s$ to at least one. Either $\nu_2(Z)$ is fixed ($B\ne0$), or it tends uniformly to infinity ($B=0$), since $\nu_2(y)=2^t$. In the second case restrict to $\nu_2(Z)\ge2s$. A pair with both residues nonzero is then impossible. If one is zero choose that as the second factor and put at most $s$ twos in the first, using exactly $s$ when both are zero. This preserves the prescribed residues.
+
+For one residue pair, if there are no witnesses arbitrarily far out, raise the lower bound. Otherwise choose a witness with $t$ sufficiently large. Remove from its first factor all odd primes $q$ with $\nu_2(\ord_q2)>t$, moving them to the second factor. Each is $1\bmod2^{t+1}$, so neither residue changes. Let the resulting first factor be $a_0$. Its power of two is bounded independently of the witness.
+
+We can preserve $Z\bmod 2^sa_0$ on a refinement through this witness. Indeed for any retained odd prime power $q^k$, the two-part of the order of two is unchanged from that modulo $q$, since the kernel of reduction has odd order. Thus $P_j$ modulo $q^k$ is periodic already for $j\ge t$. The fixed denominator $D$ adds only fixed primes or higher powers, and the two-part of $D2^sa_0$ is bounded. Refining the three index classes therefore preserves the divisibility by $a_0$ and the desired quotient residue. Iterate through the finite list.
+\end{proof}
+
+\newpage
+\sect{Independent words}{Preserving every probe while changing the gcd}
+\topic{Programming after refinement}
+Take a common modulus $L$ for the final three index progressions, divisible by $30$. For any $k$ choose distinct large addresses $t_1,\ldots,t_k$ in their prescribed class. For each address and each offset $a=T-30b$ with $b\in\{0\}\cup\{c_i,2c_i,3c_i,3c_i/2:1\le i\le\ell\}$ reserve a distinct prime $p_{ja}\equiv2\bmod5$ larger than $L$ and all offset differences. Impose $t_j\equiv a\bmod p_{ja}^3$ and at every other address avoid all the offsets modulo this prime. Choose the primes before the addresses, large enough for these choices. CRT allows all these conditions. Choose one admissible $u$ above every address.
+
+The offsets are pairwise distinct since the $\ell_i$ are distinct primes above five. At every prime dividing some $t_j-a$ other than the reserved primes, fix $W$ modulo the highest relevant prime power in a way compatible with its progression. Each gcd now has a fixed contribution coprime to five because $W\equiv1\bmod5$. At the prime reserved for $(j,a)$ prescribe the valuation of $W$ between zero and three by a congruence modulo $p_{ja}^4$. All other pairs are unaffected. Since $2$ generates the units modulo five, every $\gcd(W,t_j-a)\bmod5$ can be chosen independently among the four units. These gcds equal $\gcd(W,v_j+b)$, where $v_j=(t_j-T)/30$. Fix the guard and the unwanted bits. Each desired word on the remaining bit leaves a progression of possible $W$.
+
+\topic{Restoring the size thresholds}
+Fix one word. With $t_j,u$ fixed and $W$ growing in its progression the numerator of each integral probe is
+\[
+ ZD=L_0P_W+C_0,\qquad L_0=A P_u,\qquad C_0=A(2P_u-3P_{t_j})+B .
+\]
+For sufficiently large indices $C_0$ is positive and its odd part exceeds the odd part of $L_0$. For $B\ne0$ this follows from $\nu_2(C_0)=\nu_2(B)$, and for $B=0$ from $2P_u/P_{t_j}-3$ tending to infinity. In particular $C_0\nmid L_0$.
+
+Let $K_W$ be the full part of $ZD$ supported on two and the odd primes $q$ with $\nu_2(\ord_q2)\le W$. Every other prime factor is $1\bmod 2^{W+1}$, so $K_W\equiv C_0\bmod2^{W+1}$. Equality is impossible since it would imply $C_0\mid L_0P_W$ despite the odd-part bound. Thus $K_W$ tends to infinity. Its divisibility at a given sufficiently large $W$ persists along a subprogression by the same order argument as in Lemma~\ref{stable}, the valuation at two being fixed. Choose successively larger such multiples. Every strict multiple adds at least one prime factor counted with multiplicity. After removing the fixed denominator this forces as many odd prime factors of $Z$ as desired. Repeat for all probes and addresses.
+
+In any feasible residue factorization with one factor below threshold, the other now has arbitrarily many odd prime factors. Among a bounded number of them a nonempty subproduct is $1\bmod2^s$, by repeated partial products in the finite unit group. Transfer sufficiently many disjoint such subproducts to the small side, leaving enough on the large side. Both thresholds are met with the same residues. Thus every product answer has been fixed independently of the word. More words than target colors force a collision. At an address where the two words differ every allowed observation agrees, proving Theorem~\ref{obs}.
+
+\newpage
+\sect{Consequences}{The remaining one-product question}
+\noindent The obstruction concerns a specific local computation. It covers arbitrarily many probes with arbitrary fixed affine shifts, including the argument that would be used to replace a shared gcd by an ordinary unary divisor mask. The period restriction applies to the two factors inside each product. The proof uses it when exceptional primes are moved from one factor to the other. Such primes are forced to be one modulo a large power of two. They need not be one modulo a prescribed odd modulus.
+
+\topic{A quantitative distinction}
+The Part A targets are unusually sparse. On any $l$-term progression, the corresponding output has at most
+\[
+                 O\big((1+\log\log(l+2))^2\big)
+\]
+misses, with a constant independent of the start and step. To see this, pull the progression back under the increasing affine map $N\mapsto D(JN+c)$. For length at least two write the new step as $2^v h'$ with $h'$ odd. The window of $w=\lceil\log_2 l\rceil$ binary digits beginning at $v$ distinguishes its terms, since the lower digits agree and multiplication by $h'$ permutes residues modulo $2^w$.
+
+The two possible one-positions are $2^u+1$ and $2^W+2^u$, with $u<W$. An interval of $w$ positions contains $O(1+\log w)$ powers of two. It contains $O((1+\log w)^2)$ possible sums of two distinct powers. Indeed, the larger power is either at most $2w$, giving that bound directly, or belongs to one of at most two dyadic scales, since a sum lies between that power and three halves of it. With the larger power fixed, the smaller is in an interval of length $w$. When both positions occur in the window, the larger position uniquely determines the smaller by binary expansion. Counting also the empty and single-position windows proves the estimate.
+
+\topic{What would finish the reduction}
+In Part A an ordinary implementation needs to recover the direction, the interval and the letter tests on the same split, or enforce equivalent conditions by another construction. In Part B it would suffice to implement the one predicate $B(s)$ of Section 6 on its promised arguments by parallel products with UP operands and the same gate accounting. Arbitrarily sparse infinite exceptions do not imply that the exceptions can be removed. Nor does Theorem~\ref{obs} exclude a different encoding, products with odd periods, or nonlocal uses of the sum.
+
+A fixed hard output in the original model would imply hardness of the uniform problem, which also takes a circuit description. The two extensions proved here do not imply either conclusion for the original model. Ordinary binary Goldbach remains a separate single query.
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\makeatletter
+\let\@mkboth\@gobbletwo
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{4pt}{2pt}{\sffamily\bfseries\normalsize\color{blue}}}
+\makeatother
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{F} L. Fortnow. \href{https://github.com/fortnow/AI-Papers/blob/main/circuits-over-sets-undecidable.pdf}{The membership problem for circuits over sets of natural numbers is undecidable}. Manuscript, December 2026. See also \href{https://blog.computationalcomplexity.org/2003/01/circuits-over-sets-of-natural-numbers.html}{Circuits over sets of natural numbers}, 2003.
+\bibitem{Buchi} R. D. Wehr. \href{https://www.cs.toronto.edu/~wehr/buchis_theorem_relating_finite_automata_on_streams_and_S1S.pdf}{Monadic second order logic and automata on infinite words. B\"uchi's theorem}. Expository notes, December 2007.
+\bibitem{Dir} A. V. Sutherland. \href{https://math.mit.edu/classes/18.785/2018fa/LectureNotes18.pdf}{Dirichlet $L$-functions, primes in arithmetic progressions}. MIT 18.785, Lecture 18 (2018), Theorem 18.1.
+\end{thebibliography}
+\noindent{\color{mute}\emph{Research status.} This proof-only project draft follows \emph{One varying constant in arithmetic set circuits}. The arguments are given here in full and have not been independently refereed.}
+\endgroup
+\end{document}

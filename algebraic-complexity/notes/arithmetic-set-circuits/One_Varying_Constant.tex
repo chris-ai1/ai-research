@@ -1,0 +1,427 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=24mm,bottom=23mm,left=25mm,right=25mm,headheight=21pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{microtype,booktabs,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{152735}
+\definecolor{blue}{HTML}{005F65}
+\definecolor{mute}{HTML}{435D6A}
+\definecolor{line}{HTML}{B2CECE}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,bookmarksopen=true,pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={One varying constant in arithmetic set circuits},pdfsubject={Progression coverage with two products and one sum},pdfauthor={Goldbach project, research draft}}
+\usepackage{bookmark}
+\linespread{1.085}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2.2pt,topsep=3pt,parsep=0pt,leftmargin=1.65em}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .55pt\hfill}}
+\newcommand{\running}[1]{\sffamily\color{mute}\fontsize{8.6}{10}\selectfont #1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\running{One varying constant in arithmetic set circuits}}
+\fancyhead[R]{\running{\nouppercase{\leftmark}}}
+\fancyfoot[L]{\running{Goldbach project \hspace{.6em}\textperiodcentered\hspace{.6em} Research draft \hspace{.6em}\textperiodcentered\hspace{.6em} 20 December 2026}}
+\fancyfoot[R]{\small\sffamily\bfseries\color{blue}\thepage}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\newcommand{\sect}[2]{\refstepcounter{section}\markboth{#1}{}\pdfbookmark[1]{\thesection. #2}{sectiontitle\thesection}\par\noindent{\color{blue}\sffamily\bfseries\large\thesection\quad #2\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\noindent\textbf{#1.}\enspace}
+\newtheoremstyle{result}{5pt}{4pt}{\itshape}{}{\bfseries\color{blue}}{.}{.48em}{}
+\theoremstyle{result}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\AP}{\operatorname{AP}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\G}{\mathcal G}
+\allowdisplaybreaks[1]
+\widowpenalty=10000 \clubpenalty=10000
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{6pt plus 1.5pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 1.5pt minus 2pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{4pt plus 1pt minus 1pt}
+\thispagestyle{first}
+\pdfbookmark[0]{One varying constant in arithmetic set circuits}{paper}
+\noindent{\fontsize{26}{29}\selectfont\bfseries One varying constant in\\[2pt]arithmetic set circuits\par}
+\vspace{2pt}
+\noindent{\sffamily\color{blue}\fontsize{14}{17}\selectfont Progression coverage with two products and one sum\par}
+\vspace{8pt}{\color{blue}\hrule height .95pt}\vspace{7pt}
+\begingroup\small\leftskip=1em\rightskip=1em
+\noindent\textbf{Abstract.}
+Following Fortnow's undecidability result for arithmetic set circuits, we ask how little of the circuit must vary. We construct a fixed set $S$ with decidable membership for which testing $h\N\subseteq S$ is co-c.e.-complete. In the original basis, membership at zero is therefore c.e.-complete for a single formula template with one varying singleton. With ultimately periodic inputs and fixed affine operations, two set products and one self-sum suffice for $S$. We check four computation cells on one additive decomposition. The complement of $S$ contains only $O(\log(m+1))$ points of \emph{every} $m$-term progression. Supplying the full sequence $\{2^{2^j}:j\ge4\}$ as one additional input lowers the cost to one product and one sum. With this input, coverage for addition alone remains decidable. We prove that replacing the special divisors by ultimately periodic supersets can falsify every bit of a cell, and isolate the remaining one-product question.\par
+\endgroup
+\vspace{7pt}
+\sect{Introduction}{From membership to a fixed set}
+\noindent McKenzie and Wagner~\cite{MW} asked for an algorithm deciding whether $b$ belongs to the output of a circuit with singleton inputs, Boolean operations, set addition and set multiplication. Fortnow~\cite{F} gives a reduction from Diophantine solvability, even for formulas. Together with the upper bound of Barth et al.~\cite{B}, this yields many-one completeness for the class of sets truth-table reducible to the halting set. Fortnow encodes unknowns at binary positions and uses exponent divisibility to compare them.
+
+We fix the arithmetic set once and for all. Only the step of a progression varies. For $A\subseteq\N=\{0,1,\ldots\}$ put
+\[
+  \Cov(A)=\{h\ge1:h\N\subseteq A\},\qquad h\N=\{hn:n\in\N\}.
+\]
+An omitted term is a \emph{miss}. Our measure counts products $A\cdot B=\{ab:a\in A,b\in B\}$ and sums $A+B=\{a+b:a\in A,b\in B\}$, in that order. Each gate makes two independent choices, even with repeated operands. We allow reuse, Boolean operations, fixed positive integer dilations and forward translations for free. An ultimately periodic (UP) input consists of a finite prefix followed by a periodic residue table. Section~2 translates these conventions back to singleton formulas.
+
+\begin{thm}[Fixed-set coverage]\label{main}
+There is a fixed UP-input circuit of cost $(2,1)$, with decidable output $S$, for which $\Cov(S)$ is co-c.e.-complete under computable many-one reductions. In fact, for a fixed c.e.-complete unary language $E$ on $e\ge8$,
+\[
+  n=2^{e+1},\quad d=2^n+1,\quad h_e=2^d+1,\qquad
+  h_e\N\not\subseteq S\quad\Longleftrightarrow\quad e\in E .
+\]
+The number of misses on any $m$-term progression is $O(\log(m+1))$, uniformly in both start and step. On any infinite progression with at least two misses the count among its first $m$ terms is $\Theta(\log m)$, with constants allowed to depend on the progression. For odd steps one miss suffices.
+\end{thm}
+
+\topic{Idea of the proof}
+A miss is a fixed affine image of a number with two binary ones. One position bounds the available addresses. Together the positions determine which divisors store the letters. A single split at address $v$ reads the cell at $v$ together with the cells at $v/2$, $v/3$ and $2v/3$ when required. Halving moves left along a row of tape. Division by three advances time, and multiplication by $2/3$ creates a new last column. The endpoint forces every cell needed by the simulation.
+
+\newpage
+\sect{Consequences}{What the gate count measures}
+\noindent A fixed circuit can have decidable membership and still have no algorithm for its progression queries. The distinction matters at the last multiplication by zero. Write $I(F)$ for the value of a singleton formula $F$.
+\begin{cor}[One varying leaf]\label{leaf}
+There is a fixed formula template $F(h)$ in the original McKenzie--Wagner basis, with just one occurrence of the varying singleton $\{h\}$, for which $\{h\ge1:0\in I(F(h))\}$ is c.e.-complete under computable many-one reductions. Allowing finite Boolean combinations of copies with independently chosen steps gives a membership-at-zero problem many-one complete for the sets truth-table reducible to the halting set.
+\end{cor}
+\begin{proof}
+A UP input is a finite union of singletons and sets $\{a\}+\{d\}\cdot\N$, with $\N$ the complement of an empty set. All fixed affine operations use singletons. Unfold the fixed circuit for $S$ into a formula and take
+\[
+  F(h)=\{0\}\cdot\big((\{h\}\cdot\N)\cap\overline S\big).
+\]
+Its value contains zero exactly when a miss exists. This proves the first assertion by Theorem~\ref{main}. For the second, each copy asks one c.e. question. Conversely, in any computable truth-table reduction, replace each halting query by the corresponding instance of $F$ and implement the truth table by Boolean gates evaluated at zero.
+\end{proof}
+The distinction between uniform and fixed problems is essential. For a fixed $S$, the parameter $h$ occurs in the question. In $F(h)$ it occurs in the syntax. Our gate count treats the fixed core separately from the query and the final zero product. Unfolding can duplicate gates. The step is computable but very large. We claim no polynomial bound on its length.
+
+\begin{thm}[A product threshold with one extra set]\label{threshold}
+Let $P_j=2^{2^j}$ for $j\ge0$ and call $\PP=\{P_j:j\ge4\}$ the clock. With UP inputs and $\PP$, the same $S$ has cost $(1,1)$. Only one product operand uses the extra input. That operand differs from a purely periodic set at $O(1+\log\log(m+2))$ points of every $m$-term progression. With no products, coverage is uniformly decidable for UP inputs and $\PP$ with arbitrarily many sums.
+\end{thm}
+\begin{proof}[Proof of the decidable side]
+Translate membership recursively into first-order addition, writing a sum as an existential decomposition. Coverage of $a+h\N$ is then a sentence since $a,h$ are given constants. Encode a number by the finite set of its binary one-positions. In monadic second-order logic on $(\N,<)$, finiteness is boundedness, successor is definable, and a set of carry positions with initial carry zero implements binary addition by the local full-adder rule. Constants and UP predicates follow by addition and quantification. Membership in $\PP$ says that the support is a singleton at a position in $\{2^j:j\ge4\}$. The monadic theory of order with the predicate of powers of two is decidable by Elgot and Rabin~\cite{ER,MSO}. A finite cutoff changes nothing.
+\end{proof}
+
+\topic{The remaining question}
+With UP inputs alone, can one product and one sum already give a fixed set with undecidable coverage? This budget contains the Goldbach circuit. For $D=\{2,3,\ldots\}$ put $\mathbb P=D\setminus(D\cdot D)$. Binary Goldbach is the single assertion $4+2\N\subseteq\mathbb P+\mathbb P$. Our construction can include this query on a separate row (Sections~8--9). Its truth remains unresolved.
+
+\newpage
+\sect{Addresses}{Selecting a finite interval of addresses}
+\noindent We construct the complement of $S$ by specifying which logical targets $N$ should be missed. A final fixed affine map places them in the physical output. All tests below are Boolean combinations of existence statements about decompositions of $N$. Sections~8 and~9 implement the tests and the affine map.
+
+Fix
+\[
+ T=200,\qquad k=2^{42},\qquad L_s=P_s+1,\qquad
+ D_r=P_r/2+1=2^{\,2^r-1}+1 .
+\]
+One sum query asks for the shape
+\begin{equation}\label{shape}
+ N=2^z+2P_u,\qquad z\ge0,\quad z\equiv2\pmod3,\quad u>T,\quad 10\mid u.
+\end{equation}
+All other queries inspect splits
+\begin{equation}\label{address}
+ N=x+y,\quad x=kP_t,\quad t=T+10v,\quad v>0,\quad 3\mid v,\quad y>k+3.
+\end{equation}
+The left summand gives an address $v$. The right summand must say whether that address belongs to the computation, and, if so, what is stored nearby. In particular the circuit cannot take the witness $u$ from~\eqref{shape} into~\eqref{address}. The next lemma makes the two answers agree arithmetically.
+
+\topic{A choice of modulus}
+The integers $L_s$ need no primality assumption. At $L_s$, the sequence $P_n$ takes the value $-1$ once, then stays at $1$ by repeated squaring. This singles out an index. Section~4 changes the modulus by using $P_r/2$ in place of $P_r$. That change makes the representatives recur, which is what allows one address to refer to another.
+
+\begin{lem}[Endpoint and interior]\label{endpoint}
+For every representation~\eqref{shape}, every split~\eqref{address} and every $s\ge10$,
+\begin{align*}
+ L_s\mid y-k-3 &\iff s=t<u \ \text{and}\ 2^z\equiv 1\pmod{L_s},\\
+ L_s\mid y-k+3 &\iff s=t=u \ \text{and}\ 2^z\equiv-1\pmod{L_s}.
+\end{align*}
+Call a split satisfying the first test for some $s$ interior, and one satisfying the second an endpoint.
+\end{lem}
+\begin{proof}
+Modulo $L_s$ replace $P_n$ by $1$ if $n>s$, by $-1$ if $n=s$, and otherwise by $P_n$. Write $U,X$ for the representatives of $P_u,P_t$. Replace $2^z$ by $\epsilon2^p$ with $\epsilon=\pm1$ and $0\le p<2^s$. For $B=P_{s-1}$ the absolute value of the resulting expression is bounded by
+\[
+  B^2/2+2B+k(B+1)+3 < B^2+1=L_s
+\]
+since $B\ge2^{512}$. Divisibility is therefore the integer equality $\epsilon2^p+2U-k(X+1)=\pm3$. Parity forces $p=0$. If $u<s$, then $k\mid 2U$, impossible modulo $k$. Otherwise $U=\pm1$, and reduction modulo $k$ forces $\epsilon+2U=\pm3$ exactly. The signs must agree and $X=-1$. These conditions also suffice.
+\end{proof}
+
+\topic{What an endpoint guarantees}
+Require that an endpoint exist. Since $2^{2^u}\equiv-1\bmod L_u$, the order of $2$ there is exactly $2^{u+1}$. Hence
+\begin{equation}\label{endcong}
+ z\equiv2^u\pmod{2^{u+1}},\qquad z>2^u+1.
+\end{equation}
+The inequality follows from $N-kP_u>k+3$. The binary positions of $N$ are now distinct, one even and one odd, so the shape is unique. For $s<u$ we have $2^z\equiv1\bmod L_s$. Smaller $t$ only increase $y$. Thus the selected splits are exactly the positive multiples of three $v\le m=(u-T)/10$, once each, with endpoint $m$.
+
+\newpage
+\sect{Common divisors}{Four cell labels on one split}
+\noindent Put $\mathcal B=\{0,6,12,18,9\}$ and $a_b=T-10b$. These offsets give five tests of the same $y$. The key is that every witness obtained from $y$ automatically divides the corresponding expression in $x$.
+
+\begin{lem}[Common divisor]\label{common}
+For $r>T+5$, $b\in\mathcal B$ and every pair~\eqref{shape}--\eqref{address},
+\begin{equation}\label{sync}
+ D_r\mid y+kP_{a_b}
+ \quad\Longleftrightarrow\quad D_r\mid N\ \text{and}\ r\mid t-a_b .
+\end{equation}
+In particular the left side forces $D_r\mid x-kP_{a_b}$.
+\end{lem}
+\begin{proof}
+Set $d_r=2^r-1$. For $n>0$ and $j=n\bmod r$, a representative of $P_n$ modulo $D_r$ is $-2$ if $j=0$ and $P_j$ otherwise. Indeed $2^n\equiv2^j\bmod d_r$. For $j>0$ both sides are even, giving equality modulo $2d_r$. At $j=0$ the even representative is $1+d_r$. Now $2^{d_r}\equiv-1\bmod D_r$.
+
+Write $U,X$ for the representatives of $P_u,P_t$ and put $a=a_b$, $B=P_{r-1}$. Reduce $2^z$ to $\epsilon2^p$ with $0\le p<d_r$. The bound $B^2/4+2B+2kB<B^2/2+1=D_r$ turns the left side of~\eqref{sync} into
+\[
+  \epsilon2^p=kX-kP_a-2U .
+\]
+If $X\ne P_a$, the terms on the right have binary exponents
+\[
+ 42+2^j,\qquad 42+2^a,\qquad 1+2^i,
+ \qquad j=t\bmod r,\quad i=u\bmod r .
+\]
+Here the representative $-2$ has index zero. The first two exponents differ by at least two as $j\ne a$ and $a\ge20$. A distance at most one from the last would require a difference of powers of two in $[40,42]$. The larger power would have to be $64$ and the smaller strictly between $16$ and $32$. Thus all three exponents are separated by at least two. The lowest determines the valuation, while the two higher terms cannot cancel to zero or to twice the lowest power. Their signed sum with the lowest term cannot be a signed power of two. Hence $X=P_a$, or $r\mid t-a$, and the congruence reduces to $D_r\mid N$. The converse follows by the same representatives.
+\end{proof}
+
+\topic{A fixed alphabet}
+Choose $\ell$ bits for the letters in Section~5. Take distinct primes $p_0,\ldots,p_\ell>5$, put $K=30\prod_i p_i$, and let $g_i$ be $-1$ modulo $p_i$ and $1$ modulo every other factor, including $30$. Define
+\[
+ C_i(w)\iff\exists r>T+5:\quad r\equiv g_i\bmod K,\quad D_r\mid N,\quad r\mid w .
+\]
+Since $t-a_b=10(v+b)$ and $(r,30)=1$, the test $C_i(v+b)$ is a divisor test on $y+kP_{a_b}$. The guard is $C_0(v)$ and the word at $v$ is $(C_i(v+6))_{i=1}^{\ell}$. The same split supplies all of the following tests.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{8pt}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}llcc@{}}
+\toprule
+\textbf{Information} & \textbf{When needed} & \textbf{Channel} & \textbf{Offset $b$}\\
+\midrule
+Guard at $v$ & Every selected split & $0$ & $0$\\
+Word at $v$ & Guarded & $i>0$ & $6$\\
+Word at $v/2$ & Guarded, $2\mid v$ & $i>0$ & $12$\\
+Word at $v/3$ & Guarded, $9\mid v$ & $i>0$ & $18$\\
+Word at $2v/3$ & Guarded, $9\mid v$ & $i>0$ & $9$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent For instance $r\mid 2v/3+6$ iff $r\mid v+9$. All four addresses inherit the same guard. These identities hold even for composite indices $r$.
+
+\newpage
+\sect{The computation}{A computation forced by the endpoint}
+\noindent Fix a deterministic one-sided tape machine recognizing a c.e.-complete set $E$ of unary lengths $e\ge8$. Such a machine can reject shorter words and simulate a universal halting problem after ignoring eight strokes. Halts are absorbing. A move left at the left endpoint leaves the head there. Each cell symbol is a tape letter, optionally carrying a head state.
+
+An all-zero word is inactive. An active word encodes a triple of symbols (left, center, right), an initial-row flag and a rightmost-column flag. A special outside symbol is allowed only in neighbor entries. Choose the code once, with enough bits for this finite alphabet. We specify when a logical target is a miss. It must have the shape and an endpoint, and the endpoint must be guarded, active, initial and rightmost. Reject any illegal code at a guarded selected address. At every such active address impose the following rules.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item The left entry is outside exactly for odd $v$. The right entry is outside exactly for a rightmost cell. At even $v$, the cell $v/2$ is active and nonrightmost with the same initial flag. Its center is the current left entry and its right entry is the current center.
+\item An initial center is a stroke unless rightmost, in which case it is blank. On this row the initial head occurs precisely at the left endpoint, in the designated state.
+\item If $9\mid v$, then $v/3$ is active, noninitial and nonrightmost. Its center is the one-step update from the current triple, treating the right exterior as blank. If the current cell is rightmost, also require an active noninitial rightmost cell at $2v/3$. Its new center is the update for a blank with the current center on its left and a blank on its right.
+\item If $9\nmid v$, every head at the center must be accepting.
+\end{enumerate}
+Each failure is an existential split with a fixed Boolean test of the two arms. The left arm supplies $v\bmod18$, and the right supplies the endpoint, interior, guard and word tests. Section~8 implements these predicates. The output will omit precisely the encoded targets with no failures and both required existence answers.
+
+\begin{lem}[Soundness]\label{sound}
+For every logical miss, the machine accepts input $e=\nu_2(m)$, where $m=(u-T)/10$.
+\end{lem}
+\begin{proof}
+Write $m=2^e3^{H+1}P$ with $(P,6)=1$, using $3\mid m$. The endpoint forces all addresses in the following array, whether or not $P$ is prime.
+\begin{equation}\label{cone}
+ v_{h,i}=2^i3^{H+1-h}P,\qquad
+ 0\le h\le H,\quad 0\le i\le e+h .
+\end{equation}
+Row $h$ ends at $(2/3)^hm$. Halving forces every preceding column by (i). Rule (iii) propagates the old columns and adds the new last column. All these addresses are guarded, lie below or at $m$, and are distinct by their valuations at two and three.
+
+The first row has $e$ strokes, one blank and one head. Overlap gives the actual triples along each forced row. A genuine one-head row produces the genuine next row, including a possible move into the new column. No head can reach any farther blank. Induction therefore gives a unique head on the last row, which must accept by (iv). Extra guarded components cannot change these forced labels.
+\end{proof}
+
+\newpage
+\sect{Realization}{Programming an accepting computation}
+\noindent Let $e\in E$ and let the computation reach acceptance after $H$ steps. We will build a target whose guarded addresses carry exactly the desired history. We retain freedom in one exponent so that a divisibility condition can subsequently specify the input.
+
+\topic{Indexing the desired bits}
+Set $M=2^e3^{H+1}$. We intend $m=MP$ for a prime $P$ to be chosen. For $1\le j\le M$ prescribe at $jP$ the letter of~\eqref{cone} if $j=2^i3^{H+1-h}$ occurs there, and zero otherwise. The largest $j$ in row $h$ is $M(2/3)^h$, so the prescription fits.
+
+For every prescribed one-bit in channel $i>0$ at $jP$, take a distinct prime $q_{ji}>\max(M,K,T+5)$ in class $g_i\bmod K$. Choose $P$ prime larger than these primes and bounds, with
+\begin{equation}\label{crtprime}
+ P\equiv g_0\bmod K,\qquad P\equiv-6j^{-1}\pmod{q_{ji}}\quad\text{for every prescribed bit}.
+\end{equation}
+All congruences are reduced and compatible, so the Chinese remainder theorem and Dirichlet's theorem~\cite{Dir} suffice. In particular
+\[
+ q_{ji}\mid j'P+6\quad\Longleftrightarrow\quad j'=j
+ \qquad(1\le j'\le M).
+\]
+
+\topic{Making the right divisors available}
+Write $R_s=2^s-1$. Put $u=T+10m$ and choose a large positive odd $A$ with
+\begin{equation}\label{Aconditions}
+ A\equiv-1\pmod{2^{u+1}},\qquad A\equiv0\pmod3,\qquad
+ A\equiv B\pmod{\Lambda},
+\end{equation}
+where
+\[
+ B=R_P\prod_{j,i}R_{q_{ji}},\qquad
+ \Lambda=\operatorname{lcm}\{R_r:T+5<r\le m+18,\ (r,30)=1\}.
+\]
+An empty lcm is one. All indices in this lcm are odd, so $\Lambda$ is prime to six. Set
+\[
+ z=2^u+1+A,\qquad N=2^z+2P_u=2^{2^u+1}(2^A+1).
+\]
+Since $u$ is even, $z\equiv2\bmod3$. The first congruence, with $A$ sufficiently large, gives~\eqref{endcong}, and choosing $A$ large ensures the endpoint size bound. For every $r>T+5$,
+\begin{equation}\label{Aread}
+ D_r\mid N\quad\Longleftrightarrow\quad R_r\mid A .
+\end{equation}
+Indeed $2$ has order $2R_r$ modulo $2^{R_r}+1$ by size and the negative half-power. Since $A$ and $R_r$ are odd, divisibility of $A$ by $R_r$ gives an odd quotient.
+
+\topic{Why composite indices are harmless}
+Every queried $r$ divides some $v+b\le m+18$. Thus $R_r\mid A$ iff $R_r\mid B$ for relevant indices. Every prime $p\mid r$ must then belong to $\{P\}\cup\{q_{ji}\}$, since otherwise $R_p>1$ divides $R_r$ but is coprime to $B$ by $\gcd(R_p,R_s)=R_{\gcd(p,s)}$. The sign at $p_0$ forces $P\mid r$ in channel zero, and $P$ itself works. Thus precisely the multiples of $P$ are guarded among selected addresses. In channel $i>0$ the sign at $p_i$ forces a marker prime of that channel to divide $r$, and each marker itself works. Equation~\eqref{crtprime} gives exactly the prescribed bits. All other guarded addresses have word zero and impose no transition rules. Every required active address has the correct neighbors by Lemma~\ref{common}. Thus every sufficiently large solution of~\eqref{Aconditions} gives a logical miss.
+\topic{Preserving an arbitrary miss}
+For later use, take \emph{any} logical miss and write $A=z-2^u-1$, positive and odd by~\eqref{endcong}. Its words need not come from our prime choices. Nevertheless, replacing $z$ by $z+jQ$ for $j\ge0$ preserves the miss whenever $Q$ is a positive multiple of $3\cdot 2^{u+1}\Lambda$. The shape and endpoint persist, and Lemma~\ref{endpoint} excludes any new selected address beyond $m$. All guard and word answers are unchanged by~\eqref{Aread}, since every relevant $R_r$ divides $\Lambda$. This observation needs no assumption about the unused addresses.
+
+\newpage
+\sect{The input step}{Encoding the input in the step alone}
+\noindent Fixing either binary position of $N$ would bound the history length. We instead prescribe both positions modulo a number depending on the input.
+
+Put
+\[
+ J=P_T/2,\qquad \lambda=2^{T+1}+100,\qquad c=2^\lambda-1 .
+\]
+The large $\lambda$ permits a forward translation in Section~9. For the input $e\ge8$, write
+\[
+ n=2^{e+1},\qquad d=2^n+1,\qquad h_e=2^d+1 .
+\]
+In particular $d$ is odd, $\lambda$ is even and $d>\lambda+3$. We shall put physical misses at $D(JN+c)$ for a fixed $D$ prime to every $h_e$.
+
+\begin{lem}[Step selection]\label{steplem}
+Suppose $N$ has the required shape and an endpoint. If $h_e\mid JN+c$, then $\nu_2(m)=e$. Conversely, for $e\in E$ one can choose all the targets in Section~6 with $h_e\mid JN+c$, with $A$ ranging over an infinite arithmetic progression.
+\end{lem}
+\begin{proof}
+Write
+\[
+ JN=2^\alpha+2^\beta,\qquad
+ \alpha=z+2^T-1,\qquad \beta=2^u+2^T .
+\]
+By~\eqref{endcong}, $\alpha$ is odd and $\beta$ is even. Reduce each power modulo $h_e$ to a signed power with exponent below $d$, using $2^d\equiv-1$. Their sum lies in $[-2^d,2^d]$. Congruence to $-c$ permits only $-c$ or $h_e-c=2^d-2^\lambda+2$. The latter exceeds $2^{d-1}$, so it would require two positive powers. Its binary weight is $d-\lambda+1>2$.
+
+Thus the sum is $1-2^\lambda$. Its negative has $\lambda>2$ ones, excluding two negative terms. A difference of powers equal to the odd number $2^\lambda-1$ must have smaller power $1$. As $d$ is odd, the positive unit comes from the even exponent and the negative power from the odd one. We have proved the equivalence
+\begin{equation}\label{signed}
+ h_e\mid JN+c
+ \quad\Longleftrightarrow\quad
+ \beta\equiv0\pmod{2d},\qquad \alpha\equiv d+\lambda\pmod{2d},
+\end{equation}
+where both congruences on the right are required.
+
+The first congruence gives $2^{u-T}\equiv-1\bmod d$. The order of $2$ modulo $d$ is $2n$, since it divides $2n$ but does not divide $n$, a power of two. Hence $u-T\equiv n\bmod 2n$, so $\nu_2(u-T)=e+1$. Since $u-T=10m$, the first claim follows.
+
+Conversely, the chosen $m=2^e3^{H+1}P$ gives exactly this congruence, so $d\mid\beta$ and evenness gives $2d\mid\beta$. In~\eqref{Aconditions} add
+\[
+                         A\equiv\lambda\pmod d .
+\]
+The modulus $d$ is coprime to six and to $\Lambda$. Indeed any prime common to $d$ and $2^r-1$ for odd $r$ would give an order dividing both $2n$ and $r$, hence order one. CRT leaves an infinite progression of positive choices. As $A$ is odd and $\lambda$ even, $A\equiv d+\lambda\bmod 2d$. Now $\alpha=\beta+A$ proves~\eqref{signed}.
+\end{proof}
+
+\topic{From one miss to many}
+For an infinite progression of step $h=2^s h'$ with $h'$ odd, suppose a physical miss $D(JN+c)$ has $z+\nu_2(DJ)\ge s$. In the preceding lifting argument take $Q$ also divisible by the order of two modulo $h'$ (one for $h'=1$). The increments $DJ2^z(2^{jQ}-1)$ are multiples of $h$ and grow geometrically, giving $\Omega(\log m')$ misses among its first $m'$ terms. This applies to every miss when $h$ is odd. At most one miss can fail the inequality, since for two such misses we would have $0< DJ|N_1-N_2|<2^s$ using $N_i<2^{z_i+1}$. 
+
+\newpage
+\sect{Multiplication}{Building the divisor tests with two products}
+\noindent The first product generates $\PP$. The second uses affine images of $\PP$ to test divisors. We give the construction in logical coordinates, keeping track of the fixed scales needed to implement every operation.
+
+\topic{A common cofactor}
+Let $V=\{w>0:7\nmid w\}$, a purely periodic set. Inside $V$, testing for a divisor from $F\subseteq V$ amounts to membership in $F\cdot V$. For finitely many first operands $F_j\subseteq V$ indexed from $0$ to $b$, use
+\begin{equation}\label{packprod}
+ \left(\bigcup_{j=0}^b7^jF_j\right)\cdot V .
+\end{equation}
+Intersecting with the UP set of exact 7-adic valuation $j$ selects $7^j(F_j\cdot V)$. Dilating by $7^{b-j}$ puts all answers at scale $7^b$. If the first operand of~\eqref{packprod} was already multiplied by a common power of seven, every tag and the final scale shift together.
+
+\topic{The first product}
+Use~\eqref{packprod} for
+\[
+ F_0=\{w\in V:w>1,\ w\text{ odd}\},\qquad
+ F_1=\{w\in V:w\equiv3\bmod4,\ 3\nmid w\}.
+\]
+Inside $V$ the complement of $F_0\cdot V$ gives precisely the powers of two. For $w=2^a\ge P_4$ require also $w-1\in V\setminus(F_1\cdot V)$. If $a$ has an odd factor $s>1$, then $2^s-1$ is a divisor congruent to $3\bmod4$ and prime to three. It is detected whenever $w-1\in V$. If $a$ is a power of two then $7\nmid w-1$ by the order three of $2$ modulo seven. For any prime $p\ne3$ dividing $w-1$, the order of two modulo $p$ divides $a$ and exceeds two. Hence $4\mid p-1$. Thus the test gives exactly $\PP$. At the physical scale $D_1=7$ the test on $w-1$ just translates a scaled mask by $D_1$.
+
+Index residues on $\PP$ are UP tests of the value. For any fixed $f\ge2$,
+\[
+ P_i\equiv P_j\pmod{2^{2^f-1}-1}\quad\Longleftrightarrow\quad i\equiv j\pmod f .
+\]
+The orders of two modulo $2^{2^f-1}-1$ and $2^f-1$ are $2^f-1$ and $f$, respectively, by size. This supplies all index classes, including $v\bmod18$ from $t\bmod180$. Fixed lower cutoffs are UP.
+
+\topic{The second product}
+Use~\eqref{packprod} with $F_0,F_1$ again. Supply those and the following additional first operands at scale $D_1$.
+\[
+  \{P_s+1:s\ge10\},\qquad
+  \{P_r+2:r>T+5,\ r\equiv g_i\bmod K\}\quad(0\le i\le\ell).
+\]
+The shifts at scale $D_1$ are $D_1$ and $2D_1$. Call the common output scale $D_0$. Read the first new answer on $y-k\pm3$ and the others on $2(y+kP_{a_b})$, since $2D_r=P_r+2$. No division of a set is required.
+
+All divisor witnesses and necessary cofactors survive restriction to $V$. Modulo seven, $P_j$ alternates between $2$ and $4$ starting at $2$, and $k\equiv1$. The indices $u,t,a_b$ are even and $2^z\equiv4$. Hence $N\equiv1$, $x\equiv2$, $y\equiv-1$. The arguments $y-k\pm3$ have residues $1,-5$ and $y+kP_{a_b}\equiv1$. These guarantees hold on every shaped target before any divisor answer is used.
+
+\topic{Optional prime-sum row}
+The first product can also supply primes. Pack its two products and $(V\setminus\{1\})\cdot(V\setminus\{1\})$ into one square by tagging each factor occurrence with a distinct $7^{2^j}$ and squaring the union. Exact valuation $2^i+2^j$ for $i\ne j$ selects just that pair, by binary uniqueness. Align by powers of seven, increasing $D_1$ accordingly. Remove the detected composites and $1$ from $V$, then restore seven to obtain $\mathbb P$. Include $\mathbb P+\mathbb P$ as another pair in the sum below. This optional output is separate from the sparse-miss assertion.
+
+\newpage
+\sect{Addition and sparsity}{One self-sum and the number of misses}
+\topic{Aligning the tests}
+For $aw+b\in A$ with $D_0A$ available, represent $w$ by $Lw+F$ and test membership in
+\[
+ \frac{L}{aD_0}(D_0 A)+(F-Lb/a).
+\]
+Restrict complements to this row. Negative logical arguments fail the positive membership test. Here $L=2D_0$, $F=LkP_T$ suffice, since $a\in\{1,2\}$ and $b/a\le kP_T$. The masks for $2P_u$ and $kP_t$ are obtained by direct dilation before alignment. Ordinary powers and $\PP$ at scale $D_0$ are available from the two repeated factors of Section~8.
+
+\topic{Packing the sum}
+Expand shape, endpoint existence and the finite error cases into a list $N\in U_j+V_j$ for $0\le j<q$. Each condition on a split uses a finite list of unary answers on each side, so its truth table gives a union of such pairs. Put $H_*=4(q+1)^2$, $c_j=(q+1)j$, $d_j=H_*+j-c_j$ and take $B_*$ a power of two greater than $4H_*$. Form $Z+Z$ for
+\[
+ Z=\bigcup_{j<q}\big((B_*(LU_j+F)+c_j)\ \cup\ (B_*(LV_j+F)+d_j)\big).
+\]
+Only the intended pair contributes to residue $H_*+j\bmod B_*$. Two left tags are too small, two right tags too large, and $c_i+d_j=H_*+j+(q+1)(i-j)$ lies in the designated interval only if $i=j$. No tag sum wraps. Translating each extracted row by $H_*-j$ aligns the answers at
+\[
+ DN+F_*,\qquad D=B_*L,\qquad F_*=2B_*F+2H_* .
+\]
+Take their Boolean combination selecting logical misses. Dilate it by $J$ and translate by $Dc-JF_*\ge0$, since $F_*/D<2kP_T+1$ and $c>J(2kP_T+1)$. Define $S$ as the complement of this image. Its misses are exactly $D(JN+c)$. The scale $D$ is supported on two and seven, both prime to $h_e$ since $\ord_7(2)=3$. Lemmas~\ref{sound} and~\ref{steplem} give both directions of Theorem~\ref{main}. Membership is decidable by bounded searches for positive factors and nonnegative summands. Enumerating misses gives the co-c.e. upper bound. With the optional pair, using the corresponding scales in $S$, we may output $2S\cup\{2(Dn+F_*)+1:n\in\mathbb P+\mathbb P\}$. The even row keeps the reduction at step $2h_e$ and the odd row contains the Goldbach query at start $2(4D+F_*)+1$ and step $4D$.
+
+\topic{Cost with the clock supplied}
+Given $\PP$, omit the first product and prepare the same first-operand families of the second product directly at scale $D_1$. Their tagged union is UP except for finitely many fixed affine images of subsets of $\PP$. For three or more hits of any one such image in an $m$-term progression let $i<j<n$ be the first, second and last indices. The step is at most the first gap, so
+\[
+ m-1\ge\frac{P_n-P_i}{P_j-P_i}>\frac{P_n}{P_j}\ge P_{n-1}.
+\]
+Thus $n=O(1+\log\log(m+2))$. Replacing the UP part by its purely periodic tail extended back to zero costs only finitely many points. This proves Theorem~\ref{threshold}.
+
+\topic{Sharp sparsity}
+Pull an $m$-term progression back under $N\mapsto D(JN+c)$. The preimage is empty or a progression of at most $m$ terms. For $m\ge2$ write its step $2^v h'$ with $h'$ odd. The window of $w=\lceil\log_2 m\rceil$ bits starting at $v$ distinguishes its terms, since the lower $v$ bits agree and multiplication by $h'$ permutes residues modulo $2^w$. For a miss the high bit $z$ determines the low bit $2^{\nu_2(z)}+1$ by~\eqref{endcong}. Thus at most $w$ windows contain the high bit and at most $w+1$ others occur. With Section~7 this proves the trichotomy of zero, one or logarithmically many misses. On each $h_e\N$ the middle case is impossible.
+
+\newpage
+\sect{The one-product question}{Why periodic enlargements fail}
+\noindent One could try to save the first product by replacing the special divisor families in the second product by UP sets. The following obstruction concerns this specific substitution, even if the address and guard tests are retained exactly.
+\begin{prop}\label{obst}
+For every bit channel $i>0$ replace its family $\{P_r+2:r>T+5,\ r\equiv g_i\bmod K\}$ by any UP superset, keeping cofactor $V$. For every $e\ge8$ there are arbitrarily large shaped targets $N$ with $D(JN+c)\in h_e\N$, an endpoint, and a guarded interior cell whose zero word becomes all ones.
+\end{prop}
+\begin{proof}
+Fix $e\ge8$. Let $M$ be a common eventual period, $M_o$ its odd part, $a$ the order of two modulo $M_o$ (one if $M_o=1$), and $a_o$ its odd part. Choose $b>\max(2,\nu_2(a))$. For each $i$ take a sufficiently large prime $r_i\equiv g_i\bmod K$ exceeding $a$. Then $(R_{r_i},a_o)=1$, since a common prime would have order $r_i$ for the base two. By CRT and Dirichlet choose distinct primes $\gamma_i>\max(d,2^b,\nu_2(M))$ above all periodicity cutoffs with
+\[
+  \gamma_i\equiv R_{r_i}\pmod{a_o},\qquad \gamma_i\equiv2^b-1\pmod{2^{b+1}} .
+\]
+Thus $\gamma_i\equiv R_{r_i}\bmod a$. By largeness at the power-of-two part of $M$,
+$2(2^{\gamma_i}+1)\equiv P_{r_i}+2\bmod M$ above the cutoffs. The enlarged family contains this substitute. No $R_s$ with $s\ge2$ divides $\Gamma=\prod_i\gamma_i$. An even number of factors gives $1\bmod4$, and an odd number gives $2^b-1\bmod2^{b+1}$ with product greater than $2^b$.
+
+Set $l=\operatorname{lcm}_i\ord_{\gamma_i}(2)$ and take a prime $P>\max(l,T+5)$ in class $g_0$. Choose $v>0$ divisible by $3P$ with $v\equiv-6\bmod l$ (the overlap divides three). Take $m>v$ divisible by $3P$ with $\nu_2(m)=e$. Put $u=T+10m$, $z=2^u+1+A$ as in Section~6 and take
+\[
+ A=3R_P\Gamma w,\qquad w\equiv1\bmod\Lambda .
+\]
+Choose $w$ by CRT so $A\equiv-1\bmod 2^{u+1}$ and $A\equiv\lambda\bmod d$. The prefactor is prime to $2d$ and $(\Lambda,2d)=1$. Take $w$ arbitrarily large. This gives the endpoint, the step by~\eqref{signed} and a genuine guard via $P$. A true bit requires $r\mid v+6$ and $R_r\mid A$. But $(r,P)=1$ and $R_r$ is prime to $3w$, forcing $R_r\mid\Gamma$, impossible.
+
+For $t=T+10v$ and $a_6=T-60$, each $\gamma_i\mid 2^{t-a_6}-1$. Hence $2^{\gamma_i}+1$ divides $x-kP_{a_6}$, since $2^t-2^{a_6}$ is a multiple of $2\gamma_i$. It divides $N$ as $A/\gamma_i$ is odd. The substitute therefore divides $2(y+kP_{a_6})$, a seven-unit, proving the claim.
+\end{proof}
+The false witnesses are genuine common divisors of the two shifted arms. The argument leaves open other factorizations, Boolean corrections and the full UP-only $(1,1)$ question.
+
+\begingroup\linespread{1.00}\footnotesize
+\renewcommand{\refname}{References}
+\makeatletter
+\let\@mkboth\@gobbletwo
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{4pt}{2pt}{\sffamily\bfseries\normalsize\color{blue}}}
+\makeatother
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{B} D. Barth, M. Beck, T. Dose, C. Gla{\ss}er, L. Michler and M. Technau. \href{https://doi.org/10.1016/j.tcs.2020.03.023}{Emptiness problems for integer circuits}. \emph{Theor. Comput. Sci.} 824--825 (2020), 11--35.
+\bibitem{MSO} V. Berth\'e, T. Karimov, J. Nieuwveld, J. Ouaknine, M. Vahanwala and J. Worrell. \href{https://arxiv.org/abs/2405.07953}{On the decidability of monadic second-order logic with arithmetic predicates}. \emph{LICS}, 2024.
+\bibitem{ER} C. C. Elgot and M. O. Rabin. \href{https://dblp.org/rec/journals/jsyml/ElgotR66}{Decidability and undecidability of extensions of second (first) order theory of (generalized) successor}. \emph{J. Symbolic Logic} 31 (1966), 169--181.
+\bibitem{F} L. Fortnow. \href{https://github.com/fortnow/AI-Papers/blob/main/circuits-over-sets-undecidable.pdf}{The membership problem for circuits over sets of natural numbers is undecidable}. Manuscript, December 2026.
+\bibitem{MW} P. McKenzie and K. W. Wagner. \href{https://doi.org/10.1007/s00037-007-0229-6}{The complexity of membership problems for circuits over sets of natural numbers}. \emph{Comput. Complexity} 16 (2007), 211--244.
+\bibitem{Dir} A. V. Sutherland. \href{https://math.mit.edu/classes/18.785/2018fa/LectureNotes18.pdf}{Dirichlet $L$-functions, primes in arithmetic progressions}. MIT 18.785, Lecture 18 (2018), Theorem 18.1.
+\end{thebibliography}
+\noindent{\color{mute}\emph{Research disclosure.} This manuscript was drafted with AI assistance. Its proofs have not been independently refereed.}
+\endgroup
+\end{document}
