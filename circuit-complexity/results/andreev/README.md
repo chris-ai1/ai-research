@@ -1,10 +1,13 @@
 <!-- Copyright (c) 2026 Christian Reitwiessner. All rights reserved. -->
 Authors: Christian Reitwiessner
 
-# Andreev threshold-circuit research — continuation archive
+# Andreev’s function and depth-two threshold circuits
 
-[Read the current threshold-circuit paper](workspace/eccc_draft/paper.pdf) or consult its [literature audit](workspace/eccc_draft/reviews/revision3/literature_audit.md). The [9 November update](docs/UPDATE_2026-11-09.md) records an earlier stage of the work.
+**Improved Bounds for Depth-Two Threshold Circuits Computing Andreev’s Function**
 
+[Full paper (PDF)](full-paper/paper.pdf) · [LaTeX source](full-paper/paper.tex) · [Literature audit](full-paper/reviews/revision3/literature_audit.md)
+
+The paper is an unrefereed manuscript. The [9 November update](docs/UPDATE_2026-11-09.md) records an earlier stage of the work.
 
 This project directory preserves the research state, proofs, constructions, experiments, and paper sources needed to continue the Andreev research without the original chat or `/tmp` workspace. It is organized by mathematical content, not by timeline.
 
@@ -16,7 +19,7 @@ The main open objective is an exact **subquadratic** depth-two threshold circuit
 
 - [`docs/RESEARCH_STATE.md`](docs/RESEARCH_STATE.md): definitions, strongest results, proof status, corrections, and open directions.
 - [`docs/CONTINUE.md`](docs/CONTINUE.md): current work, precise generator-SMT specification, reproducibility, and user preferences.
-- [`workspace/eccc_draft/paper.pdf`](workspace/eccc_draft/paper.pdf) and [`paper.tex`](workspace/eccc_draft/paper.tex): compact current paper, full proofs including appendices, explicit approximation construction, reviews and three checking scripts.
+- [`full-paper/`](full-paper/) contains the current manuscript, its appendices, review reports, and three checking scripts.
 - [`workspace/threshold_paper/paper.pdf`](workspace/threshold_paper/paper.pdf) and [`paper.tex`](workspace/threshold_paper/paper.tex): longer earlier research paper, including the strongest general exact upper bound and improved average-case upper bounds, with corrected Lean coverage. Exploratory and finite-instance results remain in the research reports.
 - [`workspace/`](workspace/): original explanatory notes, earlier PDFs, errata, and checking scripts.
 - [`experiments/`](experiments/): preserved research directories, including construction code, exact witnesses, reports, reviews, and solver logs. Python caches and installed dependencies are excluded.

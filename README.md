@@ -11,9 +11,9 @@ The repository is organized by topic. Each topic has up to two subdirectories:
 
 | | Project | Paper or contents |
 | --- | --- | --- |
-| Result | [Andreev’s function and depth-two threshold circuits](circuit-complexity/results/andreev/) | [Threshold-circuit paper (PDF)](circuit-complexity/results/andreev/workspace/eccc_draft/paper.pdf) |
-| Notes | [Andreev’s function and threshold ranks](circuit-complexity/notes/andreev/rank-bound.md) | Candidate improvement to the exact unrestricted gate lower-bound constant |
+| Result | [Improved Bounds for Depth-Two Threshold Circuits Computing Andreev’s Function](circuit-complexity/results/andreev/) | [Full paper (PDF)](circuit-complexity/results/andreev/full-paper/paper.pdf) · [LaTeX source](circuit-complexity/results/andreev/full-paper/paper.tex) |
 | Result | [Boolean MCSP: results and literature check](circuit-complexity/results/mcsp/) | [Summary and literature check](circuit-complexity/results/mcsp/README.md) · [15 manuscripts](circuit-complexity/results/mcsp/papers/) |
+| Notes | [Andreev’s function and threshold ranks](circuit-complexity/notes/andreev/rank-bound.md) | Candidate improvement to the exact unrestricted gate lower-bound constant |
 | Notes | [Boolean MCSP: notes, barriers and minor results](circuit-complexity/notes/mcsp/) | Barriers, exploratory computations, two minor manuscripts, failed attempts |
 | Notes | [Average-case frontier lower bounds for nondeterministic circuits](circuit-complexity/notes/nondeterministic-average-case/) | Partial results and barriers; the target is not proved |
 
@@ -30,3 +30,11 @@ The repository is organized by topic. Each topic has up to two subdirectories:
 | | Project | Paper |
 | --- | --- | --- |
 | Result | [The Shub–Smale conjecture and integer roots](algebraic-complexity/results/shub-smale/) | [How many integer roots can a short arithmetic program have? (PDF)](algebraic-complexity/results/shub-smale/paper.pdf) |
+
+## Structural complexity
+
+| | Project | Paper |
+| --- | --- | --- |
+| Result | An arithmetic hierarchy on short input lists | [PDF](structural-complexity/results/arithmetic-hierarchy/paper.pdf) · [LaTeX source](structural-complexity/results/arithmetic-hierarchy/paper.tex) |
+| Result | Simultaneous inclusions and separations for leaf classes | [PDF](structural-complexity/results/leaf-diagrams/paper.pdf) · [LaTeX source](structural-complexity/results/leaf-diagrams/paper.tex) |
+| Result | An oracle where UP = NP and the polynomial hierarchy is infinite | [PDF](structural-complexity/results/up-np-infinite-ph/paper.pdf) · [LaTeX source](structural-complexity/results/up-np-infinite-ph/paper.tex) |
