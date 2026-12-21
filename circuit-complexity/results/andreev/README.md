@@ -5,7 +5,7 @@ Authors: Christian Reitwiessner
 
 **Improved Bounds for Depth-Two Threshold Circuits Computing Andreev’s Function**
 
-[Full paper (PDF)](full-paper/paper.pdf) · [LaTeX source](full-paper/paper.tex) · [Literature audit](full-paper/reviews/revision3/literature_audit.md)
+[Full paper (PDF)](full-paper/paper.pdf) · [LaTeX source](full-paper/paper.tex) · [Literature audit](full-paper/literature-audit.md)
 
 The paper is an unrefereed manuscript. The [9 November update](docs/UPDATE_2026-11-09.md) records an earlier stage of the work.
 
@@ -19,7 +19,7 @@ The main open objective is an exact **subquadratic** depth-two threshold circuit
 
 - [`docs/RESEARCH_STATE.md`](docs/RESEARCH_STATE.md): definitions, strongest results, proof status, corrections, and open directions.
 - [`docs/CONTINUE.md`](docs/CONTINUE.md): current work, precise generator-SMT specification, reproducibility, and user preferences.
-- [`full-paper/`](full-paper/) contains the current manuscript, its appendices, review reports, and three checking scripts.
+- [`full-paper/`](full-paper/) contains the current manuscript, its appendices, two literature audits, and three checking scripts.
 - [`workspace/threshold_paper/paper.pdf`](workspace/threshold_paper/paper.pdf) and [`paper.tex`](workspace/threshold_paper/paper.tex): longer earlier research paper, including the strongest general exact upper bound and improved average-case upper bounds, with corrected Lean coverage. Exploratory and finite-instance results remain in the research reports.
 - [`workspace/`](workspace/): original explanatory notes, earlier PDFs, errata, and checking scripts.
 - [`experiments/`](experiments/): preserved research directories, including construction code, exact witnesses, reports, reviews, and solver logs. Python caches and installed dependencies are excluded.
