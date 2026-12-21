@@ -13,7 +13,7 @@ The repository is organized by topic. Each topic has up to two subdirectories:
 | --- | --- | --- |
 | Result | [Improved Bounds for Depth-Two Threshold Circuits Computing Andreev’s Function](circuit-complexity/results/andreev/) | [Full paper (PDF)](circuit-complexity/results/andreev/full-paper/paper.pdf) · [LaTeX source](circuit-complexity/results/andreev/full-paper/paper.tex) |
 | Result | [Boolean MCSP: results and literature check](circuit-complexity/results/mcsp/) | [Summary and literature check](circuit-complexity/results/mcsp/README.md) · [15 manuscripts](circuit-complexity/results/mcsp/papers/) |
-| Notes | [Andreev’s function and threshold ranks](circuit-complexity/notes/andreev/rank-bound.md) | Candidate improvement to the exact unrestricted gate lower-bound constant |
+| Notes | [Andreev threshold-circuit research notes](circuit-complexity/notes/andreev/) | [Experiment archive](circuit-complexity/notes/andreev/experiments/) · [Threshold-rank note](circuit-complexity/notes/andreev/rank-bound.md) |
 | Notes | [Boolean MCSP: notes, barriers and minor results](circuit-complexity/notes/mcsp/) | Barriers, exploratory computations, two minor manuscripts, failed attempts |
 | Notes | [Average-case frontier lower bounds for nondeterministic circuits](circuit-complexity/notes/nondeterministic-average-case/) | Partial results and barriers; the target is not proved |
 

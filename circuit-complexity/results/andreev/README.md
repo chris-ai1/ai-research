@@ -19,28 +19,18 @@ The main open objective is an exact **subquadratic** depth-two threshold circuit
 
 - [`docs/RESEARCH_STATE.md`](docs/RESEARCH_STATE.md): definitions, strongest results, proof status, corrections, and open directions.
 - [`docs/CONTINUE.md`](docs/CONTINUE.md): current work, precise generator-SMT specification, reproducibility, and user preferences.
-- [`full-paper/`](full-paper/) contains the current manuscript, its appendices, two literature audits, and three checking scripts.
+- [`full-paper/`](full-paper/) contains the current manuscript, its appendices and two literature audits.
 - [`workspace/threshold_paper/paper.pdf`](workspace/threshold_paper/paper.pdf) and [`paper.tex`](workspace/threshold_paper/paper.tex): longer earlier research paper, including the strongest general exact upper bound and improved average-case upper bounds, with corrected Lean coverage. Exploratory and finite-instance results remain in the research reports.
-- [`workspace/`](workspace/): original explanatory notes, earlier PDFs, errata, and checking scripts.
-- [`experiments/`](experiments/): preserved research directories, including construction code, exact witnesses, reports, reviews, and solver logs. Python caches and installed dependencies are excluded.
+- [`workspace/`](workspace/): original explanatory notes, earlier PDFs, errata, and symbolic tools.
+- [Experiment archive](../../notes/andreev/experiments/): preserved research directories, including construction code, exact witnesses, reports, reviews, and solver logs. Python caches and installed dependencies are excluded.
 - [`formalization/`](formalization/): public Lean PR references, pinned commits, and a snapshot patch of the remaining open PR.
-- [`tools/`](tools/): portable staging/runner and archive-integrity checker.
+- [`tools/`](tools/): archive-integrity checker.
 - [`SNAPSHOT.json`](SNAPSHOT.json), [`MANIFEST.json`](MANIFEST.json): environment/provenance and SHA-256 integrity records.
 
-## Quick start
+## Archive integrity
 
-Run the following commands from `circuit-complexity/results/andreev/`. The manifest covers files in this topic directory. Its [pre-move version](https://github.com/chris-ai1/ai-research/blob/5fe941ddd800c5270959fc98bb5e60c1108883be/MANIFEST.json) preserves the earlier checksums.
-
-```bash
-python3 tools/verify_archive.py
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-recorded.txt
-.venv/bin/python tools/run_experiment.py --dry-run experiments/mixed_upper_sol/constructions.py
-.venv/bin/python tools/run_experiment.py experiments/mixed_upper_sol/constructions.py
-```
-
-The runner stages a writable copy under `.work/` and rewrites the original machine-specific paths **in that copy**, preserving archived evidence. Some construction certificates use only the Python standard library; solver and numerical scripts need the recorded packages. A version unavailable on a fresh machine can be replaced deliberately, recording the change before interpreting numerical results.
+Run `python3 tools/verify_archive.py` from this project directory to check the files listed in the manifest, including the relocated experiment archive. The [research notes](../../notes/andreev/) explain how to stage an experiment.
 
 This is a continuation snapshot, not an assertion that every archived claim is correct. Proofs, exact finite checks, heuristic evidence, and unsuccessful searches are distinguished in the reports. Preserve original contributor and source credit when extending them.
 
-Completed 11 November Astra swarm: see RESEARCH_STATE.md section 21 and `experiments/swarm/` for restricted results, exact certificates and method barriers. No unrestricted exponent improvement.
+Completed 11 November Astra swarm: see RESEARCH_STATE.md section 21 and the [swarm reports](../../notes/andreev/experiments/swarm/) for restricted results, exact certificates and method barriers. No unrestricted exponent improvement.

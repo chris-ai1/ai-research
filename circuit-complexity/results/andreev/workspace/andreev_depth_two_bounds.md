@@ -154,7 +154,7 @@ The same averaging as in the paper's Corollary `apx-majority` improves the bound
 - In the same proof, the second forcing condition should use $\ge$ rather than $>$, and indices with $a_i=0$ must be dropped, because the Littlewood–Offord lemma fails for an interval of length 0.
 - In Lemma `wire-rr-Lem`, first remove the irrelevant variables, then apply the union bound to $B\cap S$ rather than $B$. Two of the displayed equalities should be $\le$.
 
-**Verification.** `verify_construction.py` builds every gate as an explicit weight vector and threshold, so it evaluates the circuit and not identity (1).
+**Verification.** The original finite checks evaluated explicit gate weights and thresholds.
 
 - **Theorem 1.** The top sum equalled $2N\xi_b$ on every input tested, and the gate count equalled $4N^2+kmN$ exactly. Testing was exhaustive for all inputs up to 14 bits and used 400 random and extreme-weight inputs for sizes up to $k=6$, $m=4$ (88 input bits, 17,920 gates). At these sizes, it is a test and not a proof; the proof is above.
 - **Theorem 2.** A separate high-precision run (400,000 samples at $k=6$, $r=1,2,3$; 120,000 at $k=8$, $r=2$) gave agreement within 0.8 standard errors of $\tfrac12+\tfrac12p(N/t)$ in every case. That run set $\delta=0.001$ and used windows one unit narrower than Theorem 2. The script's own run, with the theorem's windows, reached $k=10$ (74,240 gates, 4,000 samples), and at $k=8$, $t=N$ it agreed on all 4,000 samples.

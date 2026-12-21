@@ -13,17 +13,18 @@ import sys
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--dry-run", action="store_true")
-parser.add_argument("script", help="Repository-relative Python script under experiments/ or workspace/")
+parser.add_argument("script", help="Path to a Python script relative to the notes directory")
 parser.add_argument("args", nargs=argparse.REMAINDER)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
+results = root.parents[1] / "results" / root.name
 source = (root / args.script).resolve()
 try:
     relative = source.relative_to(root)
 except ValueError:
     parser.error("Script must be inside this repository")
-if relative.parts[0] not in {"experiments", "workspace"} or source.suffix != ".py" or not source.is_file():
-    parser.error("Choose an existing Python script under experiments/ or workspace/")
+if relative.parts[0] != "experiments" or source.suffix != ".py" or not source.is_file():
+    parser.error("Choose an existing Python script under experiments/")
 stage = root / ".work" / "staged"
 target = stage / relative
 command = [sys.executable, str(target), *args.args]
@@ -31,7 +32,7 @@ if args.dry_run:
     print("Will refresh a staged copy in", stage)
     print("Command:", repr(command))
     raise SystemExit(0)
-snapshot = json.loads((root / "SNAPSHOT.json").read_text())
+snapshot = json.loads((results / "SNAPSHOT.json").read_text())
 packages = site.getsitepackages()[0]
 replacements = {
     snapshot["original_experiments"]: str(stage / "experiments"),
@@ -40,11 +41,11 @@ replacements = {
     "/tmp/pydeps": packages,
 }
 legacy_paths = re.compile("|".join(re.escape(old) for old in replacements))
-for directory in ("experiments", "workspace"):
-    destination = stage / directory
+for archive in (root / "experiments", results / "workspace"):
+    destination = stage / archive.name
     if destination.exists():
         shutil.rmtree(destination)
-    shutil.copytree(root / directory, destination, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(archive, destination, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 for path in stage.rglob("*"):
     if path.suffix not in {".py", ".sh"} or not path.is_file():
         continue

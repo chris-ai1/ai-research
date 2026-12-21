@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Christian Reitwiessner. -->
 Authors: Christian Reitwiessner
 
-**Archive correction:** This source report contains claims rejected or narrowed by the completed [independent referee](../review_coherence/report.md). In particular, do not use its zero-sum supersession claim, universal method-barrier wording, Proposition 5.1, or old one-table-bit frontier without the corrections. See [the update](../../docs/UPDATE_2026-11-09.md).
+**Archive correction:** This source report contains claims rejected or narrowed by the completed [independent referee](../review_coherence/report.md). In particular, do not use its zero-sum supersession claim, universal method-barrier wording, Proposition 5.1, or old one-table-bit frontier without the corrections. See [the update](../../../../results/andreev/docs/UPDATE_2026-11-09.md).
 
 # Must every depth-two threshold circuit for Andreev's function be essentially sign-coherent?
 

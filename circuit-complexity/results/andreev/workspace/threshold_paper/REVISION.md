@@ -14,11 +14,10 @@ The earlier simpler quadratic construction remains as an introduction. The unrel
 Validation:
 
 ```sh
-python3 verify_upper_updates.py
 tectonic paper.tex
 ```
 
-`upper_update_checks.json` records 58,264 exhaustive table/block-count cases for the new raw gate construction, larger spot checks, and independent exact cross-moment checks. Block-count enumeration is complete here because every exact-construction gate and direct coefficient is uniform inside its block. The mathematical proofs establish the all-size statements; finite checks are guardrails.
+The original finite validation covered 58,264 exhaustive table/block-count cases for the new raw gate construction, larger spot checks, and independent exact cross-moment checks. Block-count enumeration is complete here because every exact-construction gate and direct coefficient is uniform inside its block. The mathematical proofs establish the all-size statements; finite checks are guardrails.
 
 The revised PDF is 19 pages (previously 18). All labels resolve, no overfull boxes or undefined references were reported, and the new result pages were visually inspected. The source and PDF are preserved together in the private continuation archive.
 

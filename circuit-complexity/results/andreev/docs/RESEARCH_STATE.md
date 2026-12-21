@@ -36,7 +36,7 @@ $$S_{d''}=\frac{N^2}{2}+\frac34kmN-
 \begin{cases}kN/2&m\text{ even},\\kN/4&m\text{ odd}\end{cases}
 +O(N+km).$$
 
-At balance its leading count is $5n^2/16$, with lower-order savings. This is still quadratic. Detailed proof, exact formula, generator code and checks: `experiments/push_upper/report.md`, `constr3.py`, and `experiments/linear_trick/`. The paper PDF can lag these reports. Do not describe every later research construction as already Lean-formalized.
+At balance its leading count is $5n^2/16$, with lower-order savings. This is still quadratic. Detailed proof, exact formula, generator code and checks: `circuit-complexity/notes/andreev/experiments/push_upper/report.md`, `constr3.py`, and `circuit-complexity/notes/andreev/experiments/linear_trick/`. The paper PDF can lag these reports. Do not describe every later research construction as already Lean-formalized.
 
 ### Existing average-case upper bounds — predating Astra
 
@@ -44,7 +44,7 @@ The earlier paper already proves agreement $1-\delta$ with $O(N\sqrt{n\log(N/\de
 
 ### New coarse-Fourier family, fixed $k=3$
 
-`experiments/mixed_upper_sol/report.md` and `constructions.py` give, for every $m\ge1$,
+`circuit-complexity/notes/andreev/experiments/mixed_upper_sol/report.md` and `constructions.py` give, for every $m\ge1$,
 
 $$S_3(m)=6\lfloor m/2\rfloor+6m+\lfloor3m/2\rfloor+26$$
 
@@ -58,7 +58,7 @@ satisfies $(2x_b-1)F\ge15$ on all 2048 table/address pairs, checked with integer
 
 ### Generator-SMT campaign: six-gate uniform improvement at k=3
 
-`experiments/generator_smt_sol/report.md` and `uniform_integer_certificate.json` improve the preceding fixed-k construction to
+`circuit-complexity/notes/andreev/experiments/generator_smt_sol/report.md` and `uniform_integer_certificate.json` improve the preceding fixed-k construction to
 
 $$S_3^{\mathrm{new}}(m)=6\lfloor m/2\rfloor+6m+\lfloor3m/2\rfloor+20$$
 
@@ -69,9 +69,9 @@ The engine genuinely quantifies every acyclic size-r binary-LUT generator descri
 ### Small exact/constructive instances
 
 - General full model: $A_{2,1}$ and $A_{2,2}$ have exact minimum three bottoms, with direct top inputs allowed.
-- A recovered ten-bottom $A_{2,4}$ construction restricts to ten bottoms for $A_{2,3}$. These are upper bounds, not claims of optimum. Witnesses/formulas: `experiments/mixed_upper_sol/explicit_2_3.json`, `explicit_2_4.json`, report §3.
+- A recovered ten-bottom $A_{2,4}$ construction restricts to ten bottoms for $A_{2,3}$. These are upper bounds, not claims of optimum. Witnesses/formulas: `circuit-complexity/notes/andreev/experiments/mixed_upper_sol/explicit_2_3.json`, `explicit_2_4.json`, report §3.
 - At $k=1$, an explicit $\lceil m/2\rceil$-bottom sign-correct circuit is known; small unrestricted optima match for tested $m$.
-- A seven-bottom candidate for $A_{2,3}$ has 56 errors out of 1024 inputs, all involving block pattern `011`. It is **not a construction**. Exact witness/diagnostics: `experiments/variants_sol/`. One-added-gate repair with all seven fixed was impossible; broader bounded runs were UNKNOWN.
+- A seven-bottom candidate for $A_{2,3}$ has 56 errors out of 1024 inputs, all involving block pattern `011`. It is **not a construction**. Exact witness/diagnostics: `circuit-complexity/notes/andreev/experiments/variants_sol/`. One-added-gate repair with all seven fixed was impossible; broader bounded runs were UNKNOWN.
 - Nine-bottom $A_{2,3}$ pool search in the later run was UNKNOWN, not UNSAT.
 
 ## 3. Lower bounds and their status
@@ -91,21 +91,21 @@ The classical source is Kane–Williams, arXiv:1511.07860v1: gate/wire average-c
 
 ### Sign-coherent and mixed-sign restrictions
 
-A gate is sign-coherent if all its weights within each address block have one sign, possibly different signs across blocks/gates. Block-symmetric gates are a subclass. Cube/table entropy plus a single-crossing lemma gives $\Omega(n^2/\log^3 n)$ for coherent circuits at balance. Complete proof and independent review: `experiments/push_lower/report.md`, `experiments/review_lower/report.md`. The original report contains interpretation errors and regime caveats; the reviewer explicitly corrects them.
+A gate is sign-coherent if all its weights within each address block have one sign, possibly different signs across blocks/gates. Block-symmetric gates are a subclass. Cube/table entropy plus a single-crossing lemma gives $\Omega(n^2/\log^3 n)$ for coherent circuits at balance. Complete proof and independent review: `circuit-complexity/notes/andreev/experiments/push_lower/report.md`, `circuit-complexity/notes/andreev/experiments/review_lower/report.md`. The original report contains interpretation errors and regime caveats; the reviewer explicitly corrects them.
 
 Important facts/corrections:
 
 - The coherent cube-split bound is $m^k-(m-1)^k$, attained for every parameter pair. A single-crossing ingredient is classical; the report distinguishes its source from the application.
 - The unconditional general closed form must use a minimum with $N^2$ or the self-consistent entropy inequality; the balanced bound is unaffected.
 - Claims that *all* loss is in the per-cube entropy count, or that the method proves a universal barrier, were overstated. Its barrier has a specified proof template.
-- Random mixed-sign $\pm1$ gates obstruct uniform per-gate survival improvements. A few globally fixed signed views do not supply the diversity needed for a fixed-power subquadratic improvement. Runs/sign-pattern extensions and limits are in `experiments/mixed_sign/report.md`.
+- Random mixed-sign $\pm1$ gates obstruct uniform per-gate survival improvements. A few globally fixed signed views do not supply the diversity needed for a fixed-power subquadratic improvement. Runs/sign-pattern extensions and limits are in `circuit-complexity/notes/andreev/experiments/mixed_sign/report.md`.
 - Simply changing $t_S$ to a signed sum preserves parity but does not shrink its full range. Independent ladders still cost $\Theta(m\sum_S|S|)=\Theta(N^2)$ at balance even with constant-many amplitudes per character.
 - The simple equal-weight Walsh-sign clipping extrapolation fails at $k=4$ on 14336 of 65536 tables (`mixed_upper_sol/frontier.log`). This refutes that rule, not every coarse Fourier design.
 - Restricting tables to $x_c=y\oplus |c|$ gives parity on $km+1$ bits with the same gate budget. This is useful at fixed $k$, but does not prove a general exact linear parity lower bound. Small solver optima do not establish the conjectured formula for all sizes.
 
 ### Majority and exact-sum research
 
-Latest report: `experiments/maj_sol/report.md`. It distinguishes majority literal multiplicity, bounded integer coefficients, unit top weights, and unrestricted real thresholds. Do not identify these models without charging duplication and constants.
+Latest report: `circuit-complexity/notes/andreev/experiments/maj_sol/report.md`. It distinguishes majority literal multiplicity, bounded integer coefficients, unit top weights, and unrestricted real thresholds. Do not identify these models without charging duplication and constants.
 
 - New hand proof: in the **exact-top-sum** model, if every gate's nonzero address weights have a common magnitude within that gate (arbitrary mixed signs), then $S\ge\binom{k}{\lfloor k/2\rfloor}=\Omega(N/\sqrt k)$. The proof is a joint table/address Fourier matrix rank argument; there is a quantitative approximation extension. This is not a stronger balanced unrestricted-real bound.
 - A proposed pointwise $O(V/m)$ smoothness lemma is false even for balanced $\pm1$ weights. The hoped-for $\Omega(Nm/V)$ gate theorem remains unresolved.
@@ -136,13 +136,13 @@ The revised paper now records the merged PRs and clearly separates Lean coverage
 
 ## 6. Completed mixed-sign coarse-Fourier search
 
-`experiments/coarse_mixed_general/report.md` gives an exact localized coarse-product identity with mixed signs inside every active block. A window costs its retained integer layers plus two endpoints and has no uncancelled linear tail. A varying-width mask identity cancels arrangement dependence exactly; saved rational witnesses and checks establish this finite subproblem. These witnesses are more expensive than the existing full ladders.
+`circuit-complexity/notes/andreev/experiments/coarse_mixed_general/report.md` gives an exact localized coarse-product identity with mixed signs inside every active block. A window costs its retained integer layers plus two endpoints and has no uncancelled linear tail. A varying-width mask identity cancels arrangement dependence exactly; saved rational witnesses and checks establish this finite subproblem. These witnesses are more expensive than the existing full ladders.
 
 The report also proves an exponential mask-support obstruction for exact reconstruction by translates of a single middle-layer kernel. This is restricted to that architecture, not an impossibility theorem for mixed threshold circuits or variable-width pooling. No subquadratic ordinary-Andreev construction was found. Efficient pooling across growing-k characters remains unresolved. All associated jobs finished before archival.
 
 ## 7. Astra lower-bound proposals — pending independent review
 
-The completed report `experiments/lower_astra/report.md` supplies three new hand proofs, exact finite guardrail checks, counterexamples and primary-source references. These are provisional research claims, not independently reviewed or Lean formalized.
+The completed report `circuit-complexity/notes/andreev/experiments/lower_astra/report.md` supplies three new hand proofs, exact finite guardrail checks, counterexamples and primary-source references. These are provisional research claims, not independently reviewed or Lean formalized.
 
 - A fixed-design VC/Rademacher estimate for the fixed-direction, fixed-top restricted class, with an adaptive survivor-count argument, extends the existing unrestricted gate bound $\Omega(\varepsilon^2n^{3/2}/\log^2n)$ to $\varepsilon\ge C/\sqrt n$. The central inequality is $2\varepsilon\le C\sqrt{(B\log(S+1)+2)/N}$, with $B$ the mean number of survivors. It changes the advantage range, not the constant-advantage exponent or logarithmic denominator. No wire-range extension is claimed. A zero-bottom table-majority circuit already has advantage $\Theta(N^{-1/2})$, so the endpoint needs a sufficiently large constant and an additive subtraction in the exact inequality.
 - Parity-fiber averaging plus an all-orthants subspace lemma gives $S\ge\binom{k}{r}$ for every $1\le r\le k$ at actual THR-at-top when $m\ge2$ and each bottom gate has one common absolute value among its nonzero address coefficients. It also forces full rank of each level's block-sign/support signature matrix. This removes the exact-sum requirement from the earlier restricted result; it is not a stronger balanced unrestricted size bound. Multiple magnitudes break rank one, and binary-place weights make even one gate's threshold-shift span full, so an unrestricted extension must exploit affine dependence of shifts on the table.
@@ -152,7 +152,7 @@ The unrestricted worst-case exponent, support-wire bound, and coherent quadratic
 
 ## 8. Astra upper-bound findings — exact and distributional results
 
-The completed report `experiments/upper_astra/report.md` contains a hand-proof distributional construction, exact finite certificates and explicit open construction targets. These are not Lean formalized and the analytical claims await independent review. No exact subquadratic ordinary-Andreev bound was obtained.
+The completed report `circuit-complexity/notes/andreev/experiments/upper_astra/report.md` contains a hand-proof distributional construction, exact finite certificates and explicit open construction targets. These are not Lean formalized and the analytical claims await independent review. No exact subquadratic ordinary-Andreev bound was obtained.
 
 For uniform independent raw table/address inputs, agreement at least $1-\delta$ is obtained with $O(N\sqrt{(N+km)\log(N/\delta)})$ bottoms plus a top. At balance this is $O(n^{3/2}\sqrt{\log(n/\delta)})$. The construction centers differently mixed-sign address sums and truncates the original Walsh-product ridge staircases. Hoeffding concentration and a union bound show that every retained argument is in range with probability at least $1-\delta$, where the score equals the exact target score. Every indicator is an actual raw-input LTF; no intermediate features are supplied. For fixed error $0<\delta<1/2$, these are the same $3/2$ exponent and logarithmic gap already obtained in the earlier paper. This Astra variant does not improve the existing asymptotic average-case upper bounds; the prior construction also provides an epsilon-squared tradeoff not developed in this report. No literature-priority claim is made. This does not match the dependence on arbitrarily small advantage, nor prove exact correctness. Eliminating every exceptional input by concentration alone restores quadratic size. Economical shared tail repair remains the missing lemma.
 
@@ -172,7 +172,7 @@ The parent initially presented Astra's truncated mixed-ridge bound as a new matc
 
 ## 9. Astra upper round 2: genuine average-case logarithmic improvement
 
-`experiments/upper_astra_round2/report.md` gives a new hand-proof improvement over the pre-existing average-case theorem. It has explicit raw-input LTF formulas and deterministic nonuniform existence via fixed-mask averaging. It is not Lean formalized and has not received a separate full independent referee review. The parent inspected the central cancellation/conditioning argument and separately verified vanishing cross-character moments on every k=m=2 table/address and mask marginal at radius 2.
+`circuit-complexity/notes/andreev/experiments/upper_astra_round2/report.md` gives a new hand-proof improvement over the pre-existing average-case theorem. It has explicit raw-input LTF formulas and deterministic nonuniform existence via fixed-mask averaging. It is not Lean formalized and has not received a separate full independent referee review. The parent inspected the central cancellation/conditioning argument and separately verified vanishing cross-character moments on every k=m=2 table/address and mask marginal at radius 2.
 
 For uniform independent table/address bits and balanced $km\asymp N$, agreement $1-\delta$ now has an upper bound
 
@@ -217,12 +217,12 @@ Separately, the new lower hand argument extends the gate advantage range to $\va
 
 For the original Kane–Williams paper, the stated lower bounds are $\Omega(\varepsilon^3n^{3/2}/\log^3n)$ gates and $\Omega(\varepsilon^3n^{5/2}/\log^{7/2}n)$ wires. Its stated range is $\varepsilon\gg\sqrt{\log n/n}$; the archived erratum discusses proof-range caveats. Our earlier lower-bound work had already improved the epsilon dependence and logarithmic denominators. The present upper round supplies an additional upper-bound improvement, not a new change to those lower-bound expressions. Source: [Kane–Williams, arXiv:1511.07860](https://arxiv.org/abs/1511.07860).
 
-Local sources: `workspace/threshold_paper/paper.tex`, theorem `thm:avgupper`; `workspace/andreev_depth_two_bounds.md`, Theorem 2; `experiments/upper_astra_round2/report.md`; `experiments/lower_astra/report.md`. Sections 7 and 9 above retain proof status, the finite theorem, and restrictions. Section 8 and its correction retain the fact that the FIRST Astra approximation report merely rediscovered the prior upper bound.
+Local sources: `workspace/threshold_paper/paper.tex`, theorem `thm:avgupper`; `workspace/andreev_depth_two_bounds.md`, Theorem 2; `circuit-complexity/notes/andreev/experiments/upper_astra_round2/report.md`; `circuit-complexity/notes/andreev/experiments/lower_astra/report.md`. Sections 7 and 9 above retain proof status, the finite theorem, and restrictions. Section 8 and its correction retain the fact that the FIRST Astra approximation report merely rediscovered the prior upper bound.
 
 
 ## 11. Creative exact Astra round: verified finite improvements
 
-The user requested only exact worst-case upper bounds, encouraging entirely new architectures, large weights and varied mixed signs. The completed report and raw-coordinate witnesses are in `experiments/exact_creative_astra`. The parent reran `verify_final.py` on all four saved witnesses, without solver calls; every check passed. These are exact upper bounds, not optimum claims or Lean-formalized results. No literature-novelty claim is made.
+The user requested only exact worst-case upper bounds, encouraging entirely new architectures, large weights and varied mixed signs. The completed report and raw-coordinate witnesses are in `circuit-complexity/notes/andreev/experiments/exact_creative_astra`. The parent reran `verify_final.py` on all four saved witnesses, without solver calls; every check passed. These are exact upper bounds, not optimum claims or Lean-formalized results. No literature-novelty claim is made.
 
 | Instance | Previously supplied construction | New bottoms | Total including top |
 |---|---:|---:|---:|
@@ -248,7 +248,7 @@ The next proposed finite experiment is one-sided positive-margin selection on th
 
 ## 12. Asymptotics-only creative restart: no improvement
 
-The completed report `experiments/asymptotic_creative_astra/report.md` explicitly obtains **no balanced asymptotic exact upper-bound improvement**. The current general exact leading bound remains $5n^2/16$. No new finite-size or approximate result was used to claim progress on this request. The parent reran the saved standard-library exact checks successfully; analytical statements remain hand proofs, without independent referee review or Lean formalization.
+The completed report `circuit-complexity/notes/andreev/experiments/asymptotic_creative_astra/report.md` explicitly obtains **no balanced asymptotic exact upper-bound improvement**. The current general exact leading bound remains $5n^2/16$. No new finite-size or approximate result was used to claim progress on this request. The parent reran the saved standard-library exact checks successfully; analytical statements remain hand proofs, without independent referee review or Lean formalization.
 
 An exact rank-retrieval identity can query a threshold-encoded table row $h_{T(a)\bmod N}(x)$ with $D+1$ bottoms when an integer affine raw-address form satisfies $0\le T\le D$. Taking $T=\sum_i2^is_i$ has range $O(mN)$, which would be attractive at balance, but its binary residue is not the block parity vector because of carries. The proposed repair used a few signed/permuted positional views and arbitrary nonlinear table codes.
 
@@ -265,7 +265,7 @@ Artifacts preserve the rank compiler, exact two-gate identity, illustrative thre
 
 ## 13. Second asymptotic creative pass: scalar Walsh-compression blockers
 
-`experiments/asymptotic_creative_astra_pass2/report.md` records **no balanced exact asymptotic improvement**. The developed route was separable nonlinear Walsh decoding $F_\phi(y,b)=\sum_S\chi_S(b)\phi(h_S(y))$. Its failure is shown by explicit scalable tables, not merely solver timeouts. These hand proofs are architecture-specific and not unrestricted threshold lower bounds. The parent reran the saved exact spectrum, gate-identity and modulation/spike checks successfully.
+`circuit-complexity/notes/andreev/experiments/asymptotic_creative_astra_pass2/report.md` records **no balanced exact asymptotic improvement**. The developed route was separable nonlinear Walsh decoding $F_\phi(y,b)=\sum_S\chi_S(b)\phi(h_S(y))$. Its failure is shown by explicit scalable tables, not merely solver timeouts. These hand proofs are architecture-specific and not unrestricted threshold lower bounds. The parent reran the saved exact spectrum, gate-identity and modulation/spike checks successfully.
 
 A five-point pattern in four binary coordinates has Walsh spectrum ten copies of -2 and six copies of 6. Repetition shows that hard clipping at any $B=o(N)$ fails universal sign decoding. Puncturing produces a defect $D_\phi=\phi(10)+10\phi(2)-5\phi(6)$; when positive and $\phi(t)=o(t)$, its linear-in-N negative contribution defeats the decoder. This rules out fixed sublinear powers and fixed logarithmic shrinkers, with the report's additional repetitions for the latter. An affine-repair lemma rules out rescuing these specific decoders with arbitrary affine raw-table/address terms at the top. It does not rule out multiple coupled coefficients, different bases, channel-dependent rules, asymmetric encodings or general mixed-sign circuits.
 
@@ -278,7 +278,7 @@ The new blocker context was delivered to the currently running coefficient-langu
 
 ## 14. Coefficient-rule language design and prototype
 
-The completed Astra design is archived in `experiments/coefficient_language_astra/report.md`, with a standard-library compiler prototype `rules.py`. It is a proposed synthesis infrastructure, not a new asymptotic circuit upper bound. The parent reran all eight regression tests and the three fixed-candidate Z3 miter checks: all expected results passed (two correct m2 rank fixtures UNSAT, intentionally false m3 extension SAT). No grammar-search/CEGIS learner has yet been implemented in this prototype.
+The completed Astra design is archived in `circuit-complexity/notes/andreev/experiments/coefficient_language_astra/report.md`, with a standard-library compiler prototype `rules.py`. It is a proposed synthesis infrastructure, not a new asymptotic circuit upper bound. The parent reran all eight regression tests and the three fixed-candidate Z3 miter checks: all expected results passed (two correct m2 rank fixtures UNSAT, intentionally false m3 extension SAT). No grammar-search/CEGIS learner has yet been implemented in this prototype.
 
 The recommendation is a portfolio of two main languages sharing an exact raw-circuit format, checker, cost auditor and raw counterexample corpus:
 
@@ -298,7 +298,7 @@ The compiler currently covers exact index/parameter evaluation, raw circuit gene
 
 ## 15. Shared-rule SMT experiment actually implemented and run
 
-The user's request to run the experiment is completed. `experiments/uniform_rule_smt/report.md`, `experiment.py`, sample corpora, exact parameter models, event logs and `campaign_results.json` preserve an operational affine-rule multi-size CEGIS learner. No new exact ordinary-Andreev circuit or asymptotic improvement was certified. This is a fixed-feature grammar experiment, not a full AST-language search or a free unrestricted n32 optimization run.
+The user's request to run the experiment is completed. `circuit-complexity/notes/andreev/experiments/uniform_rule_smt/report.md`, `experiment.py`, sample corpora, exact parameter models, event logs and `campaign_results.json` preserve an operational affine-rule multi-size CEGIS learner. No new exact ordinary-Andreev circuit or asymptotic improvement was certified. This is a fixed-feature grammar experiment, not a full AST-language search or a free unrestricted n32 optimization run.
 
 Every universal checker uses independent raw table/address bits. Shared real numerical holes generate bottom table/address coefficients, thresholds, top coefficients and direct input terms. Exact >= ties and strictly negative false examples are preserved; no per-gate unit-margin normalization, bounded magnitude or generator-table restriction is imposed. Core targets are (k,m)=(2,2),(3,3),(4,3),(4,4), hence n8,17,28,32, with identical parameter tuples across sizes. Gate domains are T*N*m, so a valid constant-T all-size rule would yield n^2/log n; no such rule was established.
 
@@ -316,7 +316,7 @@ The result demonstrates that the shared-rule infrastructure works, but reducing 
 
 ## 16. n64 small-gate UNSAT campaign
 
-The user explicitly requested n64 feasibility checks with small gate budgets, aiming at UNSAT. These are unrestricted real-weight checks, not the previous coefficient-rule grammar. `experiments/n64_unsat/report.md`, exported SMT instances, corpora, restriction embeddings and campaign_results.json preserve the completed campaign. No asymptotic lower-bound improvement or optimum claim is made.
+The user explicitly requested n64 feasibility checks with small gate budgets, aiming at UNSAT. These are unrestricted real-weight checks, not the previous coefficient-rule grammar. `circuit-complexity/notes/andreev/experiments/n64_unsat/report.md`, exported SMT instances, corpora, restriction embeddings and campaign_results.json preserve the completed campaign. No asymptotic lower-bound improvement or optimum claim is made.
 
 Two declared64-input targets were tested: equal-block standard A_(4,12), with16 table plus48 address bits, and an exactly balanced unequal-block variant with32 table bits and parity-block lengths (7,7,6,6,6). There is no exactly balanced equal-block instance at64. Do not conflate those definitions.
 
@@ -345,7 +345,7 @@ The approximation theorem now gives $O(n^{3/2}\sqrt{\log(1/\delta)})$ gates for 
 
 The abstract, result table, technique overview, remaining-gap statement and formalization section are synchronized. PRs2377,2813,2814 were rechecked as MERGED and2816 as OPEN. The new exact and approximation refinements are clearly NOT Lean formalized. A positive-part correction handles the sign-coherent entropy bound's trivial negative-numerator regime.
 
-`verify_upper_updates.py` independently expands the new exact raw-gate score and checks58264 exhaustive table/block-count cases for k1..3,m1..4, plus larger spot checks up to k8,m32. Because the exact construction is block-uniform, these count checks cover every raw arrangement in those small instances. The same script exactly checks truncated staircase expansions and vanishing mixed-mask cross moments. Results are in `upper_update_checks.json`. `layout_checks.json` records19 pages, no missing/duplicate labels, no overfull boxes, no missing glyphs or undefined references, and visual inspection of the revised result pages. Universal proofs remain mathematical proofs rather than finite-test inference.
+The original validation independently expanded the new exact raw-gate score and checks58264 exhaustive table/block-count cases for k1..3,m1..4, plus larger spot checks up to k8,m32. Because the exact construction is block-uniform, these count checks cover every raw arrangement in those small instances. The same script exactly checks truncated staircase expansions and vanishing mixed-mask cross moments. `layout_checks.json` records19 pages, no missing/duplicate labels, no overfull boxes, no missing glyphs or undefined references, and visual inspection of the revised result pages. Universal proofs remain mathematical proofs rather than finite-test inference.
 
 See `workspace/threshold_paper/REVISION.md` for the concise revision scope and build/check commands. All new authorship headers credit Christian Reitwiessner.
 
@@ -364,12 +364,12 @@ at balance. Here `slice(m)` is the minimum number of hyperplanes slicing every e
 
 Proof idea: compare the actual top scores on two single-one tables whose indices differ in one address bit, and fix the other blocks. Their difference sign-represents m-bit parity. Gates reading neither table bit and all raw address terms cancel. Each surviving gate gives two halfspaces, which must collectively slice every edge. Sum over disjoint pairs of table labels. The final report supplies tie handling, hypotheses, counterexamples, and references.
 
-The final referee report and both independent checking scripts are archived in `experiments/review_coherence/`. The parent reran `transfer_checks.py`: all exact checks passed (1,252 reflection-edge cases, 8,184 raw A1 inputs, 2,046 difference-parity inputs, 1,600 random cancellation cases). These checks support the algebra; the asymptotic theorem rests on the written reduction and cited slicing theorem. No shared manuscript was changed.
+The final referee report and both independent checking scripts are archived in `circuit-complexity/notes/andreev/experiments/review_coherence/`. The parent reran `transfer_checks.py`: all exact checks passed (1,252 reflection-edge cases, 8,184 raw A1 inputs, 2,046 difference-parity inputs, 1,600 random cancellation cases). These checks support the algebra; the asymptotic theorem rests on the written reduction and cited slicing theorem. No shared manuscript was changed.
 
 
 ## Completed one-table-bit investigation
 
-The one-table-bit investigation is now complete; its additional proofs remain **pending independent review**. The final report and exact-check artifacts replace the earlier partial snapshot in `experiments/one_table_bit/`. The extractor report remains a historical in-progress snapshot.
+The one-table-bit investigation is now complete; its additional proofs remain **pending independent review**. The final report and exact-check artifacts replace the earlier partial snapshot in `circuit-complexity/notes/andreev/experiments/one_table_bit/`. The extractor report remains a historical in-progress snapshot.
 
 For arbitrary real address and top weights, the report establishes the range
 
@@ -383,7 +383,7 @@ The standard-library checker records 24 raw-gate construction cases and 4,875 do
 
 ## 19. Completed extractor investigation: unrestricted bounds unchanged
 
-The modern-extractor investigation is complete and archived in `experiments/extractors_astra/`, with a research cutoff of 2026-11-09. It examined **both upper and lower bounds in the unrestricted arbitrary-real-weight model**, exact and uniform average case, as well as the restricted one-table-bit route. It obtained **no new fixed-power improvement for unrestricted ordinary Andreev**. This supersedes the historical in-progress descriptions above, without changing the completed coherence or one-table-bit results.
+The modern-extractor investigation is complete and archived in `circuit-complexity/notes/andreev/experiments/extractors_astra/`, with a research cutoff of 2026-11-09. It examined **both upper and lower bounds in the unrestricted arbitrary-real-weight model**, exact and uniform average case, as well as the restricted one-table-bit route. It obtained **no new fixed-power improvement for unrestricted ordinary Andreev**. This supersedes the historical in-progress descriptions above, without changing the completed coherence or one-table-bit results.
 
 The report verifies primary-source extractor parameters and spells out the actual source structure after restriction. One live bit per address block already makes ordinary parity addressing a zero-error extractor of all surviving address entropy. More live variables do not create additional independent table labels. Threshold conditioning need not produce an affine, bit-fixing, or independent-source family. Upper-bound proposals must pay for seeds and raw-input threshold implementation without adding layers; pseudorandom address features do not compute arbitrary table lookup. Modified/code-based Andreev results require a separate reduction before they can say anything about this function.
 
@@ -400,7 +400,7 @@ The unrestricted exact gap remains between $\Omega(n^{3/2}/\log^2n)$ and $5n^2/1
 
 ## 21. Completed four-agent Astra research, 11 November 2026
 
-All four reports, their append-only idea board, scripts and certificates are archived in `experiments/swarm/`. No unrestricted exact upper or lower exponent improvement was obtained. These are research hand proofs with peer checks on the board and finite computations; no new Lean formalization, exhaustive novelty finding, or separate adversarial referee certification is claimed. The shared paper was not changed by the swarm.
+All four reports, their append-only idea board, scripts and certificates are archived in `circuit-complexity/notes/andreev/experiments/swarm/`. No unrestricted exact upper or lower exponent improvement was obtained. These are research hand proofs with peer checks on the board and finite computations; no new Lean formalization, exhaustive novelty finding, or separate adversarial referee certification is claimed. The shared paper was not changed by the swarm.
 
 - UP2: if every bottom's address normal is either zero or has full support and equal absolute magnitude within that gate, exact Andreev requires at least $2^{m\lfloor k/2\rfloor}$ bottoms for $m\lfloor k/2\rfloor\ge2$. Table coefficients, thresholds, raw top wires and real top weights are arbitrary. Pairing selected and ignored address variables yields $2^d$ literal restrictions; every restriction needs a gate with full live dependence, and every allowed gate can serve just one. This is exponential at balance. Zero address coefficients and unequal magnitudes are essential escape routes. The matching upper construction up to a polynomial factor concerns only the fixed-table partial-parity subproblem. Complete proof: UP2 section 6, checked by LOW2.
 - LOW2: the inherited one-table-bit slicing exponent extends to arbitrarily dense table normals under the substantive condition that all table-to-output paths, including raw table terms, have nonnegative signs. The private-owner slab reduction yields $\widetilde\Omega(n^{32/19})$, strengthened to $\Omega(n^2/\log n)$ for fixed bounded integer address normals. Signed table directions escape. See LOW2 section 4; LOW1 and UP2 checked the reduction.
@@ -421,7 +421,7 @@ At the user's request, a second round of four OpenAI Astra max-effort research a
 
 ## 23. Completed Astra round two; round three authorized
 
-The completed reports, shared board, exact checking scripts and certificates are in `experiments/swarm_round2/`. No unrestricted exponent improvement was obtained. The paper has not been changed by this research round; the exponential exact-equal-magnitude theorem previously added remains valid and was audited again by LOW2.
+The completed reports, shared board, exact checking scripts and certificates are in `circuit-complexity/notes/andreev/experiments/swarm_round2/`. No unrestricted exponent improvement was obtained. The paper has not been changed by this research round; the exponential exact-equal-magnitude theorem previously added remains valid and was audited again by LOW2.
 
 - LOW1 extends paired cancellation by an averaged permanent estimate: identical per-block magnitude histograms with at most q values including zero force $S\ge e^{-2}d^{-2}\exp(d/(2q))$, $d=m\lfloor k/2\rfloor$. This permits unequal magnitudes and varying zero supports but requires the stated histogram overlap. The proof uses the classical Bregman permanent inequality. It does not apply to generic unequal-magnitude profiles.
 - UP2 gives a full-support magnitude-one-or-two exact quadratic construction. If each table normal couples at most q nonconstant Walsh statistics and address normals individually rescale to integers bounded by C, then $S\ge kmN/(16Cq)$. A separate few-mask real-two-scale hybrid theorem retains exponent two despite polynomially many dense-table equal-magnitude helpers. Each statement has its own hypotheses, fully recorded in the report.
@@ -433,7 +433,7 @@ The proofs are research hand proofs with peer checks and finite algebraic verifi
 
 ## 24. Completed third Astra round; dedicated wire investigation ongoing
 
-All four round-three reports, their shared board and exact artifacts are archived in `experiments/swarm_round3/`. No unrestricted gate exponent improvement was obtained. These remain research hand proofs with the peer checks described in each report; no Lean formalization or exhaustive novelty priority is claimed. The shared manuscript is unchanged by this round.
+All four round-three reports, their shared board and exact artifacts are archived in `circuit-complexity/notes/andreev/experiments/swarm_round3/`. No unrestricted gate exponent improvement was obtained. These remain research hand proofs with the peer checks described in each report; no Lean formalization or exhaustive novelty priority is claimed. The shared manuscript is unchanged by this round.
 
 - UP2 proves $1+2\sum_jD_j\ge(3/2)^{km}$ for mixed gates whose ordered address-weight groups have distinct subset sums separated by more than all later weights. With group width at most q, this gives $S\ge((3/2)^{km}-1)/(2km2^q)$. The exact conjunction compiler is combined with the inherited BBGL parity-conjunction theorem, with attribution in the report. Arbitrary pure-address/table-only helpers cancel in complementary-table comparisons. The condition is substantive; arbitrary one-group normals give no useful bound.
 - LOW1 proves exponent two for individually bounded-integer address magnitudes constant within each block, allowing unlimited masks, dense signed table normals, arbitrary top weights and polynomially many additional superincreasing helpers. Its quantitative bound is $\Omega(n^2/[C(2^{q-1}-1)\log^4 n])$ for q>=2; two levels improve the logarithmic denominator to power three. The q=1 exact-equal-magnitude case has its separate stronger theorem. The mechanism charges surviving gates and missing-variable helpers together, using LOW2's profile isolation and the known cover theorem.
@@ -445,7 +445,7 @@ A separate user-requested Astra max-effort agent now studies actual support-wire
 
 ## 25. Completed wire investigation
 
-Report, primary-source evidence and exact checks are in `experiments/wires_astra/`. Wires count actual nonzero aggregated input-to-bottom, bottom-to-top and raw-to-top edges; coefficient magnitudes and majority multiplicities are different resources. No unrestricted exact Andreev wire exponent improvement was obtained; the shared paper was not edited.
+Report, primary-source evidence and exact checks are in `circuit-complexity/notes/andreev/experiments/wires_astra/`. Wires count actual nonzero aggregated input-to-bottom, bottom-to-top and raw-to-top edges; coefficient magnitudes and majority multiplicities are different resources. No unrestricted exact Andreev wire exponent improvement was obtained; the shared paper was not edited.
 
 Verified unrestricted baselines: exact ordinary Andreev has $\Omega(n^{5/2}/\log^{5/2}n)$ to $O(n^3)$ support wires. Fixed-error exponent 2.5 is matched. The documented epsilon-squared lower regime requires $\varepsilon\ge3(k+2)/\sqrt N$; gate-only small-advantage improvements are not wire improvements. Exact parity has $\Omega(n^{32/19}/\log^{32/19}n)$ to $O(n^2)$ wires by the classical Paturi-Saks input-differentiation reduction and the known Sauermann-Xu slicing theorem. Polynomially bounded integer weights admit the stronger classical $\Omega(n^2/\log^2n)$ lower bound. Uniform 99-percent parity approximation has matched gate/wire exponents 1/2 and 3/2.
 
@@ -458,7 +458,7 @@ The parent reran the standard-library exact checker: parity, Andreev, semantic p
 
 ## 26. Exact wire upper support recount; subcubic research restarted
 
-An explicit count of the raw gates in Theorem 5 gives the generic exact support-wire upper bound $W\le(9/64+o(1))n^3$ at balance. This improves only the leading coefficient of the coarse conversion $(n+1)S+n$; no wire exponent improvement is claimed. Details and finite formulas are in `experiments/wire_recount/recount.py`, with checks in `checks.json`.
+An explicit count of the raw gates in Theorem 5 gives the generic exact support-wire upper bound $W\le(9/64+o(1))n^3$ at balance. This improves only the leading coefficient of the coarse conversion $(n+1)S+n$; no wire exponent improvement is claimed. Details and finite formulas are in `circuit-complexity/notes/andreev/experiments/wire_recount/recount.py`, with checks in `checks.json`.
 
 For a nonempty character of size j, the main ridge uses at most $\lceil(N+(m+2\alpha)j)/2\rceil$ cuts, each with support $N/2+mj$. The amplified singleton entries already belong to the odd-character table half. Its override correction uses $\lfloor mj/2\rfloor$ gates of fan-in $mj+1$. Sum with binomial multiplicities and count the shared w-square ladder, block-square ladders, products, override sigma ladder, the documented duplicate cuts, gate-to-top edges and at most n raw top wires. At exact balance and even m, these two large families contribute $(9/8+3/(8k))N^3+O(kN^2)$ input edges. Since n=2N, the coefficient tends to 9/64. Floor balance has the same leading constant. Constants/zero top coefficients or additional gate mergers can only reduce this upper count.
 
@@ -481,7 +481,7 @@ A fresh second independent Astra review is now running on the revised standalone
 
 ## 29. Generic exact wire-upper investigation completed
 
-The completed report and exact artifacts are archived in `experiments/wires_upper_astra/`. No generic $o(n^3)$ exact construction was found; the $(9/64+o(1))n^3$ support recount remains the benchmark. Prefix chunking and Haar-style variants are compiled explicitly without adding circuit depth, but their mixed-gate wire cost remains cubic. Blockwise-constant-magnitude monochromatic affine guards, even with arbitrary real scales, each constrain one block-count tuple; covering all raw addresses needs $\exp(\Theta(\log^2 n))$ guards at balance. These obstructions apply to the stated compilers, not every upper-bound construction.
+The completed report and exact artifacts are archived in `circuit-complexity/notes/andreev/experiments/wires_upper_astra/`. No generic $o(n^3)$ exact construction was found; the $(9/64+o(1))n^3$ support recount remains the benchmark. Prefix chunking and Haar-style variants are compiled explicitly without adding circuit depth, but their mixed-gate wire cost remains cubic. Blockwise-constant-magnitude monochromatic affine guards, even with arbitrary real scales, each constrain one block-count tuple; covering all raw addresses needs $\exp(\Theta(\log^2 n))$ guards at balance. These obstructions apply to the stated compilers, not every upper-bound construction.
 
 A standard affine-plane incidence identity gives an exact decoder with O(N) table rows, each of support O(sqrt(N)). Its missing module is an exact syndrome-gated table sum at the real-score level. If each row could be compiled directly using O(N^(1-delta)) raw thresholds of fan-in O(n), the total would be O(n^(3-delta)) wires. The available binary-character expansion instead costs O(n^(7/2)); it is not an improved circuit. Integer blockwise-normal semantic lower bounds remain a constraint on any proposed shortcut. The report gives complete formulas and all-table coefficient checks rather than tests limited to character tables.
 
@@ -519,7 +519,7 @@ The parent checked scopes, verified preservation of the abstract TODO, epsilon t
 
 ## 34. ETH matrix transfer investigation
 
-The user requested an investigation of the parity-polynomial and matrix ideas in the ETH-refutation argument for better exact depth-two Andreev upper bounds. `experiments/eth_transfer/report.md` examines the OpenAI construction, O'Donnell's exposition, and Sellke's outline. No improved bound is established. A translation-matrix adaptation on the table's Walsh space yields an exact rank-r correction implementable with O(rn) bottom gates, but its structured main term remains a sum of shifted Andreev lookups. A dimension-256 example has correction rank 18 yet reverses every answer on a valid character table if the correction is discarded.
+The user requested an investigation of the parity-polynomial and matrix ideas in the ETH-refutation argument for better exact depth-two Andreev upper bounds. `circuit-complexity/notes/andreev/experiments/eth_transfer/report.md` examines the OpenAI construction, O'Donnell's exposition, and Sellke's outline. No improved bound is established. A translation-matrix adaptation on the table's Walsh space yields an exact rank-r correction implementable with O(rn) bottom gates, but its structured main term remains a sum of shifted Andreev lookups. A dimension-256 example has correction rank 18 yet reverses every answer on a valid character table if the correction is discarded.
 
 The report identifies a more concrete connection to the earlier affine-hyperplane route: each signed table bit times an integer affine equality indicator uses two raw-input threshold gates; bounded conjunctions of affine equalities can be packed by positional weights. The missing result is a short signed decomposition in this basis. Equality of logical address labels is equality of block parities, not an affine raw-bit constraint, while matrices on all raw assignments have exponential dimension. Neither the rank calculation nor the ETH counting runtime establishes the required two-layer implementation.
 
@@ -528,9 +528,9 @@ The standard-library exact checker verifies the original SWAP matrix at dimensio
 
 ## 35. Further noncoherent construction routes
 
-`experiments/noncoherent_routes/report.md` gives exact quadratic baselines using character-dependent odd signed weights, with no common coherent reorientation, and develops two joint table/address primitives. Two raw threshold gates realize sign(H(x)) times the indicator 2|L(a)|<|H(x)| for odd affine H and integer affine L; the table therefore controls the width as well as the sign of the slab. A single raw gate also packs a sequence of different table thresholds across address slices. Both identities are proved and checked exactly, but no global all-table decoder with improved size is established.
+`circuit-complexity/notes/andreev/experiments/noncoherent_routes/report.md` gives exact quadratic baselines using character-dependent odd signed weights, with no common coherent reorientation, and develops two joint table/address primitives. Two raw threshold gates realize sign(H(x)) times the indicator 2|L(a)|<|H(x)| for odd affine H and integer affine L; the table therefore controls the width as well as the sign of the slab. A single raw gate also packs a sequence of different table thresholds across address slices. Both identities are proved and checked exactly, but no global all-table decoder with improved size is established.
 
 A Walsh mask family has total m(m-1)/2 sign changes across its rows in every column order and under every common input reorientation. This supplies an explicit way to avoid a common bounded-run geometry. Dense table rows, row-dependent normals and varied magnitudes remain the intended construction ingredients. The report keeps the existing periodic-query, dedicated-ladder, one-table-bit and common-statistic restrictions in view. Exact all-input checks certify the baseline mixed circuits on A_(2,4); no finite record or new asymptotic upper bound is claimed. No paper changes or research processes remain from this pass.
 
 
-Follow-up to section 35: `experiments/noncoherent_routes/followup.md` proves that a signed sum of dense odd-table adaptive slabs equals a table sign times a binomial kernel. Alternating center weights annihilate this kernel; weights (-1)^r r^(t-1) restore parity by an exact finite-difference identity. The explicit implementation still uses O(2^t(D+t)) gates for address range D, so no asymptotic improvement follows. Two 30-second-budget L1 dictionary searches found complete dense-slab circuits for A_(2,3) and A_(2,4); they use 378 and 922 unmerged bottoms and are not competitive. Saved integer coefficients pass independent exhaustive raw-input checks. The decoder, cancellation and restoration identities are also checked exactly. This replaces mere primitive feasibility with an explicit decoder and finite witnesses, without claiming a new upper bound.
+Follow-up to section 35: `circuit-complexity/notes/andreev/experiments/noncoherent_routes/followup.md` proves that a signed sum of dense odd-table adaptive slabs equals a table sign times a binomial kernel. Alternating center weights annihilate this kernel; weights (-1)^r r^(t-1) restore parity by an exact finite-difference identity. The explicit implementation still uses O(2^t(D+t)) gates for address range D, so no asymptotic improvement follows. Two 30-second-budget L1 dictionary searches found complete dense-slab circuits for A_(2,3) and A_(2,4); they use 378 and 922 unmerged bottoms and are not competitive. Saved integer coefficients pass independent exhaustive raw-input checks. The decoder, cancellation and restoration identities are also checked exactly. This replaces mere primitive feasibility with an explicit decoder and finite witnesses, without claiming a new upper bound.
