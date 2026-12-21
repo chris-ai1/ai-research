@@ -26,7 +26,7 @@ $\varepsilon=1/2$ and $m=N/k$ in equation (4) of Christian Reitwießner,
 [Improved Bounds for Depth-Two Threshold Circuits Computing Andreev’s Function,
 TR26-330, §5](https://eccc.weizmann.ac.il/report/2026/330/download/),
 gives coefficient $1/2304$ for the total gate count.
-The [archived manuscript](../../results/andreev/full-paper/paper.pdf)
+The [archived manuscript](../../results/andreev/paper.pdf)
 contains the fixed-weight counting argument used here.
 
 ## What must be encoded

@@ -64,7 +64,7 @@ Use increasing bounded budgets and persist progress promptly. Start with modest 
 
 ## Reproduction and updating
 
-`tools/verify_archive.py` checks preserved file hashes. The [runner in the notes directory](../../../notes/andreev/tools/run_experiment.py) makes a writable staged copy and translates old absolute paths there; inspect scripts before running expensive searches. Dependencies are recorded, not vendored. Original logs and witnesses are retained verbatim, including obsolete claims; consult the curated summary for corrections.
+`tools/verify_archive.py` checks preserved file hashes. The [runner in the notes directory](../tools/run_experiment.py) makes a writable staged copy and translates old absolute paths there; inspect scripts before running expensive searches. Dependencies are recorded, not vendored. Original logs and witnesses are retained verbatim, including obsolete claims; consult the curated summary for corrections.
 
 After a new completed experiment, copy its whole directory into `experiments/`, update the curated notes, regenerate MANIFEST.json, run the integrity checker, and commit/push. Do not include installed dependencies, credentials, caches, or transient work copies. The original chat is not required to interpret the mathematical state in this archive.
 
@@ -125,7 +125,7 @@ The user requested a selective paper update. The source/PDF in workspace/thresho
 
 Read `circuit-complexity/notes/andreev/experiments/extractors_astra/report.md` and RESEARCH_STATE.md section 19 before proposing an extractor transfer. Both upper and lower routes were investigated for unrestricted ordinary Andreev, exact and uniform average case; no new unrestricted exponent was obtained. The report gives explicit source, entropy, seed, error, independence, depth, and table-lookup obstacles, and separates generalized functions from this target. Its elementary one-table-bit bound is superseded by the completed slicing result, and is labeled accordingly. The stronger restricted results remain intact.
 
-The final report, evidence record, standard-library checker, check results, and exponent chart are archived together. The [archived extractor checker](../../../notes/andreev/experiments/extractors_astra/verify_claims.py) reproduces the finite checks. Run `python3 tools/verify_archive.py` from the results project to check archive integrity. The former deterministically rewrites its own `verification.json`. Hand derivations are not independent referee certifications or Lean formalizations. No further research or review assignment follows merely from this archive update.
+The final report, evidence record, standard-library checker, check results, and exponent chart are archived together. The [archived extractor checker](../experiments/extractors_astra/verify_claims.py) reproduces the finite checks. Run `python3 tools/verify_archive.py` from the notes directory to check archive integrity. The former deterministically rewrites its own `verification.json`. Hand derivations are not independent referee certifications or Lean formalizations. No further research or review assignment follows merely from this archive update.
 
 ## Completed ETH matrix transfer investigation
 

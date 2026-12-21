@@ -17,7 +17,6 @@ parser.add_argument("script", help="Path to a Python script relative to the note
 parser.add_argument("args", nargs=argparse.REMAINDER)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
-results = root.parents[1] / "results" / root.name
 source = (root / args.script).resolve()
 try:
     relative = source.relative_to(root)
@@ -32,7 +31,7 @@ if args.dry_run:
     print("Will refresh a staged copy in", stage)
     print("Command:", repr(command))
     raise SystemExit(0)
-snapshot = json.loads((results / "SNAPSHOT.json").read_text())
+snapshot = json.loads((root / "SNAPSHOT.json").read_text())
 packages = site.getsitepackages()[0]
 replacements = {
     snapshot["original_experiments"]: str(stage / "experiments"),
@@ -41,7 +40,7 @@ replacements = {
     "/tmp/pydeps": packages,
 }
 legacy_paths = re.compile("|".join(re.escape(old) for old in replacements))
-for archive in (root / "experiments", results / "workspace"):
+for archive in (root / "experiments", root / "workspace"):
     destination = stage / archive.name
     if destination.exists():
         shutil.rmtree(destination)
