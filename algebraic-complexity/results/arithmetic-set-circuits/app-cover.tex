@@ -1,0 +1,137 @@
+% app-cover.tex -- appendix, included after the bibliography.
+\section{Proof of the covering lemma}\label{app:cover}
+
+We use two standard results. For a finite sequence $\mathcal S$ of
+integers, a set $\mathcal Q$ of primes and $z\ge2$ (only the primes of
+$\mathcal Q$ below $z$ matter), let $S(\mathcal S,z)$ be
+the number of members of $\mathcal S$ with no prime factor in $\mathcal Q$
+below $z$. Suppose that there are $X>1$ and a multiplicative function
+$\varrho$ on squarefree numbers composed of primes in $\mathcal Q$ such
+that, for each such $d$, the number of members divisible by $d$ is
+$\varrho(d)X/d+r_d$ with $|r_d|\le\varrho(d)$, and that $\varrho(p)\le2$ and
+$\varrho(p)/p\le2/3$ for every $p\in\mathcal Q$. Put
+$\Phi(z)=\prod_{p\in\mathcal Q,\,p<z}(1-\varrho(p)/p)$ and $s=\log X/\log z$.
+
+\begin{lemma}[Fundamental lemma {\cite[Theorem~2.5]{HR}}]\label{lem:fund}
+There is an absolute constant $C_0$ such that, for $2\le z\le X$,
+\[
+ \bigl|S(\mathcal S,z)-X\Phi(z)\bigr|\le C_0X\Phi(z)\bigl(e^{-\frac12
+ s\log s}+e^{-\sqrt{\log X}}\bigr).
+\]
+\end{lemma}
+
+The hypotheses are conditions $(\Omega_1)$ with $A_1=3$,
+$(\Omega_2(\kappa))$ with $\kappa=2$ and an absolute $A_2$, and $(R)$
+of~\cite{HR}; the second follows from Mertens' theorem, since
+$\varrho(p)\le2$. So $C_0$ depends only on these absolute constants.
+
+\begin{lemma}[Mertens' theorem in progressions]\label{lem:mertens}
+Let $d\ge1$ and $\gcd(a,d)=1$. As $Y\to\infty$,
+\[
+ \sum_{\substack{p\le Y\\ p\equiv a\ (d)}}\frac1p
+ =\frac{\log\log Y}{\varphi(d)}+c_{a,d}+o(1)
+\]
+for a constant $c_{a,d}$.
+\end{lemma}
+
+This follows by partial summation from Dirichlet's estimate
+\[
+ \sum_{\substack{p\le Y\\ p\equiv a\ (d)}}\frac{\log p}p
+ =\frac{\log Y}{\varphi(d)}+O(1),
+\]
+see~\cite[Chapter~7]{Apostol}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:cover}]
+\textbf{Constants.} Fix an absolute $\beta\in(0,1/8)$ such that
+\[
+ C_0\bigl(e^{-\frac12s\log s}+e^{-\sqrt{\log X}}\bigr)\le\tfrac14
+\]
+whenever $s\ge1/(2\beta)$ and $X$ is large. Let $J=\lfloor1/\beta\rfloor$ and
+$F=J+1$, and let $\pi>2F$ be an odd prime other than $b$. By Mertens'
+theorem there is an absolute $C_2$ with $\prod_{z'\le p<z}(1-2/p)^{-1}\le
+C_2/4$ whenever $z'=z^{\beta}\ge3$. Put $C_3=1+\log(1/\beta)$. Choose
+$N_1$ with
+\[
+ C_2\sum_{j=1}^{J}C_3^j\bigl(1-(4\pi)^{-j}\bigr)^{N_1}<\tfrac18,
+\]
+and let $A_1,A_2$ be lists of $N_1$ coordinates each, all primes
+distinct. Let $D_1$ be the product of $2$, $7$, $b^2$ and all primes of the
+coordinates.
+
+\textbf{The family.} Let $M$ be large with $b\nmid M$, and let $\gamma$ and
+$c'$ be as in the lemma. The integer solutions of $M=\gamma u+b^2v$ are
+$(u_1+b^2\iota,v_1-\gamma\iota)$, $\iota\in\mathbb Z$, for one solution
+$(u_1,v_1)$. For each prime $p\mid D_1$ we restrict $\iota$ modulo $p$, or
+modulo $b^2$ at $p=b$. At $b$ we require $v\equiv c'\pmod{b^2}$, which is
+one class since $\gamma$ is a unit at $b$; then $u\equiv M/\gamma$ is a unit
+at $b$. At $2$ for odd $b$ we require $u$ odd; then $v$ is odd, since
+$\gamma u\equiv M\pmod2$. For $b=2$ both are odd already. At $7$ we require
+$u\not\equiv0,M/\gamma$, so that $v\not\equiv0$. At a coordinate
+$\ell$ of $A_1$ we require $\chi_1(u)=0$ and $\chi_2(u)=F$ with
+$u\not\equiv M/\gamma\pmod\ell$; such classes exist, as $\ell>8\pi+1$. Then
+$v$ is a unit modulo $\ell$. At a coordinate of $A_2$ we impose the same on
+$v$. These conditions define one class of $\iota$ modulo $D_1$, so the
+solutions are
+\[
+ u(\tau)=u_0+b^2D_1\tau,\qquad v(\tau)=v_0-\gamma D_1\tau,
+\]
+and both are positive for $\tau$ in an interval of length
+$X=M/(\gamma b^2D_1)$. Every prime factor of such $u$ or $v$ lies outside
+$D_1$, and $u,v\in V$.
+
+\textbf{Sieving.} Let $\mathcal Q$ be the set of primes not dividing $D_1$,
+$z=M^\beta$, and let $\mathcal S$ be the sequence of products
+$u(\tau)v(\tau)$. For $p\in\mathcal Q$ the two linear forms have one root
+each modulo $p$, and the roots agree exactly when $p\mid M$. So
+$\varrho(p)\in\{1,2\}$, each $d$ gives $\varrho(d)$ classes of $\tau$, and
+$|r_d|\le\varrho(d)$. As $s=\log X/\log z\ge1/(2\beta)$ for large $M$,
+Lemma~\ref{lem:fund} gives at least $\frac34X\Phi(z)$ values $\tau$ such
+that all prime factors of $u(\tau)$ and $v(\tau)$ are at least $z$. Call
+them \emph{survivors}.
+
+\textbf{Divisible survivors.} Let $h\le M^{1-\beta}$ be a product of primes
+in $\mathcal Q$ that are at least $z$. Then $h\mid u(\tau)$ holds for one
+class of $\tau$ modulo $h$, on an interval of length at least $X/h\ge
+M^{\beta/2}$. Sieving this subsequence only by $p<z'=z^{\beta}$, where
+$\varrho$ is unchanged, Lemma~\ref{lem:fund} with $s\ge1/(2\beta)$ bounds
+the number of survivors with $h\mid u(\tau)$ by $2(X/h)\Phi(z')\le
+C_2(X/h)\Phi(z)/2$. The same holds for $v$.
+
+\textbf{Labels.} For a prime $p\nmid D_1$ its \emph{label} in $A_1$ is the
+vector $(\chi_1(p),\chi_2(p))$ over the coordinates of $A_1$. It depends
+only on $p$ modulo the product $d_1$ of the primes of $A_1$, and each of the
+$(4\pi)^{N_1}$ labels is taken by exactly
+$\varphi(d_1)/(4\pi)^{N_1}$ classes, since every $(\chi_1,\chi_2)$ is
+onto. Since $d_1$ is fixed before $M$ grows and $z=M^\beta$,
+Lemma~\ref{lem:mertens} gives, for large $M$,
+\[
+ \sum_{\substack{z\le p\le M\\ p\equiv a\ (d_1)}}\frac1p
+ =\frac{\log(1/\beta)}{\varphi(d_1)}+o(1)\le\frac{C_3}{\varphi(d_1)},
+\]
+so the primes in $[z,M]$ with a given label have reciprocal sum at most
+$C_3(4\pi)^{-N_1}$.
+
+\textbf{Good factors.} Let $\tau$ be a survivor and write
+$u(\tau)=p_0p_1\cdots p_j$ with primes $p_i\ge z$, so $j+1\le J$. Suppose
+that at some coordinate of $A_1$ every $p_i$ with $1\le i\le j$ has
+$\chi_1(p_i)=0$ and $\chi_2(p_i)=1$. Since $\chi_1(u)=0$ and $\chi_2(u)=F$,
+the prime $p_0$ has $\chi_1(p_0)=0$ and $\chi_2(p_0)=F-j\in[1,F]$. For a
+divisor $f$ of $u$, the value $\chi_2(f)$ is the sum of these values over the
+prime factors of $f$, without reduction since $F<\pi$. So $\chi_1(f)=0$,
+$\chi_2(f)\le F$, and $\chi_2(f)=0$ only for $f=1$. Thus $u$ is good at this
+coordinate. If $j=0$ this holds trivially.
+
+\textbf{Counting failures.} If $u(\tau)$ is good at no coordinate of $A_1$,
+then $j\ge1$ and the labels of $p_1,\ldots,p_j$ are not all $(0,1)$ at any
+coordinate. Among the $(4\pi)^{N_1j}$ label arrays of length $j$, a
+fraction $(1-(4\pi)^{-j})^{N_1}$ has this property. Summing the bound
+for divisible survivors over the ordered tuples $(p_1,\ldots,p_j)$, where
+$h=p_1\cdots p_j\le M^{1-\beta}$, the number of such survivors is at most
+\[
+ \tfrac12C_2X\Phi(z)\sum_{j=1}^{J}C_3^j\bigl(1-(4\pi)^{-j}\bigr)^{N_1}
+ <\tfrac1{16}X\Phi(z).
+\]
+The same bound holds for $v$ and $A_2$. So at least $\frac12X\Phi(z)>0$
+survivors give the required representation, once $M$ exceeds a bound $N_0$
+that depends only on $b$ and the chosen coordinates.
+\end{proof}

@@ -1,0 +1,952 @@
+% sec-mc13.tex -- one complex multiplication and three complex additions.
+% Included via \input{sec-mc13} after Section~\ref{sec:proof}.
+
+\section{One complex multiplication}\label{sec:mc13}
+
+\begin{lemma}\label{lem:witness13}
+There is a circuit $B'$ with one complex multiplication and three
+complex additions such that $I(B')$ is decidable and
+\[
+ H_{B'}=\{h\in\Np:h\N\cap I(B')\ne\varnothing\}
+\]
+is $\Sigma_1$-complete.
+\end{lemma}
+
+Sections~\ref{sec:levels}--\ref{sec:proof13} prove this lemma, which
+gives Theorem~\ref{thm:mc13}.
+
+\section{Levels and masks}\label{sec:levels}
+
+\begin{definition}[Derivations and levels]\label{def:levels}
+A \emph{derivation} is a finite list of steps. Step $p$ defines a set
+$X_p\subseteq\N$ in one of the following ways.
+\begin{enumerate}[label=(\roman*)]
+\item $X_p$ is ultimately periodic, or $X_p=X\times V$ for an ultimately
+periodic set $X\subseteq V$.
+\item $X_p$ arises from sets defined in earlier steps by one of the
+operations (b)--(d) of Lemma~\ref{lem:free}.
+\item $X_p=X_{p'}+X_{p''}$ for some $p',p''<p$.
+\end{enumerate}
+The \emph{depth} of $X_p$ is $0$ in case (i), the largest depth of the sets
+used in case (ii), and one more than the larger depth of $X_{p'}$ and
+$X_{p''}$ in case (iii). A set has \emph{level} $i$ if some derivation
+defines it with depth at most $i$. Two derivations are \emph{similar} if
+they differ only in the amounts $b\ge0$ of steps of the form
+$X_p=X_{p'}+b$.
+\end{definition}
+
+A set of level $i$ also has level $i+1$. The sets of level $i$ are closed
+under the operations (a)--(d) of Lemma~\ref{lem:free}, and the sum of two
+sets of level $i$ has level $i+1$. Every set of finite level is decidable,
+since membership in a sum or in a divisor set reduces to finitely many
+membership questions. For a prime $\varpi\ne7$, the set
+$\Pow_\varpi=\{\varpi^a:a\in\N\}$ has level $0$: all prime factors of an
+element of $V$ lie in $V$, so the element is a power of $\varpi$ if
+and only if it has no divisor in the ultimately periodic set
+$\{w\in V:w>1,\ \varpi\nmid w\}$.
+
+\begin{lemma}[Levels]\label{lem:levels}
+\begin{enumerate}[label=(\alph*)]
+\item Every finite family of sets of level $i$ is $(1,i)$-constructible.
+\item Let a derivation define $X_1,\ldots,X_s$. The circuit in (a) for the
+family $\{X_1,\ldots,X_s\}$ can be chosen such that it computes each $X_p$
+as $D_pX_p+\theta_p$, where $D_p$ and $\theta_p$ are the same for all
+derivations similar to the given one.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Concatenating derivations, we may assume that the family is defined
+by one derivation with depth at most $i$. Let $\mathcal F_d$ be the family
+of its sets of depth at most $d$. The ultimately periodic sets $X$ with
+$X\times V$ in the derivation form a purely $(0,0)$-constructible family by
+Lemma~\ref{lem:free}(a), so Lemma~\ref{lem:product} adds their divisor
+sets with one complex multiplication. Lemma~\ref{lem:free} then adds the
+other members of $\mathcal F_0$ in the order of the derivation. If
+$\mathcal F_d$ is $(1,d)$-constructible, Lemma~\ref{lem:sum} adds all
+sums of depth $d+1$ with one complex addition, since their summands lie in
+$\mathcal F_d$. Lemma~\ref{lem:free} adds the remaining members of
+$\mathcal F_{d+1}$ in the order of the derivation.
+
+(b) In the proofs of Lemmas~\ref{lem:free}, \ref{lem:product}
+and~\ref{lem:sum}, the scale and the offset of each new gate are
+determined by the scales and offsets of the gates it uses and by the
+parameters of the step. A step $X_p=X_{p'}+b$ is carried out as in
+Lemma~\ref{lem:free}(d), by adding an input gate labelled $D_{p'}b$ to the
+gate for $X_{p'}$, so $D_p=D_{p'}$ and $\theta_p=\theta_{p'}$. Induction
+along the construction in (a) proves the claim.
+\end{proof}
+
+\begin{definition}[Masks]\label{def:masks}
+Let $b$ be a prime. For $n\in\Np$ let $n_b=n/b^{\nu_b(n)}$ be the
+\emph{unit part} of $n$ at $b$. A \emph{mask at $b$} is a set
+\[
+ \{n\in\Np:\nu_b(n)\equiv j\pmod4,\ n_b\equiv c\pmod{b^2}\}
+\]
+with $j\in\mathbb Z$ and $c$ prime to $b$. A \emph{mask condition at $b$} is
+a condition on $n\in\Np$ that depends only on $\nu_b(n)\bmod4$ and
+$n_b\bmod b^2$. The numbers satisfying it form a finite union of masks.
+\end{definition}
+
+\begin{lemma}[Masks]\label{lem:masks}
+Let $b\ne7$ be a prime. Every mask at $b$ has level $1$.
+\end{lemma}
+
+The proof reads the valuation and the unit part from divisor tests on
+numbers of a special form.
+
+\begin{definition}[Coordinates]\label{def:coord}
+Let $b\ne7$ be a prime, let $F\ge1$, and let $\pi>2F$ be an odd prime
+other than $b$. A \emph{coordinate} is a prime $\ell\notin\{7,b\}$ with
+$\ell\equiv1\pmod{4\pi}$ and $\ell>8\pi+1$, together with homomorphisms
+$\chi_1:(\mathbb Z/\ell)^\times\to\mathbb Z/4$ and $\chi_2:(\mathbb
+Z/\ell)^\times\to\mathbb Z/\pi$ such that $\chi_1(b)=1$ and $(\chi_1,\chi_2)$
+maps onto $\mathbb Z/4\times\mathbb Z/\pi$. For $n$ prime to $\ell$ we write
+$\chi_1(n)$ and $\chi_2(n)$ for the values at the residue of $n$, and we
+identify $\chi_2(n)$ with its representative in $[0,\pi)$. A number $u\in V$
+prime to $2b\ell$ is \emph{good} at the coordinate if every divisor $f$ of
+$u$ satisfies
+\[
+ \chi_1(f)=0,\qquad \chi_2(f)\le F,\qquad
+ \chi_2(f)=0\implies f\equiv1\pmod{b^2}.
+\]
+\end{definition}
+
+For given $F$ and $\pi$ there are infinitely many coordinates. By
+Dirichlet's theorem there are infinitely many primes $\ell>8\pi+1$ with
+$\ell\equiv1\pmod{4\pi}$ modulo which $b$ is not a square. For $b=2$ take
+$\ell\equiv5\pmod 8$. For odd $b$ take $\ell$ a quadratic nonresidue modulo
+$b$ and apply quadratic reciprocity. The cyclic group $(\mathbb
+Z/\ell)^\times$ maps onto $\mathbb Z/4\times\mathbb Z/\pi\cong\mathbb Z/4\pi$.
+As $b$ is not a square, the first component of the image of $b$ is odd,
+and multiplying that component by its inverse modulo $4$ gives
+$\chi_1(b)=1$.
+
+The proof of Lemma~\ref{lem:masks} uses the following covering lemma,
+proved in Appendix~\ref{app:cover}.
+
+\begin{lemma}[Covering]\label{lem:cover}
+Let $b\ne7$ be a prime. There are $F$ and $\pi$ as in
+Definition~\ref{def:coord}, two finite lists $A_1,A_2$ of coordinates whose
+primes are pairwise distinct, and $N_0\in\N$ with the following property.
+Let $M>N_0$ with $b\nmid M$, and let $c'$ be prime to $b$. Put $\gamma=2$ if
+$b$ and $M$ are odd, and $\gamma=1$ otherwise. Then
+\[
+ M=\gamma u+b^2v,\qquad v\equiv c'\pmod{b^2},
+\]
+for some $u,v\in\Np$ such that $u$ is good at a coordinate in $A_1$ and $v$
+is good at a coordinate in $A_2$.
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem:masks}]
+Take $F,\pi,A_1,A_2,N_0$ from Lemma~\ref{lem:cover}. For a coordinate
+$\ell$, $s\in\mathbb Z$ and $c$ prime to $b$, let
+$\Gamma_\ell(s,c)$ be the set of $n\in V$ prime to $\ell$ with
+$\chi_1(n)\equiv s\pmod4$ such that the divisors $f$ of $n$ with $b\nmid f$
+satisfy:
+\begin{enumerate}[label=(\roman*)]
+\item all of them satisfy the three conditions of Definition~\ref{def:coord};
+\item some $f\equiv c\pmod{b^2}$ among them has $\chi_2(f)\ge\chi_2(f')$ for all
+of them.
+\end{enumerate}
+For $i=1,2$ let $\Gamma_i(s,c)=\bigcup_{\ell\in A_i}\Gamma_\ell(s,c)$.
+
+\textbf{Level $0$.} Condition (i) fails exactly when $n$ has a divisor in a
+certain ultimately periodic subset of $V$. Condition (ii) holds exactly
+when for some $F'\in[0,F]$ the number $n$ has a divisor $f$ with $b\nmid f$,
+$\chi_2(f)=F'$ and $f\equiv c$, and no divisor $f$ with $b\nmid f$ and
+$\chi_2(f)>F'$. The conditions on $n$ itself are periodic. Hence
+$\Gamma_i(s,c)$ has level $0$.
+
+\textbf{Shape.} Let $n=b^au\in\Gamma_\ell(s,c)$ with $b\nmid u$. The
+divisors of $n$ prime to $b$ are the divisors of $u$, so $\chi_1(u)=0$ and
+$a\equiv\chi_1(n)\equiv s\pmod4$. For $f\mid u$ we have
+$\chi_2(f)+\chi_2(u/f)\equiv\chi_2(u)\pmod\pi$, and all three values lie in
+$[0,F]$ with $2F<\pi$. So the equation holds in $\mathbb Z$, and the
+largest value of $\chi_2$ on divisors of $u$ is $\chi_2(u)$. A divisor $f$
+attaining it has $\chi_2(u/f)=0$, hence $u/f\equiv1$ and $f\equiv u\pmod
+{b^2}$. By (ii), $u\equiv c\pmod{b^2}$. Conversely, if $u$ is good at
+$\ell$ and $a\equiv s\pmod4$, then $b^au\in\Gamma_\ell(s,u)$, taking
+$f=u$ in (ii). In particular $b^a\in\Gamma_\ell(s,1)$.
+
+\textbf{Units.} Let $c$ be prime to $b$, and let $\Theta(c)$ be the union
+of the sets
+\[
+ \gamma\,\Gamma_1(j,c/\gamma)+\Gamma_2(j+2,c)\qquad(\gamma\in\{1,2\},\
+ 0\le j<4)
+\]
+and of the sets $m\,\Gamma_1(j,1)$ for $0\le j<4$ and $m\le N_0$ with
+$b\nmid m$ and $m\equiv c\pmod{b^2}$. Here $c/\gamma$ is taken modulo
+$b^2$, and $\gamma=2$ is used only for odd $b$. We claim that $\Theta(c)$ is
+the set $U(c)$ of all $n\in\Np$ with $n_b\equiv c\pmod{b^2}$. An element of
+the first kind is $\gamma b^{a_1}u_1+b^{a_2}u_2$ with $\gamma u_1\equiv
+u_2\equiv c\pmod{b^2}$ and $a_2-a_1\equiv2\pmod4$, so $|a_1-a_2|\ge2$. If
+$a_1<a_2$, the unit part is $\gamma u_1+b^{a_2-a_1}u_2\equiv c\pmod{b^2}$, and
+symmetrically otherwise. An element $mb^au$ of the second kind has unit part
+$mu\equiv c$. Conversely, let $n=b^aM\in U(c)$ with $b\nmid M$, and let
+$j\equiv a\pmod4$. If $M\le N_0$, then $n\in M\Gamma_1(j,1)$. Otherwise
+Lemma~\ref{lem:cover} with $c'=c$ gives $M=\gamma u+b^2v$. Reducing modulo
+$b^2$ gives $\gamma u\equiv c$, so $b^au\in\Gamma_1(j,c/\gamma)$ and
+$b^{a+2}v\in\Gamma_2(j+2,c)$, and $n=\gamma b^au+b^{a+2}v$. Hence $U(c)$ has
+level $1$.
+
+\textbf{Masks.} Fix $j$ and $c$, and choose $c''$ prime to $b$ with
+$c''\not\equiv c\pmod{b^2}$. Let $\Theta'$ be the union of the sets
+$\gamma\Gamma_1(j,c/\gamma)+\Gamma_2(j+2,c'')$ and $m\Gamma_1(j,1)$ for $m$ as
+above. We claim that $U(c)\cap\Theta'$ is the mask with parameters $j$ and
+$c$. Consider $n=\gamma b^{a_1}u_1+b^{a_2}u_2$ as before, now with $u_2\equiv
+c''$. If $a_2<a_1$, its unit part is $\equiv c''$, so $n\notin U(c)$. If
+$a_1<a_2$, then $\nu_b(n)=a_1\equiv j$ and $n_b\equiv c$. The elements of the
+second kind lie in the mask. Conversely, for $n=b^aM$ in the mask with
+$M>N_0$, apply Lemma~\ref{lem:cover} with $c'=c''$.
+\end{proof}
+
+\section{Register programs and parameters}\label{sec:counters}
+
+\begin{definition}[Register programs]\label{def:program}
+A \emph{register program} with registers $0,\ldots,m$ consists of a finite
+set $\mathrm{Ctl}$ of \emph{controls} with two distinct elements
+$c_{\mathrm s}$ and $c_{\mathrm h}$, and an \emph{instruction} for every
+control other than $c_{\mathrm h}$. An instruction is $(\mathrm{inc},j,c')$,
+$(\mathrm{dec},j,c',c'')$ or $(\mathrm{idle},c')$ with $0\le j\le m$ and
+$c',c''\in\mathrm{Ctl}$. A \emph{configuration} is a tuple
+$(c,v_0,\ldots,v_m)$ with $c\in\mathrm{Ctl}$ and $v_j\in\N$. A \emph{step}
+from it follows the instruction of $c$: $(\mathrm{inc},j,c')$ increases
+$v_j$ and moves to $c'$; $(\mathrm{dec},j,c',c'')$ decreases $v_j$ and moves
+to $c'$ if $v_j>0$, and moves to $c''$ otherwise; $(\mathrm{idle},c')$ moves
+to $c'$. The \emph{run} on $n\in\N$ starts at $(c_{\mathrm s},n,0,\ldots,0)$,
+and the program \emph{accepts} $n$ if the run reaches $c_{\mathrm h}$. The
+program is \emph{normalized} if every run that reaches $c_{\mathrm h}$ does
+so after an even number of steps, with all registers zero in its last two
+configurations.
+\end{definition}
+
+\begin{lemma}\label{lem:normal}
+For every computably enumerable $\mathcal A\subseteq\N$ there is a normalized
+register program that accepts exactly the elements of $\mathcal A$.
+\end{lemma}
+
+\begin{proof}
+By a theorem of Minsky~\cite{Min}, some register program $P$ accepts
+exactly $\mathcal A$. Let $e_0,\ldots,e_{m+1}$ be new controls, and let
+$\mathrm{Ctl}'$ consist of $e_0,\ldots,e_{m+1}$ and the controls of $P$ other
+than $c_{\mathrm h}$. For each $c\in\mathrm{Ctl}'$ add a further new control
+$\hat c$ with instruction $(\mathrm{idle},c)$. The new program $P'$ has
+start $c_{\mathrm s}$ and halting control $e_{m+1}$. A control $c\ne
+c_{\mathrm h}$ of $P$ gets its instruction in $P$ with every target $c'$
+replaced by $\hat c'$, where $\hat c_{\mathrm h}$ means $\hat e_0$. For $j\le
+m$ the control $e_j$ gets $(\mathrm{dec},j,\hat e_j,\hat e_{j+1})$.
+
+Every step of $P'$ from a control in $\mathrm{Ctl}'$ leads to a control
+$\hat c$, and every step from $\hat c$ leads back to $\mathrm{Ctl}'$. Hence
+$P'$ can reach $e_{m+1}$ only after an even number of steps, and it
+performs the run of $P$ with an idle step after each step until it reaches
+$\hat e_0$. This happens if and only if $P$ accepts the input. From $e_0$
+the program empties the registers $0,\ldots,m$ in turn and then passes
+through $\hat e_{m+1}$ to $e_{m+1}$, with all registers zero in these two
+configurations. So $P'$ is normalized and accepts exactly $\mathcal A$.
+\end{proof}
+
+\begin{definition}[Parameters]\label{def:params}
+Fix a $\Sigma_1$-complete set $\mathcal A\subseteq\N$ and a normalized
+program for $\mathcal A$ with registers $0,\ldots,m$, given by
+Lemma~\ref{lem:normal}. We choose:
+\begin{enumerate}[label=(P\arabic*)]
+\item a prime $a>|\mathrm{Ctl}|$ and an injection $\mathrm{ctl}:\mathrm{Ctl}
+\to\mathbb Z/a$;
+\item distinct primes $b_1,\ldots,b_m\ge5$ other than $7$ and $a$; we put
+$R=b_1\cdots b_m$ and let $\varpi_0$ be the residue modulo $8R^2$ with
+$\varpi_0\equiv5\pmod8$ and $\varpi_0\equiv1+b_j\pmod{b_j^2}$ for all $j$;
+\item $\kappa_0,\kappa_1\in[1,8R^2]$ with
+$\kappa_\epsilon\equiv-\varpi_0^{1-3\epsilon}\pmod{8R^2}$, and
+$\delta_*=\kappa_0+\kappa_1$;
+\item a prime $q>16aR+4\delta_*$ with $q\equiv1\pmod a$ and
+$q\equiv\varpi_0\pmod{8R^2}$;
+\item a prime $\varpi>9q$ with $\varpi\equiv\varpi_0\pmod{8R^2}$ and
+$\varpi\equiv q-1\pmod{q^2}$.
+\end{enumerate}
+We put $b_0=2$, $e_0=3$, $e_j=1$ for $j\ge1$, $s_0=1$, $s_1=2$ and
+$\Delta=\{1,2,3,\delta_*\}$.
+\end{definition}
+
+The primes in (P4) and (P5) exist by Dirichlet's theorem and the Chinese
+remainder theorem. Since $\kappa_0\equiv3$ and $\kappa_1\equiv7\pmod8$, we
+have $\delta_*\ge10$. Every element of $\Delta$ is less than $q/4$, and
+$\varpi>9q>2q+3\delta_*$.
+
+\section{Words}\label{sec:words}
+
+\begin{definition}[Words]\label{def:words}
+Let $\delta\in\Delta$. A \emph{word of weight $\delta$} is a number
+\[
+ \omega=q\varpi^w+q\varpi^x+\delta\varpi^y,\qquad w<x<y,\ w\text{ even},\
+ x\text{ odd}.
+\]
+We call $w,x,y$ its \emph{positions}. For $\xi\ge1$ and integers
+$\zeta_w,\zeta_x,\zeta_y$, a word is of \emph{class}
+$(\xi;\zeta_w,\zeta_x,\zeta_y)$ if $w\equiv\zeta_w$, $x\equiv\zeta_x$ and
+$y\equiv\zeta_y\pmod\xi$. With $\sigma=(-1)^y$ we put
+\[
+ e_\omega=q(\varpi^w+\varpi^x),\qquad g_\omega=\delta(\varpi^y-\sigma),\qquad
+ \phi_\omega=e_\omega+g_\omega=\omega-\delta\sigma .
+\]
+\end{definition}
+
+Since $\varpi>2q+\delta$, the base-$\varpi$ digits of a word are $q$, $q$ and
+$\delta$ at its positions and zero elsewhere. So a word determines its
+weight and its positions.
+
+\begin{lemma}[Lifting]\label{lem:lift}
+Let $b$ be an odd prime and $g$ an integer with $\nu_b(g-1)=1$, and put
+$\theta=(g-1)/b$. For $z\ge1$,
+\[
+ \nu_b(g^z-1)=1+\nu_b(z),\qquad (g^z-1)_b\equiv\theta z_b\pmod b .
+\]
+For $E\ge2$, the map $z\mapsto g^z$ induces a bijection from $\mathbb
+Z/b^{E-1}$ onto the residues modulo $b^E$ that are $1\bmod b$. If
+$g\equiv5\pmod8$, then $\nu_2(g^z-1)=2+\nu_2(z)$ for $z\ge1$, and
+$z\mapsto g^z$ induces a bijection from $\mathbb Z/2^{E-2}$ onto the
+residues modulo $2^E$ that are $1\bmod4$, for $E\ge3$.
+\end{lemma}
+
+\begin{proof}
+If $b\nmid z$, the binomial theorem gives $g^z\equiv1+zb\theta\pmod{b^2}$.
+If $\eta=1+b^e\eta'$ with $e\ge1$, then $\eta^b\equiv1+b^{e+1}\eta'\pmod
+{b^{e+2}}$, since the remaining binomial terms have valuation at least
+$\min(2e+1,be)\ge e+2$. Writing $z=b^{\nu_b(z)}z_b$ and applying these two
+facts gives the formula. For $z\ne z'$, the difference $g^z-g^{z'}$ has
+valuation $1+\nu_b(z-z')$, so the map is injective on $\mathbb Z/b^{E-1}$
+modulo $b^E$, and both sides have $b^{E-1}$ elements. For $b=2$ write
+$g=1+4\theta$ with $\theta$ odd. Odd powers keep the valuation of $g^z-1$,
+and $(1+2^e\eta')^2\equiv1+2^{e+1}\eta'\pmod{2^{e+2}}$ for $e\ge2$. The
+bijection follows as before.
+\end{proof}
+
+\begin{lemma}[Readings at $q$]\label{lem:qread}
+For a word $\omega$ with positions $w<x<y$ and weight $\delta$,
+\[
+ \nu_q(e_\omega)=2+\nu_q(x-w),\quad (e_\omega)_q\equiv(x-w)_q,\quad
+ \nu_q(g_\omega)=1+\nu_q(y),\quad (g_\omega)_q\equiv-\delta\sigma y_q
+ \pmod q .
+\]
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:lift} at $q$ to $g=-\varpi$, for which
+$\theta\equiv-1\pmod q$. For odd $z\ge1$ we have
+$1+\varpi^z=-((-\varpi)^z-1)$, so $\nu_q(1+\varpi^z)=1+\nu_q(z)$ and
+$(1+\varpi^z)_q\equiv z_q$. Now $e_\omega=q\varpi^w(1+\varpi^{x-w})$ with $x-w$
+odd and $\varpi^w\equiv1\pmod q$, and $\varpi^y-\sigma=\sigma((-\varpi)^y-1)$.
+\end{proof}
+
+\paragraph{Pieces.}
+Let $\Pow_\varpi(\xi,\zeta)=\{\varpi^a:a\equiv\zeta\pmod\xi\}$. It is the
+intersection of $\Pow_\varpi$ with the set of $n$ whose residue modulo
+$\varpi^\xi-1$ is that of $\varpi^\zeta$, so it has level $0$.
+
+\begin{lemma}[Filters]\label{lem:filters}
+Let $\delta\in\Delta$, let $(\xi;\zeta_w,\zeta_x,\zeta_y)$ be a class with
+$\xi$ even, $\zeta_w$ even and $\zeta_x$ odd, and let $\mathcal T$ be the
+set of words of weight $\delta$ in this class. Then $\mathcal T$ has level
+$2$. Let moreover $A\ge1$ with $A(2q+\delta)<\varpi$, let $1\le A_y\le
+A\delta$ and $C$ be integers, let $Y$ be a set of level~$1$, and let
+$t(\omega)$ be one of
+\[
+ Aq\varpi^w+Aq\varpi^x,\quad Aq\varpi^w+A_y\varpi^y,\quad
+ Aq\varpi^x+A_y\varpi^y,\quad Aq\varpi^w,\quad A\delta\varpi^y,\quad
+ A\omega .
+\]
+Then $A\cdot\{\omega\in\mathcal T:t(\omega)+C\in Y\}$ has level $2$.
+\end{lemma}
+
+We call the set in the lemma a \emph{filter} of $\mathcal T$. Dilation
+preserves levels, so finitely many filters can be brought to a common
+factor $A$ and then intersected, united and complemented within
+$A\mathcal T$.
+
+\begin{proof}
+Write $P_w,P_x,P_y$ for the three sets $\Pow_\varpi(\xi,\zeta_\bullet)$. By
+Lemma~\ref{lem:masks}, the set $O_e$ of $n\in\Np$ with $\nu_\varpi(n)$ even
+and the set $O_q$ of $n\in\Np$ with $n_\varpi\equiv q\pmod\varpi$ have
+level~$1$. Let
+\[
+ \Sigma=(qP_w+qP_x)\cap O_e,\quad \Sigma'=(qP_w+\delta P_y)\cap O_q,\quad
+ \Sigma''=(qP_x+\delta P_y)\cap O_q .
+\]
+In $q\varpi^a+q\varpi^{a'}$ with $a$ even and $a'$ odd, the lowest nonzero
+digit is at $\min(a,a')$, so $\Sigma$ requires $a<a'$. Since
+$0<\delta<q<q+\delta<\varpi$, the lowest digit of $q\varpi^a+\delta\varpi^{a''}$
+is $q$ exactly when $a<a''$. The set
+\[
+ \mathcal T'=(\Sigma+\delta P_y)\cap(\Sigma'+qP_x)\cap(\Sigma''+qP_w)
+\]
+has level $2$, and $\mathcal T\subseteq\mathcal T'$. Let $n\in\mathcal T'$.
+By the first description, $n=q\varpi^a+q\varpi^{a'}+\delta\varpi^{a''}$ with
+$a<a'$, $a$ even, $a'$ odd, and there are no carries. If $a''=a$, the digit
+$q+\delta$ at an even position would have to come from the second
+description, where the $\delta$-term can only coincide with the $q$-term
+at an odd position. Symmetrically the third description excludes
+$a''=a'$. So the digits of $n$ are $q$, $q$,
+$\delta$ at three distinct positions $a,a',a''$, and the second and third
+descriptions give $a<a''$ and $a'<a''$. Hence $\mathcal T'=\mathcal T$.
+
+For the filter, let $Y_C=\{n\in\N:n+C\in Y\}$. If $C\ge0$ it has level $1$
+by Lemma~\ref{lem:free}(c). If $C<0$ it equals $Y+|C|$ and has level $1$ by
+Lemma~\ref{lem:free}(d). If $t=A\omega$, the set in question is $A\mathcal
+T\cap Y_C$. Otherwise, the \emph{pieces} of $t$ are the sets $AqP_w$,
+$AqP_x$, $A_yP_y$ or $A\delta P_y$ for the terms of $t$. Let $\Pi$ be the
+intersection of their sum with $Y_C$, a set of level~$1$. Let $Z$ be the
+sum of the sets $AqP_w$, $AqP_x$, $A\delta P_y$ for the positions missing in
+$t$, together with $(A\delta-A_y)P_y$ if $t$ contains $A_y\varpi^y$ with
+$A_y<A\delta$. In all cases $Z$ is a sum of at most two sets of level~$0$.
+We claim
+\[
+ A\cdot\{\omega\in\mathcal T:t(\omega)+C\in Y\}=(\Pi+Z)\cap A\mathcal T,
+\]
+which has level $2$. The left side is contained in the right side: put
+every piece at its own position. Conversely, an element of the right side
+is a sum of three or four terms from the pieces of $t$ and of $Z$, with
+total coefficient $A(2q+\delta)<\varpi$, so there are no carries. Its
+digits are $Aq$, $Aq$, $A\delta$ at the positions of a word. The two terms
+of value $Aq$ cannot share a position with any other term, since every
+digit is at most $Aq$. So they are alone at the even and the odd position
+of value $Aq$, which are $w$ and $x$. The remaining one or two terms, of
+total value $A\delta$, lie at $y$. Hence every term of $t$ is at the
+position named in $t$, and $t(\omega)+C\in Y$.
+\end{proof}
+
+\section{Anchored words}\label{sec:anchors}
+
+\begin{definition}[Digits]\label{def:digits}
+Let $w\in\N$. For $i\in\N$ let $u_i(w)\in[0,q^i)$ be the residue of $-w$
+modulo $q^i$, and for $i\ge1$ let $c_i(w)=(u_i(w)-u_{i-1}(w))/q^{i-1}$, the
+$i$th digit of $-w$ in base $q$. An index $i\ge1$ is \emph{active} for $w$
+if $c_i(w)>0$. The number $w$ is a \emph{start} if it is even, positive and
+$w\equiv-2\pmod q$, so that $c_1(w)=2$.
+\end{definition}
+
+\begin{definition}[Anchored words]\label{def:anchored}
+Let $\omega$ be a word with positions $w<x<y$, where $w$ is a start. Its
+\emph{index} is $i_\omega=1+\nu_q(x-w)$. The word is \emph{anchored} if
+$y=w+u_{i_\omega}(w)$. It is \emph{full} if it is anchored and $x$ is the
+largest odd number below $y$ that is congruent to $w$ modulo $q^{i_\omega-1}$.
+\end{definition}
+
+Since $u_1(w)=2>0$ for a start, $y=w+u_i(w)$ is the least multiple of $q^i$
+above $w$. By Lemma~\ref{lem:qread}, a word with index $i$ has
+$\nu_q(e_\omega)=i+1$.
+
+\begin{lemma}[Digits]\label{lem:digits}
+Let $w$ be a start and $i\ge1$.
+\begin{enumerate}[label=(\alph*)]
+\item An anchored word with positions $w<x<y$ and index $i$ exists if and
+only if $i$ is active. One example has $x=w+1$ if $i=1$ and
+$x=w+q^{i-1}$ if $i\ge2$.
+\item Let $\omega$ be anchored with index $i$, and let $k>i$ be the least
+active index after $i$. Then $k$ exists, $\nu_q(y)=k-1$ and
+$y_q\equiv-c_k(w)\pmod q$.
+\item Let $i$ be active with $c_i(w)$ odd. A word with first position $w$
+and index $i$ is full if and only if $x=w+c_i(w)q^{i-1}$ and
+$y=w+u_i(w)$. Then $y-x=u_{i-1}(w)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $u_l=u_l(w)$ and $c_l=c_l(w)$. Note $u_l<q^l$ and $u_l\ge u_1=2$.
+(a) Let $x-w=jq^{i-1}$ with $q\nmid j$. If $i\ge2$ is not active, then
+$y-w=u_i=u_{i-1}<q^{i-1}\le x-w$, a contradiction. If $i\ge2$ is active,
+$x=w+q^{i-1}$ is odd and $u_i\ge q^{i-1}+u_{i-1}>q^{i-1}$. If $i=1$, take
+$x=w+1<w+2=y$.
+(b) If no active index follows $i$, then $u_l=u_i$ for all $l\ge i$, so
+$q^l\mid w+u_i$ for all $l$, contradicting $w+u_i>0$. For $l\ge k$ we have
+$w+u_l\equiv0\pmod{q^l}$, so
+$y=w+u_i\equiv u_i-u_k=-c_kq^{k-1}\pmod{q^k}$.
+(c) The odd numbers congruent to $w$ modulo $q^{i-1}$ in $(w,y)$ are
+$w+jq^{i-1}$ with $j$ odd and $jq^{i-1}<u_i=c_iq^{i-1}+u_{i-1}$, that is,
+$j\le c_i$, since $u_{i-1}<q^{i-1}$. The largest is $j=c_i$, and
+$\nu_q(c_iq^{i-1})=i-1$ as $0<c_i<q$.
+\end{proof}
+
+\paragraph{Hits.}
+Let $\delta\in\Delta$ and $\sigma\in\{1,-1\}$. Write $U_q(c)$ for the set of
+$n\in\Np$ with $n_q\equiv c\pmod q$, and $V_\varpi(\eta,c)$ for the set of
+$n\in\Np$ with $\nu_\varpi(n)\equiv\eta\pmod2$ and $n_\varpi\equiv
+c\pmod\varpi$. These sets have level $1$ by Lemma~\ref{lem:masks}. The
+\emph{least-multiple hits} $\mathrm{Hit}_1(\delta,\sigma)$ form the union,
+over $\alpha\in\{2,3\}$, $\sigma'\in\{1,-1\}$ and nonzero residues $c,c'$
+modulo $q$ with $c'\not\equiv-c$, of the sums of
+\begin{gather*}
+ \{\alpha\delta\varpi^{z}:z\ge1,\ (-1)^z=\sigma',\
+ \alpha\delta(\varpi^z-\sigma')\in U_q(c)\}\quad\text{and}\\
+ \{n\in V_\varpi(0,q):n-\delta\sigma+\alpha\delta\sigma'\in U_q(c')\}.
+\end{gather*}
+The \emph{largest-position hits} $\mathrm{Hit}_2(\delta,\sigma)$ form the
+union, over nonzero $c,c'$ with $c'\not\equiv-c$, of the sums of
+\begin{gather*}
+ \{q(\varpi^{a}+\varpi^{a'}):a<a',\ a\text{ even},\ a'\text{ odd}\}\cap
+ U_q(c)\quad\text{and}\\
+ \{n\in V_\varpi(1,q):n-\delta\sigma\in U_q(c')\}.
+\end{gather*}
+All summands have level $1$. The first summand of $\mathrm{Hit}_1$ is the
+set of $m\in\alpha\delta\Pow_\varpi(2,\zeta)\setminus\{\alpha\delta\}$ with
+$m-\alpha\delta\sigma'\in U_q(c)$, where $\zeta$ is $0$ or $1$ according as
+$\sigma'=1$ or $-1$. This is a dilation of a set of level $0$, minus one
+point, intersected with a translate of $U_q(c)$, so Lemma~\ref{lem:free}
+applies without a preimage under a scale that is not admissible. The second summands are
+translates of masks intersected with masks, and the first summand of
+$\mathrm{Hit}_2$ is the set $\Sigma$ of the proof of
+Lemma~\ref{lem:filters} for $\xi=2$, intersected with a mask. So both sets
+of hits have level $2$.
+
+\begin{lemma}[Hits]\label{lem:hits}
+Let $\omega$ be a word of weight $\delta$ with start $w$, index $i$ and
+$\sigma=(-1)^y$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\nu_q(\phi_\omega)=\nu_q(e_\omega)\le\nu_q(g_\omega)$, then
+$\omega\in\mathrm{Hit}_1(\delta,\sigma)$ if and only if some multiple of
+$q^i$ lies strictly between $w$ and $y$.
+\item If $\omega$ is anchored and $\nu_q(e_\omega)<\nu_q(g_\omega)$, then
+$\omega\in\mathrm{Hit}_2(\delta,\sigma)$ if and only if some odd $s$ with
+$x<s<y$ is congruent to $w$ modulo $q^{i-1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In both cases $\nu_q(\phi_\omega)=i+1$. Suppose that $\omega=\psi+n$ for
+elements $\psi$ and $n$ of the two summands of a hit with residues $c,c'$. In
+both cases the second condition says $\phi_\omega-\psi'\in U_q(c')$, where
+$\psi'\in U_q(c)$ is $\alpha\delta(\varpi^z-\sigma')$ in (a) and $\psi$ in (b). If
+$\nu_q(\psi')<\nu_q(\phi_\omega)$, then $(\phi_\omega-\psi')_q\equiv-\psi'_q$, which
+$c'\not\equiv-c$ excludes. So $\nu_q(\psi')\ge i+1$.
+
+(a) Let $\psi=\alpha\delta\varpi^z$. Since $\omega<2\delta\varpi^y$, we have
+$z<y$. If $z<w$, then $\nu_\varpi(n)=z$ and $n_\varpi\equiv-\alpha\delta$; if
+$z=w$, then $n_\varpi\equiv q-\alpha\delta$. Neither is $\equiv q\pmod\varpi$,
+since $0<\alpha\delta<q$ and $q+\alpha\delta<\varpi$. So $w<z<y$. Since
+$\psi'=\alpha\delta\sigma'((-\varpi)^z-1)$, Lemma~\ref{lem:lift} gives
+$\nu_q(\psi')=1+\nu_q(z)$, so $q^i\mid z$.
+
+Conversely, let $q^i\mid z$ with $w<z<y$, put $\sigma'=(-1)^z$ and
+$n=\omega-\alpha\delta\varpi^z$. Then $n>0$, and its lowest digit is $q$ at
+the even position $w$, so $n\in V_\varpi(0,q)$. Let $j_\alpha=\alpha\delta
+(\varpi^z-\sigma')$, so that $\nu_q(j_\alpha)\ge\nu_q(\phi_\omega)$ and
+$(j_\alpha)_q\equiv\alpha(j_1)_q$. If $\nu_q(j_\alpha)>\nu_q(\phi_\omega)$,
+then $(\phi_\omega-j_\alpha)_q\equiv(\phi_\omega)_q$, and this is $\equiv
+-(j_\alpha)_q$ for at most one $\alpha$. If the valuations agree, then
+$\phi_\omega-j_\alpha$ has unit part $(\phi_\omega)_q-(j_\alpha)_q\not\equiv
+-(j_\alpha)_q$ unless the two units cancel, which happens for at most one
+$\alpha$. So some $\alpha\in\{2,3\}$ gives a hit. The number
+$\phi_\omega-j_\alpha$ is positive, since $n\ge q>4\max\Delta$.
+
+(b) Let $\psi=q(\varpi^a+\varpi^{s})$ with $a<s$, $a$ even, $s$ odd and $n\in
+V_\varpi(1,q)$. If $a\ne w$, the lowest digit of $n$ is at the even position
+$\min(a,w)$, which is excluded. So $a=w$ and
+$n=q\varpi^x+\delta\varpi^y-q\varpi^s$. If $s<x$, the lowest digit is
+$\equiv-q$ at $s$. If $s=x$, then $n=\delta\varpi^y$ has unit $\delta\not
+\equiv q$. If $s\ge y$, then $n<0$. Hence $x<s<y$, and
+$\nu_q(\psi)=2+\nu_q(s-w)\ge i+1$ as in Lemma~\ref{lem:qread}. So $s\equiv
+w\pmod{q^{i-1}}$.
+
+Conversely, let such an $s$ exist. Write $x-w=jq^{i-1}$ and $s-w=j'q^{i-1}$
+with $j,j'$ odd. Then $j<j'$ and $j'q^{i-1}<u_i(w)<q^i$, so $j+2\le j'<q$.
+Put $s_0=w+(j+2)q^{i-1}$ and $\psi=q(\varpi^w+\varpi^{s_0})$. Then
+$\nu_q(\psi)=i+1$ and $\psi_q\equiv j+2$, while $(\phi_\omega)_q\equiv j$. So
+$\phi_\omega-\psi$ has valuation $i+1$ and unit $-2\not\equiv-(j+2)$. The
+number $\omega-\psi=q\varpi^x+\delta\varpi^y-q\varpi^{s_0}$ is positive with
+lowest digit $q$ at the odd position $x$. This is a hit.
+\end{proof}
+
+\begin{definition}[Checked words]\label{def:checked}
+For $\delta\in\{1,2,3\}$, an \emph{auxiliary word} of weight $\delta$ is a
+word $\omega$ of weight $\delta$ whose first position is a start, such that,
+with $\sigma=(-1)^y$,
+\[
+ (e_\omega)_q\not\equiv-(g_\omega)_q,\qquad (\phi_\omega)_q\not\equiv
+ (g_\omega)_q\pmod q,\qquad \omega\notin\mathrm{Hit}_1(\delta,\sigma).
+\]
+A \emph{transition word} is a word $\omega$ of weight $\delta_*$ whose first
+position is a start, such that $\nu_q(e_\omega)\ge3$,
+$\nu_q(e_\omega)\not\equiv\nu_q(g_\omega)\pmod4$,
+$\nu_q(\phi_\omega)\equiv\nu_q(e_\omega)\pmod4$ and
+$\omega\notin\mathrm{Hit}_1(\delta_*,\sigma)\cup\mathrm{Hit}_2(\delta_*,\sigma)$.
+\end{definition}
+
+\begin{lemma}[Checked words]\label{lem:checked}
+\begin{enumerate}[label=(\alph*)]
+\item Every auxiliary word is anchored. For every anchored word, the word
+with the same positions and some weight $\delta\in\{1,2,3\}$ is auxiliary.
+\item Every transition word is full and has index at least $2$. A full word
+of weight $\delta_*$ with index $i\ge2$ and $\nu_q(y)\not\equiv
+i\pmod4$ is a transition word.
+\item For each class with modulus divisible by $2q$, the auxiliary words and
+the transition words in that class form sets of level $2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $e,d,t$ be the units of $e_\omega,g_\omega,\phi_\omega$ at $q$. If
+$\nu_q(g_\omega)<\nu_q(e_\omega)$, then $t\equiv d$. If the valuations agree,
+then $e\not\equiv-d$ gives $\nu_q(\phi_\omega)=\nu_q(e_\omega)$. So the
+hypothesis of Lemma~\ref{lem:hits}(a) holds, $q^{i}\mid y$ by
+Lemma~\ref{lem:qread}, and no multiple of $q^i$ lies between $w$ and $y$.
+So $y=w+u_i(w)$. Conversely, for an anchored word $\nu_q(g_\omega)\ge
+\nu_q(e_\omega)$ by Lemma~\ref{lem:qread}, and $d$ is proportional to
+$\delta$, so the three weights give three distinct values of $d$. We need
+$d\not\equiv-e$, and also $d\not\equiv e$ if
+$\nu_q(g_\omega)>\nu_q(e_\omega)$, since then $t\equiv e$. If the valuations
+agree, $t\equiv e+d\not\equiv d$. So some weight works, and
+Lemma~\ref{lem:hits}(a) shows $\omega\notin\mathrm{Hit}_1$.
+(b) The conditions on valuations give $\nu_q(e_\omega)\ne\nu_q(g_\omega)$ and
+$\nu_q(\phi_\omega)\ne\nu_q(g_\omega)$, hence
+$\nu_q(e_\omega)<\nu_q(g_\omega)$ and $\nu_q(\phi_\omega)=\nu_q(e_\omega)$.
+Lemma~\ref{lem:hits} shows that the word is full, and
+$i+1=\nu_q(e_\omega)\ge3$. Conversely, for a full word with index $i$ we have
+$\nu_q(e_\omega)=i+1$ and $\nu_q(g_\omega)=1+\nu_q(y)$, and
+Lemma~\ref{lem:hits} gives the rest.
+(c) The start condition is a condition on the class. The other conditions
+are filters with $A=1$: $e_\omega$ is the term $q\varpi^w+q\varpi^x$,
+$g_\omega$ the term $\delta\varpi^y$ with $C=-\delta\sigma$, and $\phi_\omega$
+the term $\omega$ with the same $C$. Conditions relating two of these
+quantities are finite unions of mask conditions at $q$. The condition
+$\nu_q(e_\omega)\ge3$ is the ultimately periodic set $q^3\Np$, and the hit
+sets have level $2$.
+\end{proof}
+
+\section{Readout and errors}\label{sec:errors}
+
+\begin{definition}[Readout]\label{def:readout}
+For $\lambda\in\Np$ let $\epsilon=\lambda\bmod2$ and
+$\Lambda(\lambda)=q+\kappa_\epsilon\varpi^\lambda$. The \emph{configuration
+read} from $\lambda$ has control $\mathrm{ctl}^{-1}(\lambda\bmod a)$, if
+defined, and register values $v_j(\lambda)=\nu_{b_j}(\Lambda(\lambda))-e_j$
+for $0\le j\le m$.
+\end{definition}
+
+\begin{lemma}[Readout]\label{lem:readout13}
+Let $\epsilon\in\{0,1\}$ and $v\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item All register values $v_j(\lambda)$ are nonnegative.
+\item The $\lambda\equiv\epsilon\pmod2$ with $\Lambda(\lambda)\equiv
+2^{v+3}\pmod{2^{v+6}}$ form one residue class modulo $2^{v+4}$. They satisfy
+$v_0(\lambda)=v$ and $\Lambda(\lambda)_2\equiv1\pmod8$. Let $d_\epsilon\in[0,16)$
+be this class for $v=0$; it has parity $\epsilon$.
+\item Let $j\ge1$ and $b=b_j$. The $\lambda\equiv\epsilon\pmod2$ with
+$\Lambda(\lambda)\equiv s_\epsilon b^{v+1}\pmod{b^{v+2}}$ form one residue
+class modulo $2b^{v+1}$. They satisfy $v_j(\lambda)=v$ and
+$\Lambda(\lambda)_b\equiv s_\epsilon\pmod b$. Modulo $b$ this class is
+$3\epsilon-s_\epsilon$ if $v=0$ and $3\epsilon$ if $v>0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By (P2)--(P5), $q\equiv\varpi\equiv\varpi_0$ and
+$\kappa_\epsilon\equiv-q\varpi^{-3\epsilon}$ modulo $8R^2$.
+(a) Hence $\Lambda(\lambda)\equiv q(1-\varpi^{\lambda-3\epsilon})\pmod{8R^2}$,
+with the exponent $\lambda-3\epsilon$ even. As $\varpi^2\equiv1\pmod8$ and
+$\varpi\equiv1\pmod{b_j}$, the number $\Lambda(\lambda)$ is divisible by $8$
+and by every $b_j$.
+(b) The condition says $\varpi^\lambda\equiv(2^{v+3}-q)/\kappa_\epsilon\pmod
+{2^{v+6}}$. The right side is $\equiv\varpi^{3\epsilon}\pmod8$, which is $1$
+or $5$. By Lemma~\ref{lem:lift} it is a power $\varpi^\lambda$ for one class
+of $\lambda$ modulo $2^{v+4}$, and $\varpi^\lambda\bmod8$ fixes the parity of
+$\lambda$.
+(c) The condition says $\varpi^\lambda\equiv(s_\epsilon
+b^{v+1}-q)/\kappa_\epsilon\pmod{b^{v+2}}$. The right side is
+$\equiv\varpi^{3\epsilon}\equiv1\pmod b$, so Lemma~\ref{lem:lift} gives one
+class modulo $b^{v+1}$, which we combine with the parity. Modulo $b^2$ we
+have $\varpi^\lambda\equiv1+\lambda b$ and $\kappa_\epsilon\equiv-1\pmod b$,
+so the right side is $\equiv1+3\epsilon b-s_\epsilon b$ if $v=0$ and
+$\equiv1+3\epsilon b$ if $v>0$. This gives the residues modulo $b$.
+\end{proof}
+
+\paragraph{Probes.}
+Let $w_0\in8\N$; it is fixed in Section~\ref{sec:proof13}. Let $\omega$ be a
+word of weight $\delta_*$ with positions $w<x<y$, and let
+$\epsilon=y\bmod2$. Its \emph{probes} are
+\[
+ N_\omega=q\varpi^w+\kappa_\epsilon\varpi^y=\varpi^w\Lambda(y-w),\qquad
+ O_\omega=q\varpi^x+\kappa_{1-\epsilon}\varpi^y=\varpi^x\Lambda(y-x),
+\]
+and $G_\omega=2q(\varpi^w-\varpi^{w_0})$. Then $N_\omega+O_\omega=\omega$. If $w>w_0$,
+then $\nu_2(G_\omega)=3+\nu_2(w-w_0)$ by Lemma~\ref{lem:lift}.
+
+\begin{lemma}[Change tests]\label{lem:change}
+Let $p$ be a prime, let $X,Z\in\Np$, and put $t_p=\nu_p(X)-\nu_p(Z)$. Let
+$\eta\in\{-1,0,1\}$, and let $k=1$ if $p$ is odd and $\eta=0$, and $k=2$
+otherwise. Say that $\tau_\eta(X,Z)$ holds at $p$ if $t_p\equiv\eta\pmod4$
+and $(X+Z)_p$ is congruent to neither $X_p$ nor $Z_p$ modulo $p^k$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\tau_\eta(X,Z)$ holds, then $t_p=\eta$.
+\item If $t_p=\eta$, then $\tau_\eta(X,Z)$ holds provided that
+$X_p\not\equiv\pm Z_p\pmod p$ when $p$ is odd, and
+$\{X_2\bmod8,Z_2\bmod8\}=\{1,5\}$ when $p=2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Otherwise $|t_p|\ge3$, and the unit part of $X+Z$ agrees with that of
+the term of smaller valuation modulo $p^3$. (b) Let $p$ be odd, and by symmetry $\nu_p(X)\ge\nu_p(Z)$. The unit
+part of $X+Z$ is $Z_p+p^{|\eta|}X_p$ modulo $p^2$, which is nonzero modulo
+$p$ as $X_p\not\equiv-Z_p$. It differs from $Z_p$ modulo $p^k$ as
+$X_p\not\equiv0$, and from $X_p$ modulo $p$ as $Z_p\not\equiv0$ if $\eta=0$
+and $Z_p\not\equiv X_p$ otherwise. For $p=2$
+the unit part of $X+Z$ is $(1+5)/2$, $1+2\cdot5$ or $5+2\cdot1$ modulo $4$,
+which is $3$ in each case, while $X_2\equiv Z_2\equiv1\pmod4$.
+\end{proof}
+
+\begin{definition}[Errors]\label{def:errors}
+Let $\omega$ be a transition word with positions $w<x<y$, and put
+$\lambda=y-w$ and $\lambda'=y-x$. Tests $\tau_\eta$ refer to the pair
+$(N_\omega,O_\omega)$ unless stated otherwise. The word is \emph{correct} if
+one of the following holds.
+\begin{enumerate}[label=(C\arabic*)]
+\item $\lambda'=2$, $\lambda\equiv\mathrm{ctl}(c_{\mathrm s})\pmod a$,
+$\nu_{b_j}(N_\omega)=1$ for $1\le j\le m$, $G_\omega>0$, and
+$\tau_0(N_\omega,G_\omega)$ holds at $2$.
+\item $\lambda'\ne2$, and $\lambda'\equiv\mathrm{ctl}(c)\pmod a$ for some
+$c\ne c_{\mathrm h}$ such that:
+\begin{itemize}
+\item if $c$ has instruction $(\mathrm{inc},j,c')$, then
+$\lambda\equiv\mathrm{ctl}(c')$, $\tau_1$ holds at $b_j$ and $\tau_0$ at
+$b_{j'}$ for $j'\ne j$;
+\item if $c$ has instruction $(\mathrm{dec},j,c',c'')$ and
+$\nu_{b_j}(O_\omega)>e_j$, then $\lambda\equiv\mathrm{ctl}(c')$,
+$\tau_{-1}$ holds at $b_j$ and $\tau_0$ at $b_{j'}$ for $j'\ne j$;
+\item if $c$ has instruction $(\mathrm{dec},j,c',c'')$ and
+$\nu_{b_j}(O_\omega)=e_j$, then $\lambda\equiv\mathrm{ctl}(c'')$ and
+$\tau_0$ holds at all $b_{j'}$;
+\item if $c$ has instruction $(\mathrm{idle},c')$, then
+$\lambda\equiv\mathrm{ctl}(c')$ and $\tau_0$ holds at all $b_{j'}$.
+\end{itemize}
+\end{enumerate}
+An \emph{error} is either an auxiliary word $\omega$ of weight $\delta$ with
+$\nu_q(e_\omega)\equiv\nu_q(g_\omega)\pmod4$ or such that the least
+positive residue of $\sigma\delta^{-1}(g_\omega)_q$ modulo $q$ is even, or a
+transition word that is not correct. An \emph{accepting word} is a correct
+transition word with $\lambda\equiv\mathrm{ctl}(c_{\mathrm h})\pmod a$,
+$w\equiv0$, $x\equiv d_1-d_0$ and $y\equiv d_1\pmod8$.
+\end{definition}
+
+\begin{lemma}\label{lem:errlevel}
+Let $\mathrm{Err}$ be the set of errors and $\mathrm{Acc}$ the set of
+accepting words. Then $6\,\mathrm{Err}$ and $6\,\mathrm{Acc}$ have level~$2$.
+\end{lemma}
+
+\begin{proof}
+Split all words into the finitely many classes modulo $8aq$. Within a class,
+$\lambda$ and $\lambda'$ are fixed modulo $8a$, the parities $\epsilon$ and
+$\sigma$ are fixed, and so are the conditions modulo $8$ in the definition of
+accepting words. By Lemma~\ref{lem:checked}(c), the auxiliary words and the
+transition words in the class have level $2$. The words with $\lambda'=2$
+are those in the set $qP+(q+\delta_*\varpi^2)P'$ of level $1$, where $P$ and
+$P'$ are the powers of $\varpi$ with even and odd exponents. Each remaining
+condition is a mask condition or an ultimately periodic condition on one
+of $e_\omega$, $g_\omega$, $\omega=N_\omega+O_\omega$, $N_\omega$, $O_\omega$,
+$G_\omega$, $N_\omega+G_\omega$, or a finite union of such conditions. These
+numbers are terms $t(\omega)+C$ of Lemma~\ref{lem:filters}. For instance
+$N_\omega$ has $A=1$ and $A_y=\kappa_\epsilon$, the number $G_\omega$ is
+$2q\varpi^w+C$ with $A=2$ and $C=-2q\varpi^{w_0}$, and $N_\omega+G_\omega$ has
+$A=3$, $A_y=\kappa_\epsilon$ and the same $C$. In all cases $A\le3$, so
+$A(2q+\delta)<9q<\varpi$. Dilating every filter to the factor $6$ and
+taking the union over the classes proves the claim.
+\end{proof}
+
+\section{The projection}\label{sec:proof13}
+
+Let $\mathrm{Odd}=\{n\in\Np:\nu_\varpi(n)\text{ odd}\}$, a set of level $1$,
+and
+\[
+ \mathcal X=6\,\mathrm{Acc}\setminus(6\,\mathrm{Err}+\mathrm{Odd}),
+\]
+a set of level $3$. Since $\varpi\nmid6$, an element $6\omega^*$ of
+$6\,\mathrm{Acc}$ lies in $6\,\mathrm{Err}+\mathrm{Odd}$ exactly when
+$\omega^*-\beta\in\mathrm{Odd}$ for some error $\beta$.
+
+\begin{lemma}[Comparison]\label{lem:compare}
+Let $\omega^*$ be an accepting word with positions $w<x^*<y^*$ and $\beta$
+an error with positions $w'<x'<y'$. Then $\omega^*-\beta\in\mathrm{Odd}$ if
+and only if $w'=w$ and $y'\le y^*$.
+\end{lemma}
+
+\begin{proof}
+Both words are anchored by Lemma~\ref{lem:checked}. If $w'\ne w$, the lowest
+nonzero digit of $\omega^*-\beta$ is $\pm q$ at the even position
+$\min(w,w')$. Let $w'=w$. If $x'=x^*$, both words have the same index and
+hence $y'=y^*$. Then $\beta\ne\omega^*$, as $\omega^*$ is not an error, so
+$\beta$ is auxiliary and $\omega^*-\beta=(\delta_*-\delta)\varpi^{y^*}$
+with $y^*\equiv d_1$ odd. If $x'\ne x^*$, the lowest nonzero digit is $\pm q$
+at the odd position $\min(x',x^*)$, so $\omega^*-\beta\in\mathrm{Odd}$ if and
+only if $\omega^*>\beta$. If $y'>y^*$, then $\omega^*<\beta$. If $y'<y^*$,
+then $\omega^*>\beta$. If $y'=y^*$, the indices of $\beta$ and $\omega^*$ are
+active indices $i$ with the same $u_i(w)$, so they agree. A transition word
+at this index is full, so $x'=x^*$ would follow. Hence $\beta$ has weight at
+most $3<\delta_*$, and $\omega^*>\beta$.
+\end{proof}
+
+\begin{lemma}[Soundness]\label{lem:sound13}
+Let $6\omega^*\in\mathcal X$, where $\omega^*$ has first position $w$. Then
+$w>w_0$ and the program accepts $\nu_2(w-w_0)$.
+\end{lemma}
+
+\begin{proof}
+Let $i^*$ be the index of $\omega^*$, and let $1=i_0<i_1<\cdots$ be the
+active indices of $w$; $i^*$ is one of them. By Lemma~\ref{lem:compare}, no
+error with first position $w$ has last position at most
+$y^*=w+u_K(w)$.
+
+Let $i_r\le i^*$, and let $k=i_{r+1}$. By Lemmas~\ref{lem:digits}(a)
+and~\ref{lem:checked}(a) there is an auxiliary word with index $i_r$ and
+last position $w+u_{i_r}(w)\le y^*$. It is not an error. By
+Lemmas~\ref{lem:qread} and~\ref{lem:digits}(b), $\nu_q(e_\omega)=i_r+1$,
+$\nu_q(g_\omega)=k$ and $\sigma\delta^{-1}(g_\omega)_q\equiv c_k(w)$. Hence
+$k-1\not\equiv i_r\pmod4$ and $c_k(w)$ is odd.
+
+So for $1\le r$ with $i_r\le i^*$, the digit $c_{i_r}(w)$ is odd, and the full
+word of weight $\delta_*$ with index $i_r$ has positions $w$,
+$w+c_{i_r}q^{i_r-1}$ and $w+u_{i_r}$, by Lemma~\ref{lem:digits}(c). By
+Lemma~\ref{lem:checked}(b) it is a transition word, and it is not an error,
+so it is correct. Let $C_r$ be the configuration read from $u_{i_r}(w)$.
+For this word $\lambda=u_{i_r}$ and $\lambda'=u_{i_{r-1}}$, and
+$\lambda'=2$ exactly when $r=1$.
+
+For $r=1$, (C1) gives the control $c_{\mathrm s}$, all registers $j\ge1$
+zero, and $w>w_0$. Lemma~\ref{lem:change}(a) gives
+$\nu_2(N_\omega)=\nu_2(G_\omega)$, so the register $0$ of $C_1$ is
+$\nu_2(N_\omega)-3=\nu_2(w-w_0)$. For $r\ge2$, (C2) and
+Lemma~\ref{lem:change}(a) show that $C_r$ follows from $C_{r-1}$ by one
+step. Finally $\omega^*$ is the word for $i_r=i^*$, and its control is
+$c_{\mathrm h}$. So the run on $\nu_2(w-w_0)$ reaches $c_{\mathrm h}$.
+\end{proof}
+
+\begin{lemma}[Realization]\label{lem:real13}
+Let $n\ge3$ be accepted and $w_0\in8\N$. There is an accepting word
+$\omega^*$ with positions $w<x^*<y^*$ such that $6\omega^*\in\mathcal X$ and
+\[
+ w-w_0\equiv2^n,\qquad y^*-w\equiv d_1,\qquad y^*-x^*\equiv d_0\pmod{2^{n+1}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $C_1,\ldots,C_S$ be the run on $n$ up to $c_{\mathrm h}$. Then $S\ge3$
+is odd, and the registers vanish in $C_{S-1}$ and $C_S$. Put
+$\epsilon_r=r\bmod2$. For each $r$ choose a residue class $\Theta_r$: the
+class $\mathrm{ctl}(c)$ modulo $a$ for the control $c$ of $C_r$; for each
+$j\ge1$ the class of Lemma~\ref{lem:readout13}(c) for $\epsilon_r$ and the
+value of register $j$; at $2$ the class of Lemma~\ref{lem:readout13}(b),
+except that for $r=S-1$ and $r=S$ we take $d_0$ and $d_1$ modulo $2^{n+1}$,
+which refine the classes for value $0$. Every $\lambda\in\Theta_r$ reads
+$C_r$, has parity $\epsilon_r$, and satisfies $\Lambda(\lambda)_2\equiv1
+\pmod8$ and $\Lambda(\lambda)_{b_j}\equiv s_{\epsilon_r}\pmod{b_j}$.
+
+\textbf{Digits.} We choose indices $1=i_0<i_1<\cdots<i_S$ and digits
+$c_i\in[0,q)$ with $c_1=2$, with $c_{i_r}$ odd for $r\ge1$ and all other
+digits up to $i_S$ zero, such that $U_{i_r}\in\Theta_r$ for $r\ge1$, where
+$U_i=\sum_{l\le i}c_lq^{l-1}$. Suppose that
+$l=i_{r-1}$ and $c_1,\ldots,c_l$ are chosen, and let $2^{\mu_0}$ and $b_j^{\mu_j}$
+be the moduli of $\Theta_r$ at $2$ and at $b_j$, so $\mu_0\ge4$. By
+Lemma~\ref{lem:readout13}(c), the residues of $\Theta_r$ and $U_l$ modulo
+$b_j$ differ: for $r\ge2$ one lies in $\{-1,0\}$ and the other in $\{1,3\}$,
+and for $r=1$ they are $1$ and $U_1=2$. Also $\Theta_r-U_l$ is odd. Choose
+$c\in[1,16aR]$ with $c\equiv\Theta_r-U_l$ modulo $a$ and modulo each $b_j$,
+and $c\equiv(\Theta_r-U_l)q^{-l-1}\pmod{16}$. Then $c<q$ is odd and prime to
+$R$. We need $i$ with $cq^{i-1}\in\Theta_r-U_l$. Modulo $a$ this holds
+since $q\equiv1$. Modulo $2^{\mu_0}$ the target $(\Theta_r-U_l)/c$ is $\equiv
+q^{l+1}\pmod{16}$, so by Lemma~\ref{lem:lift} it fixes $i-1$ modulo
+$2^{\mu_0-2}$, within the class $l+1\bmod4$, as $q$ has order $4$ modulo $16$.
+Modulo $b_j^{\mu_j}$ the target is $\equiv1\pmod{b_j}$ and fixes $i-1$ modulo
+$b_j^{\mu_j-1}$. These moduli are coprime, so we may take $i>l+1$ with all
+conditions. Put $i_r=i$ and $c_i=c$. Then $U_i\in\Theta_r$ and
+$i-1\not\equiv l\pmod4$. Let $i^*=i_S$, and put $c_{i^*+1}=0$ and $c_{i^*+2}=1$.
+
+\textbf{The start.} By Lemma~\ref{lem:lift} there is a class of $z$ modulo
+$2^{n+3}$ with $\varpi^z\equiv1+2^{n+2}\pmod{2^{n+5}}$, and its elements
+satisfy $\nu_2(z)=n$. Choose $w>w_0$ with $w-w_0$ in this class and
+$-w\equiv U_{i^*+2}\pmod{q^{i^*+2}}$. Then $w\equiv w_0+2^n\pmod{2^{n+1}}$, and
+$w$ is a start whose base-$q$ digits $c_i(w)$ for $i\le i^*+2$ are the digits
+chosen above. So $u_{i_r}(w)=U_{i_r}$, and every active index $i_r\le i^*$ is
+followed by an active index $k$ with $k-1\not\equiv i_r\pmod4$ and $c_k(w)$
+odd. Let $\omega^*$ be the full word of weight $\delta_*$ with index $i^*$. By
+Lemma~\ref{lem:digits}(c) its positions are $w$, $x^*=w+u_K-u_{i_{S-1}}$ and
+$y^*=w+u_K$, which gives the congruences of the lemma.
+
+\textbf{No errors below.} Let $\beta$ be a word with first position $w$ that
+is auxiliary or a transition word, with last position at most $y^*$. Its
+index is an active index $i\le i^*$, so $i=i_r$ for some $r\ge0$. By the
+choice of digits and Lemmas~\ref{lem:qread} and~\ref{lem:digits}(b), an
+auxiliary $\beta$ is not an error. A transition word has index $i\ge2$, so
+$r\ge1$. By Lemma~\ref{lem:checked}(b) it is the full word at $i_r$, with
+$\lambda=u_{i_r}$ reading $C_r$ and $\lambda'=u_{i_{r-1}}$.
+
+If $r=1$, then $\lambda'=2$, the registers $j\ge1$ give
+$\nu_{b_j}(N_\beta)=1$, and $G_\beta>0$. Moreover
+$\nu_2(N_\beta)=3+n=\nu_2(G_\beta)$, $(N_\beta)_2\equiv1\pmod8$ and
+$(G_\beta)_2\equiv q\equiv5\pmod8$, so Lemma~\ref{lem:change}(b) gives
+$\tau_0(N_\beta,G_\beta)$ at $2$. If $r\ge2$, then $\lambda'>2$, and the
+step from $C_{r-1}$ to $C_r$ gives (C2) by Lemma~\ref{lem:change}(b). Here
+the unit parts of the probes at $b_j$ are $s_{\epsilon_r}$ and
+$s_{1-\epsilon_r}$, since $\varpi\equiv1\pmod{b_j}$, and $1\not\equiv\pm2$;
+at $2$ they are $1$ and $5$ modulo $8$, since $\varpi^w\equiv1$ and
+$\varpi^x\equiv5\pmod8$. So $\beta$ is not an error.
+
+In particular $\omega^*$ is a transition word by
+Lemma~\ref{lem:checked}(b), since $\nu_q(y^*)=i^*+1$, and it is correct. Its control is $c_{\mathrm h}$, and its positions satisfy
+$w\equiv0$, $x^*\equiv d_1-d_0$ and $y^*\equiv d_1\pmod8$. So it is
+accepting, and by Lemma~\ref{lem:compare} and the previous paragraph,
+$6\omega^*\in\mathcal X$.
+\end{proof}
+
+\begin{lemma}[Decoding]\label{lem:decode}
+Let $n\ge3$, $t=2^n$ and $h_n=(1+\varpi^t)/2$. Let $w_0\in8\N$ with $w_0\ge16$,
+and
+\[
+ \omega_0=q\varpi^{w_0}+q\varpi^{w_0+d_1-d_0}+\delta_*\varpi^{w_0+d_1}.
+\]
+Let $\omega$ be a word of weight $\delta_*$ with $w\equiv0$, $x\equiv
+d_1-d_0$ and $y\equiv d_1\pmod8$. If $h_n\mid\omega+\omega_0$, then $w-w_0\equiv
+t\pmod{2t}$. Conversely, if $w-w_0$, $x-(w_0+d_1-d_0)$ and $y-(w_0+d_1)$ are all
+$\equiv t\pmod{2t}$, then $h_n\mid\omega+\omega_0$.
+\end{lemma}
+
+\begin{proof}
+Since $\varpi^t\equiv-1\pmod{h_n}$, each $\varpi^z$ is congruent to
+$\pm\varpi^{z\bmod t}$, with sign $+$ exactly when $z\bmod2t<t$. If $z-z'\equiv
+t\pmod{2t}$, then $\varpi^z+\varpi^{z'}\equiv0$, which gives the converse.
+Write $\omega+\omega_0\equiv b_0-b_1\pmod{h_n}$, where $b_0$ collects the
+terms with sign $+$ and $b_1$ the others, each with its exponent $z$
+replaced by $z\bmod t$. All coefficients together are at most
+$4q+2\delta_*<\varpi/2$, so $0\le b_0,b_1<h_n$ and $b_0=b_1$. There are no
+carries, so $b_0$ and $b_1$ have the same base-$\varpi$ digits. As $8\mid t$,
+a reduced exponent is congruent to the original one modulo $8$. The digits
+at reduced exponents $\equiv0\pmod8$ come only from the terms at $w_0$ and
+$w$, each with coefficient $q$, because $d_1$ is odd and $d_0$ is even. So
+these two terms lie in different blocks at the same reduced exponent, that
+is, $w-w_0\equiv t\pmod{2t}$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:witness13}]
+The sets $\mathrm{Acc}$ and $\mathrm{Err}$, and hence $\mathcal X$, depend
+on the number $w_0$ of Section~\ref{sec:errors}. By Lemma~\ref{lem:errlevel},
+$\mathcal X$ has level $3$, and $w_0$ enters its derivation only through
+translations $Y\mapsto Y+2q\varpi^{w_0}$ in Lemma~\ref{lem:filters}. So the
+derivations for different $w_0$ are similar. By Lemma~\ref{lem:levels} there
+are an admissible $D$ and $\theta\in\N$ such that for every $w_0$ some circuit
+with one complex multiplication and three complex additions computes
+$D\mathcal X+\theta$. Choose $w_0\in8\N$ with $w_0\ge16$ and
+$6D\omega_0\ge\theta$, and add one translation by $6D\omega_0-\theta$. The
+resulting circuit $B'$ satisfies
+\[
+ I(B')=\{6D(\omega+\omega_0):6\omega\in\mathcal X\}.
+\]
+Since $\mathcal X$ is decidable, so is $I(B')$, and $H_{B'}$ is computably
+enumerable.
+
+Let $n\ge3$. Every prime factor $p$ of $h_n$ is odd and satisfies
+$\varpi^{2t}\equiv1\not\equiv\varpi^t\pmod p$, so $p\equiv1\pmod{2^{n+1}}$ and
+$h_n$ is prime to $6D$. If $n\in\mathcal A$, Lemmas~\ref{lem:real13}
+and~\ref{lem:decode} give $h_n\in H_{B'}$, using $x^*-w\equiv d_1-d_0\pmod
+{2^{n+1}}$. If $h_n\in H_{B'}$, then $h_n\mid\omega+\omega_0$ for some
+accepting $\omega$ with $6\omega\in\mathcal X$. Lemma~\ref{lem:decode} gives
+$\nu_2(w-w_0)=n$, and Lemma~\ref{lem:sound13} gives $n\in\mathcal A$. Map
+$n\ge3$ to $h_n$, and $n<3$ to fixed elements of $H_{B'}$ and of its
+complement. This reduces $\mathcal A$ to $H_{B'}$.
+\end{proof}

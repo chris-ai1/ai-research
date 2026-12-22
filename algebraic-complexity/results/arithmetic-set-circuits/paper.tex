@@ -24,7 +24,7 @@
 \newcommand{\Pow}{\mathrm{Pow}}
 \newcommand{\cD}{\mathcal{D}}
 \newcommand{\W}{\mathcal{W}}
-\newcommand{\M}{\mathbb{M}}
+\newcommand{\nextaddr}{\operatorname{next}}
 \newcommand{\co}{\overline{\phantom{a}}}
 \newcommand{\ops}{\cup,\cap,\co,+,\times}
 \setlist{itemsep=1pt,topsep=3pt}
@@ -44,10 +44,12 @@ Fortnow recently proved that the membership problem for circuits over
 sets of natural numbers is undecidable. Every input gate in this model carries a single
 natural number. We call an addition or multiplication gate complex
 if neither predecessor is an input gate. We prove that membership remains undecidable with
-two complex multiplications and one complex addition. More precisely,
-given such a circuit $C$ and a number $b$, deciding whether $b$ belongs
-to the output of $C$ is many-one complete for the sets truth-table
-reducible to the halting problem. This holds even for $b=0$.
+two complex multiplications and one complex addition, and also with
+one complex multiplication and three complex additions. More precisely,
+in both cases, given such a circuit $C$ and a number $b$, deciding
+whether $b$ belongs to the output of $C$ is many-one complete for the
+sets truth-table reducible to the halting problem. This holds even for
+$b=0$.
 Undecidability already holds for a fixed circuit graph on which only one
 input label varies. With no complex multiplication, membership is
 PSPACE-complete even for $b=0$. The case of one complex
@@ -96,11 +98,13 @@ much of the Goldbach circuit can we allow while retaining decidability?
 \paragraph{Results.}
 We prove that membership with two complex multiplications
 and one complex addition has the same many-one degree as unrestricted
-membership. Both problems are complete for the sets truth-table reducible
-to the halting problem. The reduction uses the same two products and the
-same sum for all the queries in a truth table. A single query already
-gives undecidability for a fixed circuit graph with one varying input
-label. With no complex multiplication and arbitrarily many additions,
+membership, and so does membership with one complex multiplication and
+three complex additions. All three problems are complete for the sets
+truth-table reducible to the halting problem. Each reduction uses the same
+complex gates for all the queries in a truth table, and a single query
+already gives undecidability for a fixed circuit graph with one varying
+input label. The first proof uses the Chinese remainder theorem and
+Dirichlet's theorem. The second also needs the fundamental lemma of Brun's sieve and Mertens' theorem in progressions. With no complex multiplication and arbitrarily many additions,
 membership is PSPACE-complete. The upper bound follows by keeping
 track of a common period for the sets computed by the gates. We do not
 know whether membership is decidable with the gate counts of the
@@ -203,11 +207,11 @@ a positive multiple preserves this property.
 
 \paragraph{Reductions.}
 Write $\HALT$ for the halting problem and $\TT$ for the class of sets
-truth-table reducible to $\HALT$. On input $x$ such a reduction computes
-a finite list of queries $q_1,\ldots,q_m$ and a Boolean formula $\beta$
+truth-table reducible to $\HALT$. A set $\mathcal L$ belongs to $\TT$ if
+on input $x$ one can compute a finite list of queries $q_1,\ldots,q_m$ and a Boolean formula $\beta$
 such that
 \[
- x\in L\iff \beta([q_1\in\HALT],\ldots,[q_m\in\HALT])=1.
+ x\in \mathcal L\iff \beta([q_1\in\HALT],\ldots,[q_m\in\HALT])=1.
 \]
 Here $[P]$ is the truth value of $P$. The list and the formula must be
 computed before any answers are given. We use computable many-one
@@ -223,9 +227,22 @@ $\MC_{2,1}$ is many-one complete for $\TT$. This holds even if the
 queried number is always zero.
 \end{theorem}
 
+\begin{theorem}\label{thm:mc13}
+$\MC_{1,3}$ is many-one complete for $\TT$. This holds even if the
+queried number is always zero.
+\end{theorem}
+
+The gate bounds of the two theorems are incomparable. Theorem~\ref{thm:main} uses one
+complex addition, and Theorem~\ref{thm:mc13} uses one complex
+multiplication. The proof of Theorem~\ref{thm:main} is shorter and uses
+only the Chinese remainder theorem and Dirichlet's theorem on primes in
+progressions. The proof of Theorem~\ref{thm:mc13} also needs the fundamental
+lemma of Brun's sieve and Mertens' theorem in progressions.
+
 \begin{corollary}\label{cor:degree}
-$\MC_{2,1}$ and $\MC(\ops)$ are many-one equivalent. Both are Turing
-equivalent to $\HALT$ and neither belongs to $\Sigma_1$ or $\Pi_1$.
+$\MC_{2,1}$, $\MC_{1,3}$ and $\MC(\ops)$ are many-one equivalent. All
+three are Turing equivalent to $\HALT$, and none belongs to $\Sigma_1$ or
+$\Pi_1$.
 \end{corollary}
 
 \paragraph{The upper bound.}
@@ -238,7 +255,7 @@ $\MC(\ops)$ belongs to $\TT$.
 \paragraph{The lower bound.}
 We use one fixed subcircuit to answer arbitrarily many halting queries.
 The following lemma supplies the subcircuit. Its proof occupies
-Sections~\ref{sec:tools}--\ref{sec:circuits}.
+Sections~\ref{sec:tools}--\ref{sec:proof}.
 
 \begin{lemma}\label{lem:witness}
 There is a circuit $B$ with two complex multiplications and one
@@ -251,7 +268,7 @@ is $\Sigma_1$-complete.
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 The upper bound follows from Lemma~\ref{lem:upper}. For the lower bound,
-let $L\in\TT$ and compute the queries and formula for $x$ as in
+let $\mathcal L\in\TT$ and compute the queries and formula for $x$ as in
 Section~\ref{sec:prelim}. Reduce each $q_i$ to a positive integer $h_i$ with
 $q_i\in\HALT$ if and only if $h_i\in H_B$. Build $B$ once. For each $i$
 attach the gates computing
@@ -265,14 +282,20 @@ particular, increasing the number of queries adds no complex gates.
 Replace conjunction, disjunction and negation in $\beta$ by intersection,
 union and complement, respectively, and feed the gates for $T_i$ into
 the resulting circuit. Boolean constants can be represented by $\N$ and
-$\varnothing$. The output contains $0$ exactly when $x\in L$. This is
+$\varnothing$. The output contains $0$ exactly when $x\in \mathcal L$. This is
 a many-one reduction to $\MC_{2,1}$ with $b=0$.
 \end{proof}
 
+\begin{proof}[Proof of Theorem~\ref{thm:mc13}]
+Repeat the proof of Theorem~\ref{thm:main} with the circuit $B'$ of
+Lemma~\ref{lem:witness13} in place of $B$. The gates added there are not
+complex.
+\end{proof}
+
 \begin{proof}[Proof of Corollary~\ref{cor:degree}]
-The unrestricted problem contains the restricted one and belongs to
-$\TT$ by Lemma~\ref{lem:upper}. Theorem~\ref{thm:main} therefore gives
-both many-one reductions. Since $\HALT$ and $\overline{\HALT}$ both
+The unrestricted problem contains the restricted ones and belongs to
+$\TT$ by Lemma~\ref{lem:upper}. Theorems~\ref{thm:main}
+and~\ref{thm:mc13} therefore give all many-one reductions. Since $\HALT$ and $\overline{\HALT}$ both
 belong to $\TT$, both reduce to each problem. This proves the remaining
 claims.
 \end{proof}
@@ -353,534 +376,605 @@ of gates. Storing just the current recursion stack takes polynomial space.
 \toprule
 Complex $\times$ & Complex $+$ & Membership given $C$ and $b$\\
 \midrule
+\multicolumn{3}{@{}l}{\emph{Decidable}}\\
 $0$ & any & PSPACE-complete (Proposition~\ref{prop:pspace})\\
+any & no $+$ gates at all & PSPACE-complete for $\MC(\cup,\cap,\co,\times)$~\cite{MW}\\
+any & any, no $\co$ gates & NEXPTIME-complete for $\MC(\cup,\cap,+,\times)$~\cite{MW}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Open}}\\
 $1$ & $0$ & open\\
 $1$ & $1$ & open, includes the Goldbach circuit\\
+$1$ & $2$ & open\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Undecidable}}\\
+$1$ & $3$ & many-one complete for $\TT$ (Theorem~\ref{thm:mc13})\\
 $2$ & $1$ & many-one complete for $\TT$ (Theorem~\ref{thm:main})\\
 any & any & many-one complete for $\TT$ (Corollary~\ref{cor:degree})\\
 \bottomrule
 \end{tabular}
 \caption{Upper bounds on the numbers of complex gates. All input gates
-carry natural numbers.}
+carry natural numbers. In the second and third row the restriction is
+on the gate types rather than on the number of complex gates.}
 \label{tab:frontier}
 \end{table}
 
 \paragraph{Outline of the construction.}
-The circuit $B$ computes an affine image of a set of numbers
-$N=2^z+2P_u$, where $P_u=2^{2^u}$. A split $N=P_t+y$ selects an
-address $v$. Cell $i$ at time $h$ is stored at an address
-$2^i3^{H+1-h}s$, so halving moves left and division by three advances
-time. Divisor tests on $y$ recover the cell and its neighbours. We can
-therefore exclude every $N$ admitting a split that violates a transition
-rule. A final divisibility condition selects the machine input.
+The proof of Lemma~\ref{lem:witness} has a general part and a specific part.
+Section~\ref{sec:tools} introduces families of sets that can be computed
+with a given number of complex gates and shows which operations are free.
+One complex multiplication tests divisibility by many numbers at once, and
+one complex addition forms many sums at once. Section~\ref{sec:splits}
+considers numbers $N=2^z+2^{2^u+1}$ and their decompositions
+$N=2^{2^t}+y$. It shows that a rule imposed on all such decompositions
+costs one complex addition, that divisor tests on $y$ reveal divisors of
+$N$, and that divisibility of the output by a query number fixes the
+input. Section~\ref{sec:machine} recalls Conway's
+\textsc{Fractran}~\cite{Con} and stores a run as a decreasing chain of
+marked addresses. Section~\ref{sec:proof} expresses the marks by
+divisibility and combines the parts.
 
-Section~\ref{sec:tools} shows how to combine several divisor tests in
-one product and several sums in one addition. Section~\ref{sec:machine}
-gives the local rules. Section~\ref{sec:misses} proves that the numbers
-passing these tests encode precisely the required accepting computations.
-Section~\ref{sec:circuits} assembles $B$ and proves Lemma~\ref{lem:witness}.
+Sections~\ref{sec:mc13}--\ref{sec:proof13} prove Lemma~\ref{lem:witness13},
+the analogue of Lemma~\ref{lem:witness} for Theorem~\ref{thm:mc13}. Here
+the single complex multiplication supplies the powers of a fixed prime
+$\varpi$ and finitely many divisor tests. The first complex addition turns
+divisor tests into \emph{masks}, which prescribe the valuation of a number at
+a prime modulo $4$ together with its unit part modulo the square of the
+prime. This step rests on a covering lemma proved with Brun's sieve in
+Appendix~\ref{app:cover}. A run of a register machine is written
+into the base-$q$ digits of a single number~$w$, and words
+$q\varpi^w+q\varpi^x+\delta\varpi^y$ read off consecutive configurations.
+The second complex addition collects all words that witness an error, and
+the third removes every candidate whose run contains an error.
 
-\section{Building blocks}\label{sec:tools}
+\section{Constructible families}\label{sec:tools}
 
-\paragraph{Available sets.}
-In a circuit under construction, $X\subseteq\N$ is \emph{available with
-scale $D\ge1$ and offset $\theta\ge0$} if some gate computes
-$DX+\theta=\{Dx+\theta:x\in X\}$, and \emph{purely available} if moreover
-$\theta=0$.
+\begin{definition}[Constructible families]\label{def:constr}
+A positive integer is an \emph{admissible scale} if it is a product of powers
+of $2$ and $7$. Let $k,\ell\in\N$. A finite family $\mathcal F$ of subsets of
+$\N$ is \emph{$(k,\ell)$-constructible} if there is a circuit with at most
+$k$ complex multiplication gates and at most $\ell$ complex addition gates
+such that for every $X\in\mathcal F$ some gate computes $DX+\theta=\{Dx+\theta:
+x\in X\}$ for an admissible $D$ and some $\theta\in\N$. The family is
+\emph{purely} $(k,\ell)$-constructible if this holds with $\theta=0$ for
+all $X\in\mathcal F$.
+\end{definition}
+
+Admissible scales matter only at the very end, where the output must be
+divisible by numbers coprime to $14$.
 
 \begin{lemma}[Free operations]\label{lem:free}
-The following constructions require no additional complex gates.
+Let $\mathcal F$ be $(k,\ell)$-constructible. In each of the following
+cases, $\mathcal F\cup\{X'\}$ is again $(k,\ell)$-constructible.
 \begin{enumerate}[label=(\alph*)]
-\item Every UP set is purely available with scale $1$.
-\item If $X$ and $Y$ are available with scales $D_X$ and $D_Y$, there are
-$\theta$ such that $X\cup Y$, $X\cap Y$ and $\overline X$ are available with
-scale $D_XD_Y$ and offset $\theta$. If $X$ and $Y$ are purely
-available, so are the results.
-\item If $X$ is available with scale $D$, $a\ge1$ and $b\in\mathbb Z$, then
-$\{w\in\N:aw+b\in X\}$ is available with scale $aD$. If $X$ is purely
-available with scale $D$ and $b\ge0$, then $aX+b$ is purely available with
-scale $D$.
+\item $X'$ is ultimately periodic.
+\item $X'$ is $X\cup Y$, $X\cap Y$ or $\overline X$ for some $X,Y\in\mathcal F$.
+\item $X'=\{w\in\N:aw+b\in X\}$ for some $X\in\mathcal F$, admissible $a$ and
+$b\in\mathbb Z$.
+\item $X'=aX+b$ for some $X\in\mathcal F$, $a\ge1$ and $b\ge0$.
 \end{enumerate}
+If $\mathcal F$ is purely $(k,\ell)$-constructible, then so is
+$\mathcal F\cup\{X'\}$ in the cases (a), (b) and (d).
 \end{lemma}
 
 \begin{proof}
-(a) $\N=\overline{\{0\}\cap\{1\}}$, and a UP set is a finite union of
-singletons and sets $b+\pi\N$. (b) Dilate $D_XX+\theta_X$ by $D_Y$ and $D_YY+\theta_Y$ by $D_X$, and translate
-the one with the smaller offset forward. For the complement use
+We add gates to the circuit for $\mathcal F$, none of them complex.
+(a) An ultimately periodic set is a finite union of singletons and sets
+$(\pi\times\N)+b$, where $\N=\overline{\{0\}\cap\{1\}}$.
+(b) If $D_XX+\theta_X$ and $D_YY+\theta_Y$ are computed, dilate the first
+by $D_Y$ and the second by $D_X$, and translate the one with the smaller
+offset until the offsets agree. Then use
 $D\overline X+\theta=(D\N+\theta)\cap\overline{DX+\theta}$.
-(c) Translating forward, we may assume $\theta+Db\ge0$. Then
+(c) After a translation we may assume $\theta+Db\ge0$. Then
 $(DX+\theta)\cap(aD\N+\theta+Db)$ consists of the numbers $aDw+\theta+Db$
-with $w\in\N$ and $aw+b\in X$. The second claim follows from
-$D(aX+b)=a(DX)+Db$.
+with $aw+b\in X$.
+(d) $D(aX+b)+a\theta=a(DX+\theta)+Db$.
 \end{proof}
 
-\paragraph{Divisor tests.}
-Let $V=\{w\in\Np:7\nmid w\}$. For $X\subseteq V$ and $n\in V$, we have
-$n\in X\times V$ if and only if $n$ has a divisor in $X$, since every divisor
-of $n$ lies in $V$.
+\begin{definition}[Divisor sets]\label{def:V}
+Let $V=\{w\in\Np:7\nmid w\}$. For $X\subseteq V$ we call $X\times V$ the
+\emph{divisor set} of $X$.
+\end{definition}
+
+Every divisor of an element of $V$ lies in $V$. Hence an element $n\in V$
+belongs to $X\times V$ if and only if $n$ has a divisor in $X$.
 
 \begin{lemma}[One multiplication]\label{lem:product}
-Let $X_0,\ldots,X_k\subseteq V$ be purely available with a common scale $D$.
-One complex multiplication gate makes all $X_i\times V$ purely available with
-scale $7^kD$.
+Let $\mathcal F$ be purely $(k,\ell)$-constructible, and let
+$X_0,\ldots,X_s\in\mathcal F$ be subsets of $V$. Then
+$\mathcal F\cup\{X_0\times V,\ldots,X_s\times V\}$ is purely
+$(k+1,\ell)$-constructible.
 \end{lemma}
 
 \begin{proof}
-One gate computes $\bigl(\bigcup_i 7^iDX_i\bigr)\times V=\bigcup_i
-D7^i(X_i\times V)$. Since $X_i\times V\subseteq V$, the $i$th part consists of the
-elements with $\nu_7=\nu_7(D)+i$, a UP condition. Dilate it by $7^{k-i}$.
+Dilating, we may assume that all $X_i$ are computed with the same scale
+$D$. One complex gate computes
+$\bigl(\bigcup_i7^iDX_i\bigr)\times V=\bigcup_i7^iD(X_i\times V)$. Since
+$X_i\times V\subseteq V$, the $i$th part consists of the elements $n$ with
+$\nu_7(n)=\nu_7(D)+i$. This condition is ultimately periodic, so
+Lemma~\ref{lem:free} extracts the part, and dilating by $7^{s-i}$ gives
+$X_i\times V$ with scale $7^sD$.
 \end{proof}
 
-\paragraph{Several sums at once.}
-Tags in the low-order digits let one addition gate compute several sums.
-
 \begin{lemma}[One addition]\label{lem:sum}
-Let $U_0,\ldots,U_{q-1}$ and $W_0,\ldots,W_{q-1}$ be available. One complex
-addition gate makes all $U_j+W_j$ available, with scale multiplied by a power
-of two.
+Let $\mathcal F$ be $(k,\ell)$-constructible, and let
+$U_0,\ldots,U_{q-1},W_0,\ldots,W_{q-1}\in\mathcal F$. Then
+$\mathcal F\cup\{U_0+W_0,\ldots,U_{q-1}+W_{q-1}\}$ is
+$(k,\ell+1)$-constructible.
 \end{lemma}
 
 \begin{proof}
-By Lemma~\ref{lem:free}(b) all $2q$ sets are available with one scale $D$ and
-offset $\theta$. Put $\Theta=4(q+1)^2$, give $U_j$ the tag $\sigma_j=(q+1)j$
-and $W_j$ the tag $\tau_j=\Theta+j-\sigma_j$, and let $B>4\Theta$ be a power of
-two. Add the gate $Z+Z$, where
+By Lemma~\ref{lem:free}(b) we may assume that all $2q$ sets are computed with
+the same scale $D$ and offset $\theta$. Put $\Theta=4(q+1)^2$,
+$\sigma_j=(q+1)j$ and $\tau_j=\Theta+j-\sigma_j$, and let $B>4\Theta$ be a
+power of two. Add the complex gate $Z+Z$, where
 \[
  Z=\bigcup_{j<q}\Bigl(\bigl(B(DU_j+\theta)+\sigma_j\bigr)\cup\bigl(B(DW_j+\theta)+\tau_j\bigr)\Bigr).
 \]
-Each element of $Z+Z$ is $B(D(x+x')+2\theta)$ plus a sum of two tags, which is
-below $B$. Two $U$-tags sum to less than $\Theta$. Two $W$-tags sum to at least
-$2\Theta-2q^2>\Theta+q$. Finally, $\sigma_i+\tau_j=\Theta+j+(q+1)(i-j)$ lies in
-$[\Theta,\Theta+q)$ only if $i=j$. Hence
-$(Z+Z)\cap(B\N+\Theta+j)=B\bigl(D(U_j+W_j)+2\theta\bigr)+\Theta+j$.
+An element of $Z+Z$ is $B(Dx+Dx'+2\theta)$ plus the sum of two tags, and this
+sum is less than $B$. Two tags $\sigma$ sum to less than $\Theta$, and two
+tags $\tau$ sum to more than $\Theta+q$. Finally,
+$\sigma_i+\tau_j=\Theta+j+(q+1)(i-j)$ lies in $[\Theta,\Theta+q)$ only if
+$i=j$. Hence $(Z+Z)\cap(B\N+\Theta+j)=BD(U_j+W_j)+2B\theta+\Theta+j$, with
+the admissible scale $BD$.
 \end{proof}
 
-\paragraph{Double powers.}
-Let $P_j=2^{2^j}$, $R_j=2^j-1$, $\PP=\{P_j:j\ge4\}$ and
-$\Pow=\{2^n:n\in\N\}$. Put
-\[
- Q_1=\{w\in V:w\text{ odd},\ w>1\},\qquad Q_3=\{w\in V:w\equiv3\pmod 4\}.
-\]
-An element of $V$ lies outside $Q_3\times V$ if and only if all its odd prime
-factors are $1\bmod4$.
-
-\begin{lemma}\label{lem:clock}
-One complex multiplication gate makes $\Pow$, $\PP$ and $Q_3\times V$
-purely available with scale $7$. For $f\ge1$ and $c\in\N$, the set
-$\{P_j:j\ge4,\ j\equiv c\pmod f\}$ is the intersection of $\PP$ with a UP set.
-\end{lemma}
-
-\begin{proof}
-Apply Lemma~\ref{lem:product} to $Q_1$ and $Q_3$. Then $\Pow=V\setminus(Q_1\times
-V)$. Let $Y=V\setminus(Q_3\times V)$. We claim that
-$\PP=\Pow\cap(3Y+1)\cap\{n:n\ge 2^{16}\}$, which is purely available by
-Lemma~\ref{lem:free}. Let $n\ge16$. If $n=2^j$, then
-$(2^n-1)/3=\prod_{k=1}^{j-1}(P_k+1)$. Every prime factor $p$ of $P_k+1$ has
-$\ord_p(2)=2^{k+1}$, so $p\equiv1\pmod4$, and in particular $p\ne7$. Hence
-$(2^n-1)/3\in Y$. If $n$ has an odd divisor $s\ge3$, then $2^s-1$ divides
-$2^n-1$, is $3\bmod 4$, and is prime to $3$. If $(2^n-1)/3$ is an integer in
-$V$, then its divisor $2^s-1$ lies in $Q_3$, so $(2^n-1)/3\notin Y$.
-
-For the second claim let $f\ge2$ and $M_f=2^{2^f-1}-1$. Then
-$\ord_{M_f}(2)=2^f-1$, since $2^k<M_f$ for $k<2^f-1$, and
-$\ord_{2^f-1}(2)=f$. Hence $P_i\equiv P_j\pmod{M_f}$ if and only if $i\equiv
-j\pmod f$.
-\end{proof}
-
-\section{Verifying a computation}\label{sec:machine}
-
-\paragraph{The machine.}
-Fix a $\Sigma_1$-complete set $E\subseteq\N$ and a deterministic Turing
-machine $\M$ with a tape that is infinite to the right. Started on $e$ strokes
-with the head on the leftmost cell, $\M$ eventually enters an accepting state
-if and only if $e\in E$. A left move on the leftmost cell keeps the head in
-place. Let $\Gamma$ be the finite set of cell contents, each a tape symbol,
-possibly together with a state that marks the head. In one step, the new
-content of a cell is a function $\delta(\gamma_-,\gamma,\gamma_+)$ of its old
-content and those of its two neighbours, with $\gamma_-=\#$ for the leftmost
-cell.
-
-\paragraph{Words.}
-Fix $\ell$ and an injective code by nonzero words in $\{0,1\}^\ell$ of all
-tuples consisting of a left entry in $\Gamma\cup\{\#\}$, a center in
-$\Gamma$, a right entry in $\Gamma\cup\{\#\}$, an initial flag and a last flag.
-Coded words are \emph{active}, $0^\ell$ is \emph{inactive}, and all other
-words are illegal. An \emph{address} is a positive multiple of three.
-
-\paragraph{Local rules.}
-Cell $i$ at time $h$ will be stored at an address of the form
-$2^i3^{H+1-h}s$. Halving an address moves one cell to the left, and dividing
-by three moves one step forward in time.
-
-\begin{definition}\label{def:verify}
-Let $m$ be an address, $G$ a set of addresses and $w$ a map from addresses
-to words. We say that $(G,w)$ \emph{verifies} $m$ if $m\in G$, the word $w(m)$
-is active, initial and last, and for every $v\in G$ with $v\le m$ the word
-$w(v)$ is not illegal and, if it is active, satisfies the following.
-\begin{enumerate}[label=(R\arabic*)]
-\item The left entry is $\#$ if and only if $v$ is odd. The right entry is $\#$ if
-and only if $w(v)$ is last. If $v$ is even, then $w(v/2)$ is active, not last,
-has the same initial flag, and its center and right entry are the left entry
-and center of $w(v)$.
-\item If $w(v)$ is initial, its center is a stroke if $w(v)$ is not last and
-a blank otherwise. It carries the start state if $v$ is odd and no state
-otherwise.
-\item If $9\mid v$, then $w(v/3)$ is active, neither initial nor last, and
-its center is $\delta$ applied to the three entries of $w(v)$, with a right $\#$
-read as a blank. If moreover $w(v)$ is last, then $w(2v/3)$ is active, last
-and not initial, and its center is $\delta(\gamma,\text{blank},\text{blank})$,
-where $\gamma$ is the center of $w(v)$.
-\item If $9\nmid v$, the center of $w(v)$ carries no state or an accepting state.
-\end{enumerate}
+\begin{definition}[Double powers]\label{def:double}
+For $j\in\N$ let $P_j=2^{2^j}$ and $R_j=2^j-1$. Let $\PP=\{P_j:j\ge4\}$,
+$\Pow=\{2^n:n\in\N\}$ and $Q_3=\{w\in V:w\equiv3\pmod 4\}$. For a set
+$R\subseteq\N$ let $\cD_R=\{P_r+2:r\in R\}$.
 \end{definition}
 
-\begin{lemma}[Soundness]\label{lem:sound}
-Suppose $(G,w)$ verifies $m$. Suppose also that $v/2\in G$ for every even
-$v\in G$, and that $v/3,2v/3\in G$ for every $v\in G$ with $9\mid v$. Then $\M$
-accepts the input $\nu_2(m)$.
+\begin{lemma}[Double powers]\label{lem:clock}
+\begin{enumerate}[label=(\alph*)]
+\item An element of $V$ lies outside $Q_3\times V$ if and only if all its
+odd prime factors are $1\bmod4$.
+\item For $\pi\ge1$ and $c\in\N$, the set $\{P_j:j\ge4,\ j\equiv
+c\pmod\pi\}$ is the intersection of $\PP$ with an ultimately periodic set.
+\item The family $\{\Pow,\PP,Q_3\times V\}$ is purely $(1,0)$-constructible.
+\item Let $R_1,\ldots,R_s$ be sets of the form $\{r\in\N:r>r_0,\ r\equiv
+c\pmod\pi\}$ with $r_0\ge4$. Then
+$\{\Pow,\PP,Q_3\times V,\cD_{R_1}\times V,\ldots,\cD_{R_s}\times V\}$ is
+purely $(2,0)$-constructible.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Write $m=2^e3^{H+1}s$ with $\gcd(s,6)=1$, and put
-$v_{h,i}=2^i3^{H+1-h}s$ for $0\le h\le H$ and $0\le i\le e+h$. These are
-distinct addresses, at most $m$, and $v_{0,e}=m$. Let $\Phi_h$ be the
-configuration after $h$ steps on input $e$. We show by induction on $h$ that
-every $v_{h,i}$ lies in $G$, and that $w(v_{h,i})$ is active, has center equal
-to cell $i$ of $\Phi_h$, is initial exactly if $h=0$, and is last exactly if
-$i=e+h$. Given this, rule (R1) at the even addresses $v_{h,i}$ with $i\ge1$
-shows that the left and right entries of each word are the centers of its
-neighbours, or $\#$ at the two ends.
+(a) A prime factor that is $3\bmod4$ is a divisor in $Q_3$. Conversely, if
+all odd prime factors are $1\bmod4$, so are all odd divisors.
 
-For $h=0$, start at $m$ and apply (R1) $e$ times. Rule (R2) then gives $e$
-strokes, a blank, and the head in the start state on cell $0$. This is $\Phi_0$ on
-cells $0$ to $e$.
+(b) We may assume $\pi\ge2$. Put $M=2^{2^\pi-1}-1$. The order of $2$ modulo
+$M$ is $2^\pi-1$, and the order of $2$ modulo $2^\pi-1$ is $\pi$. Hence
+$P_i\equiv P_j\pmod M$ if and only if $i\equiv j\pmod\pi$.
 
-Let $h<H$. Then $9\mid v_{h,i}$, and (R3) yields $v_{h+1,i}=v_{h,i}/3$ with
-center $\delta$ of the triple at cell $i$ of $\Phi_h$. At the last cell, (R3)
-also yields $v_{h+1,e+h+1}=2v_{h,e+h}/3$. After $h$ steps the head is on one of
-the cells $0,\ldots,h$, and all cells to the right of cell $e+h$ are blank.
-Hence these centers are cells $0$ to $e+h+1$ of $\Phi_{h+1}$.
+(c) Let $Q_1=\{w\in V:w\text{ odd},\ w>1\}$. By Lemmas~\ref{lem:free}(a)
+and~\ref{lem:product}, $\{Q_1\times V,Q_3\times V\}$ is purely
+$(1,0)$-constructible. An element of $V$ has no divisor in $Q_1$ exactly
+when it is a power of two, so $\Pow=V\setminus(Q_1\times V)$. Let
+$Y=V\setminus(Q_3\times V)$. It remains to show
+$\PP=\Pow\cap(3Y+1)\cap\{n:n\ge2^{16}\}$. Let $n\ge16$. If $n=2^j$, then
+$(2^n-1)/3=\prod_{k=1}^{j-1}(P_k+1)$. A prime factor of $P_k+1$ has order
+$2^{k+1}$ for $2$, so it is $1\bmod4$ and differs from $7$. By (a),
+$(2^n-1)/3\in Y$. If $n$ has an odd divisor $s\ge3$, then $2^s-1$ divides
+$2^n-1$, is $3\bmod4$ and is prime to $3$. So if $(2^n-1)/3$ lies in $V$,
+it has the divisor $2^s-1\in Q_3$ and lies outside $Y$.
 
-Finally, $9\nmid v_{H,i}$, so by (R4) the head in $\Phi_H$ is accepting.
+(d) By (b) and Lemma~\ref{lem:free}, each $\cD_{R_i}$ is purely available.
+It lies in $V$, because $P_r+2\equiv4$ or $6\pmod7$. Apply
+Lemma~\ref{lem:product}.
 \end{proof}
 
-\section{Accepting witnesses}\label{sec:misses}
+\section{Shaped numbers and their splits}\label{sec:splits}
 
-We now define the accepting witnesses $N$. The circuit $B$ of
-Lemma~\ref{lem:witness} will compute their image under a fixed affine map.
+Throughout this section we fix an even integer $T\ge200$.
 
-\paragraph{Parameters.}
-Fix the following data.
-\begin{itemize}
-\item The offsets $a_b=T-10b$ for $b\in\{0,6,9,12,18\}$, where $T=200$.
-\item A prime $p_*>\max(\ell+1,5)$, $K=30p_*$, and residues
-$g_0,\ldots,g_\ell$ with $g_i\equiv1\pmod{30}$ and $g_i\equiv i+1\pmod{p_*}$.
-\end{itemize}
-\paragraph{Guards and words.}
-For $r\ge1$ let $D_r=2^{R_r}+1$, so that $2D_r=P_r+2$. For $N,n\in\Np$ and
-$0\le i\le\ell$ put
-\[
- C_i^N(n)\iff \text{some } r>T+5 \text{ with } r\equiv g_i\ (\mathrm{mod}\ K)
- \text{ satisfies } r\mid n \text{ and } D_r\mid N .
-\]
-We use $C_0^N$ to select the addresses to check and the remaining tests
-to read the bits of a word. Put
-\[
- G_N=\{v\in3\Np: C_0^N(v)\},\qquad w_N(v)=\bigl(C_1^N(v+6),\ldots,C_\ell^N(v+6)\bigr).
-\]
-Every $r$ in these tests is relatively prime to $30$. Hence $G_N$ satisfies the closure
-condition of Lemma~\ref{lem:sound}, and
-\begin{equation}\label{eq:neighbours}
- r\mid \tfrac v2+6\iff r\mid v+12,\qquad r\mid \tfrac v3+6\iff r\mid v+18,
- \qquad r\mid \tfrac{2v}3+6\iff r\mid v+9 .
-\end{equation}
-So the guard at $v$ and the words at $v$, $v/2$, $v/3$ and $2v/3$ are given by
-the tests $C_i^N(v+b)$ for $b=0,6,12,18,9$.
-
-\paragraph{Shaped numbers and splits.}
+\begin{definition}[Shaped numbers and splits]\label{def:shaped}
 A number $N$ is \emph{shaped} if $N=2^z+2P_u$ with $6\mid z$, $u>T$ and
-$u\equiv T\pmod{30}$. Its binary ones are at the even position $z$ and the
-odd position $2^u+1$, so $z$ and $u$ are determined by $N$. Put
-$m_N=(u-T)/10$, which is an address. A \emph{split} of $N$ is a
-decomposition $N=P_t+y$ with $t>T$, $t\equiv T\pmod{30}$ and $y>0$. Its
-address is $v=(t-T)/10$, and an address is \emph{inspected} if it is the address
-of a split. Modulo $7$ we have $P_t\equiv P_u\equiv2$ and $2^z\equiv1$, so
-$y\equiv3$ and $2(y+P_{a_b})\equiv3$. Hence all numbers to which we apply
-divisor tests lie in $V$.
+$u\equiv T\pmod{30}$. Then $m_N=(u-T)/10$. A \emph{split} of $N$ is a pair
+$(t,y)$ with $N=P_t+y$, $y>0$, $t>T$ and $t\equiv T\pmod{30}$. Its
+\emph{address} is $(t-T)/10$.
+\end{definition}
 
-\paragraph{Reading the labels.}
-The shape of $N$ lets us test a condition on $N$ and the address by
-examining the summand $y$ alone.
+The binary ones of a shaped number are at the positions $z$ and $2^u+1$,
+which differ in parity, so $z$ and $u$ are determined by $N$. The numbers
+$m_N$ and the addresses of splits are positive multiples of $3$. Since $T$
+is even, so are $u$ and $t$. A shaped number has only finitely many splits,
+and $t\le u$ for each of them, since $N<P_{u+1}$.
+
+\begin{proposition}[Rules on all splits]\label{prop:rules}
+Let $\mathcal F$ be $(k,\ell)$-constructible with $\Pow,\PP\in\mathcal F$,
+and let $Y_1,\ldots,Y_s\in\mathcal F$. Let $K$ be a positive multiple of
+$3$ and $\varphi:\{0,\ldots,K-1\}\times\{0,1\}^s\to\{0,1\}$. Let $\W$ be the
+set of shaped $N$ such that every split $(t,y)$ of $N$ with address $v$
+satisfies
+\[
+ \varphi\bigl(v\bmod K,[y\in Y_1],\ldots,[y\in Y_s]\bigr)=1 .
+\]
+Then $\mathcal F\cup\{\W\}$ is $(k,\ell+1)$-constructible.
+\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{lem:free} and~\ref{lem:clock}(b) we may add the sets
+\[
+ Z_1=\{2^z:6\mid z\}=\Pow\cap(63\N+1),\qquad
+ Z_2=\{2P_u:u>T,\ u\equiv T\pmod{30}\},
+\]
+and, for $\kappa=0,3,\ldots,K-3$, the sets $X_\kappa=\{P_t:t>T,\ t\equiv
+T+10\kappa\pmod{10K}\}$ and $\mathrm{Bad}_\kappa=\{y\in\Np:
+\varphi(\kappa,[y\in Y_1],\ldots,[y\in Y_s])=0\}$. The shaped numbers are
+the elements of $Z_1+Z_2$. A number lies in $X_\kappa+\mathrm{Bad}_\kappa$
+exactly when it has a split with address $\equiv\kappa\pmod K$ that violates
+the rule. So
+\[
+ \W=(Z_1+Z_2)\setminus\bigcup_\kappa(X_\kappa+\mathrm{Bad}_\kappa),
+\]
+and Lemmas~\ref{lem:sum} and~\ref{lem:free}(b) finish the proof.
+\end{proof}
+
+The next lemma is the reason for the shape: a divisor test on the summand
+$y$ of a split reveals divisors of $N$.
 
 \begin{lemma}[Readout]\label{lem:readout}
-Let $N=2^z+2P_u$ and $y=N-P_t>0$ with $z\in\N$ and $u,t\ge1$. Let $r>T+5$ and
-$20\le a\le T$. Then $D_r\mid y+P_a$ if and only if $D_r\mid N$ and $r\mid t-a$.
+Let $N=2^z+2P_u$ and $y=N-P_t>0$ with $z\in\N$ and $u,t\ge1$. Let $r>T+5$
+and $20\le a\le T$, and put $D_r=2^{R_r}+1$. Then $D_r\mid y+P_a$ if and only
+if $D_r\mid N$ and $r\mid t-a$.
 \end{lemma}
 
 \begin{proof}
-Since $2^{R_r}\equiv-1\pmod{D_r}$, we have $\ord_{D_r}(2)=2R_r$. Let $n\ge1$
-and $i=n\bmod r$. Then $2^n\equiv2^i\pmod{R_r}$. If $i\ge1$, both numbers are
-even, so $2^n\equiv2^i\pmod{2R_r}$ and $P_n\equiv P_i\pmod{D_r}$. If $i=0$,
-then $2^n\equiv R_r+1\pmod{2R_r}$ and $P_n\equiv-2$. Thus $P_n\equiv\rho(n)$,
-where $\rho(n)=P_{n\bmod r}$ if $r\nmid n$ and $\rho(n)=-2$ if $r\mid n$.
-Also $P_a=\rho(a)$, and $2^z\equiv\epsilon2^k$ for some $\epsilon=\pm1$ and
-$0\le k<R_r$. Hence, modulo $D_r$,
+All congruences are modulo $D_r$. Since $2^{R_r}\equiv-1$, the order of $2$
+is $2R_r$. For $n\ge1$ let $\rho(n)=P_{n\bmod r}$ if $r\nmid n$ and
+$\rho(n)=-2$ if $r\mid n$. We claim $P_n\equiv\rho(n)$. Indeed, let
+$i=n\bmod r$. Then $2^n\equiv2^i\pmod{R_r}$. If $i\ge1$, both sides are
+even, so $2^n\equiv2^i\pmod{2R_r}$. If $i=0$, then $2^n\equiv R_r+1\pmod
+{2R_r}$ and $P_n\equiv-2$.
+
+Write $2^z\equiv\epsilon2^k$ with $\epsilon=\pm1$ and $0\le k<R_r$. Since
+$P_a=\rho(a)$,
 \[
  y+P_a\equiv\epsilon2^k-\Delta,\qquad N\equiv\epsilon2^k+2\rho(u),\qquad
- \Delta=\rho(t)-2\rho(u)-P_a .
+ \text{where }\Delta=\rho(t)-2\rho(u)-P_a .
 \]
-Here $|\epsilon2^k|\le2^{R_r-1}$ and $|\Delta|\le4P_{r-1}$, so both
-right-hand sides have absolute value less than $D_r$. Hence $D_r\mid y+P_a$ if
-and only if $\epsilon2^k=\Delta$, and $D_r\mid N$ if and only if
-$\epsilon2^k=-2\rho(u)$. If $r\mid t-a$, then $\rho(t)=P_a$, and the two
-conditions agree.
+The right-hand sides have absolute value less than $D_r$, because
+$2^k\le2^{R_r-1}$ and $|\Delta|\le4P_{r-1}$. So $D_r\mid y+P_a$ if and only if
+$\epsilon2^k=\Delta$, and $D_r\mid N$ if and only if $\epsilon2^k=-2\rho(u)$.
+If $r\mid t-a$, then $\rho(t)=P_a$ and the two conditions coincide.
 
-Now let $r\nmid t-a$. We show that $\Delta$ is not $\pm$ a power of two. Let
-$j=t\bmod r\ne a$ and $i=u\bmod r$. The three terms of $\Delta$ are signed
-powers of two with exponents $2^j$, $2^i+1$ and $2^a$. This includes the cases
-$\rho(t)=-2=-2^{2^0}$ and $2\rho(u)=-4=-2^{2^0+1}$. Suppose the exponents
-are $x_1<x_2<x_3$ with gaps of at least two. Then $\Delta=2^{x_1}(\pm1+4k')$
-with $k'\ne0$, because the two higher terms do not cancel. So $\Delta$ is
-not $\pm$ a power of two. The exponents $2^j$ and $2^a$ differ by at least two
-since $a\ge20$. The other two pairs are closer only in three cases. If $i=a$,
-then $\Delta=\rho(t)-3P_a$, whose odd part is an odd number other than
-$\pm1$. If $i=j$, then $\rho(t)=\rho(u)$ and $\Delta=-\rho(t)-P_a$, which is
-$-(P_j+P_a)$ or $2-P_a$. If $(j,i)$ is $(1,0)$ or $(2,1)$, then $\Delta=8-P_a$.
-None of these is $\pm$ a power of two.
+Let $r\nmid t-a$. It suffices to show that $\Delta$ is not $\pm$ a power of
+two. Let $j=t\bmod r$ and $i=u\bmod r$, so $j\ne a$. The three terms of
+$\Delta$ are signed powers of two with exponents $2^j$, $2^i+1$ and $2^a$;
+this also covers $\rho(t)=-2^{2^0}$ and $2\rho(u)=-2^{2^0+1}$. If any two
+exponents differ by at least two, then $\Delta=2^x(\pm1+4w)$ with $w\ne0$,
+where $x$ is the smallest exponent. The exponents $2^j$ and $2^a$ differ by
+at least two since $a\ge20$. The remaining cases are $i=a$, where
+$\Delta=\rho(t)-3P_a$; $i=j$, where $\Delta$ is $-(P_j+P_a)$ or $2-P_a$; and
+$(j,i)\in\{(1,0),(2,1)\}$, where $\Delta=8-P_a$. None of these is $\pm$ a
+power of two.
 \end{proof}
 
-For a split at address $v$, we have $t-a_b=10(v+b)$, and since $r$ is prime to
-$10$, $r\mid t-a_b$ if and only if $r\mid v+b$. With
-$\cD_i=\{P_r+2:r>T+5,\ r\equiv g_i\pmod K\}$, Lemma~\ref{lem:readout}
-therefore gives the following for every split of a shaped $N$:
-\begin{equation}\label{eq:tests}
- C_i^N(v+b)\iff 2(y+P_{a_b})\in\cD_i\times V .
-\end{equation}
-Thus the summand $y$ alone determines the guard at $v$ and the words at $v$
-and its neighbours.
+\begin{lemma}[Divisor tests on a summand]\label{lem:tests}
+Let $R$ be a set of integers $r>T+5$ coprime to $10$, and let $b\in\N$ with
+$10b\le T-200$. Let $N$ be shaped and $(t,y)$ a split of $N$ with address
+$v$. Then $2(y+P_{T-10b})\in V$, and $2(y+P_{T-10b})\in\cD_R\times V$ if and
+only if some $r\in R$ with $r\mid v+b$ satisfies $2^{R_r}+1\mid N$.
+\end{lemma}
 
-\paragraph{Accepting witnesses.}
-The addition gate does not know which split has $t=u$. Condition (M1) below
-identifies this split by a test on $y$ alone.
+\begin{proof}
+Put $a=T-10b$, an even number with $200\le a\le T$. Modulo $7$ we have
+$2^z\equiv1$ and $P_u\equiv P_t\equiv P_a\equiv2$, because $6\mid z$ and $u$,
+$t$, $a$ are even. Hence $y\equiv3$ and $2(y+P_a)\equiv3\pmod7$. Since
+$P_r+2=2(2^{R_r}+1)$, the number $2(y+P_a)$ has the divisor $P_r+2$ exactly
+when $2^{R_r}+1$ divides $y+P_a$. By Lemma~\ref{lem:readout} this holds
+exactly when $2^{R_r}+1\mid N$ and $r\mid t-a=10(v+b)$, and the last
+condition means $r\mid v+b$.
+\end{proof}
 
-\begin{definition}\label{def:miss}
-A shaped number $N$ is an \emph{accepting witness} if
+\begin{lemma}[Divisibility of a translate]\label{lem:step}
+Let $\lambda\ge4$ be even and $e\in\N$ with $d=2^{2^{e+1}}+1>\lambda+3$. Put
+$J=2^{2^T-1}$ and $h=2^d+1$. For all even $z$ and all $u>T$, the number
+$N=2^z+2P_u$ satisfies
+\[
+ h\mid JN+2^\lambda-1 \iff 2^{e+1}\,\|\,u-T \ \text{ and }\
+ z\equiv2^u+1+\lambda\pmod d .
+\]
+\end{lemma}
+
+\begin{proof}
+We have $JN=2^\alpha+2^\beta$ with $\alpha=z+2^T-1$ odd and
+$\beta=2^u+2^T$ even. Modulo $h$ we have $2^d\equiv-1$, so $2^x$ is
+congruent to $\pm2^{x\bmod d}$, with sign $+$ exactly when $x\bmod2d<d$.
+The sum $s$ of the two signed powers lies in $[-2^d,2^d]$ and is congruent
+to $1-2^\lambda$, so $s=1-2^\lambda$ or $s=2^d+2-2^\lambda$. The second
+value would need two positive terms, but it has more than two binary ones.
+Two negative terms cannot give $1-2^\lambda$ either, since $2^\lambda-1$
+has more than two binary ones. So $s=2^x-2^{x'}$ with $x=0$ and
+$x'=\lambda$. As $\alpha$ is odd, $\beta$ is even and $d+\lambda$ is odd,
+\[
+ h\mid JN+2^\lambda-1\iff \beta\equiv0\pmod{2d}\ \text{ and }\ \alpha\equiv
+ d+\lambda\pmod{2d}.
+\]
+The order of $2$ modulo $d$ is $2^{e+2}$. Hence $2d\mid\beta$, that is,
+$d\mid2^{u-T}+1$, holds if and only if $u-T$ is an odd multiple of
+$2^{e+1}$. In that case $2^T\equiv-2^u\pmod d$, so $\alpha\equiv z-2^u-1$.
+Since $\alpha$ and $d+\lambda$ are odd, the second congruence is
+equivalent to $z-2^u-1\equiv\lambda\pmod d$.
+\end{proof}
+
+\begin{proposition}[Selecting by divisibility]\label{prop:select}
+Let $\W$ be a set of shaped numbers such that $\{\W\}$ is
+$(k,\ell)$-constructible. Then there are a circuit $B$ with at most $k$
+complex multiplications and at most $\ell$ complex additions, an admissible
+$D$ and an even $\lambda\ge4$ with
+\[
+ I(B)=\{D(JN+2^\lambda-1):N\in\W\},\qquad J=2^{2^T-1}.
+\]
+For every $e\in\N$ with $d=2^{2^{e+1}}+1>\lambda+3$, the number $h=2^d+1$
+satisfies $h\N\cap I(B)\ne\varnothing$ if and only if some
+$N=2^z+2P_u\in\W$ satisfies $2^{e+1}\,\|\,u-T$ and
+$z\equiv2^u+1+\lambda\pmod d$.
+\end{proposition}
+
+\begin{proof}
+Some gate computes $D\W+\theta$. Choose an even $\lambda\ge4$ with
+$D(2^\lambda-1)\ge J\theta$. Dilating by $J$ and adding $D(2^\lambda-1)-J\theta$
+gives $I(B)$. The number $h$ is odd, and $7\nmid h$ because $2^d\not\equiv-1
+\pmod7$. So $h$ is coprime to $D$, and $h$ divides an element of $I(B)$
+exactly when $h\mid JN+2^\lambda-1$ for some $N\in\W$. Apply
+Lemma~\ref{lem:step}.
+\end{proof}
+
+\section{A decreasing chain of addresses}\label{sec:machine}
+
+\begin{definition}[\textsc{Fractran}]\label{def:fractran}
+A \emph{\textsc{Fractran} program} is a finite list $f_1/g_1,\ldots,f_k/g_k$
+of positive fractions in lowest terms. If some $g_i$ divides $n\in\Np$, the
+\emph{step} from $n$ uses the least such $i$ and leads to $f_in/g_i$.
+Otherwise $n$ has no step. The \emph{run} from $n$ is the sequence obtained
+by iterating steps. The \emph{first-return set} of the program is
+\[
+ E=\{e\in\N:\text{the run from $2^e$ contains a power of two after at
+ least one step}\}.
+\]
+\end{definition}
+
+\begin{lemma}\label{lem:conway}
+There is a \textsc{Fractran} program in which the prime $3$ divides no
+$f_i$ or $g_i$ and whose first-return set is $\Sigma_1$-complete.
+\end{lemma}
+
+\begin{proof}
+By Conway's theorem~\cite{Con}, for every partial computable function
+$\varphi$ there is a program whose run from $2^e$ contains a power of two
+after at least one step if and only if $\varphi(e)$ is defined. Apply it to
+a function with $\Sigma_1$-complete domain. Replacing the prime $3$ by an
+unused prime throughout the program changes runs from powers of two only by
+renaming that prime.
+\end{proof}
+
+From now on we fix such a program and its first-return set $E$.
+
+\begin{definition}[Addresses]\label{def:address}
+Let $S$ consist of $2$ and the primes dividing some $f_i$ or $g_i$, and let
+$Q$ be the least power of $3$ larger than every $f_i$. An \emph{address} is
+a positive multiple of $3$. For an address $v$:
+\begin{itemize}
+\item its \emph{configuration} is $\prod_{q\in S}q^{\nu_q(v)}$;
+\item $v$ is \emph{clean} if its configuration is a power of two;
+\item if its configuration has a step, using $f_i/g_i$, and $3Q\mid v$, then
+the \emph{successor} of $v$ is $\nextaddr(v)=f_iv/(Qg_i)$, and we say that
+it is \emph{given by} $i$. Otherwise $v$ has no successor.
+\end{itemize}
+\end{definition}
+
+Since $g_i$ is a product of primes in $S$, it divides $v$ exactly when it
+divides the configuration of $v$. Hence the configuration of $\nextaddr(v)$
+is the step from the configuration of $v$. Since $3\notin S$ and $Q>f_i$,
+the successor is again an address and is smaller than $v$.
+
+\begin{lemma}[Following marks]\label{lem:sound}
+Let $M$ be a set of addresses and $m\in M$ a clean address with
+$\nextaddr(m)\in M$. Suppose that $\nextaddr(v)$ exists and lies in $M$ for
+every $v\in M$ with $v\le m$ that is not clean. Then $\nu_2(m)\in E$.
+\end{lemma}
+
+\begin{proof}
+Put $v_0=m$ and $v_1=\nextaddr(m)$, and as long as $v_j$ is not clean put
+$v_{j+1}=\nextaddr(v_j)$. All $v_j$ lie in $M$ and decrease, so some $v_H$
+with $H\ge1$ is clean. The configurations of $v_0,\ldots,v_H$ form the run
+from $2^{\nu_2(m)}$, and the last one is a power of two.
+\end{proof}
+
+\section{Proof of Lemma~\ref{lem:witness}}\label{sec:proof}
+
+\begin{definition}[Marks]\label{def:marks}
+Let
+\[
+ L=\prod_i f_i,\qquad K=30Q\prod_i f_ig_i,\qquad b_i=\frac{LQg_i}{f_i},
+\]
+$\mathcal B=\{0,L\}\cup\{b_1,\ldots,b_k\}$ and $T=200+10\max\mathcal B$. For
+$\sigma\in\{1,-1\}$ let $R_\sigma=\{r\in\N:r>T+5,\ r\equiv\sigma\pmod K\}$.
+For $N\in\Np$ and $n\in\N$, let $C_\sigma^N(n)$ hold if some $r\in R_\sigma$
+satisfies $r\mid n$ and $2^{R_r}+1\mid N$. An address $v$ is
+\emph{$N$-marked} if $C_1^N(v)$ and $C_{-1}^N(v+L)$ hold.
+\end{definition}
+
+We use the results of Section~\ref{sec:splits} with this $T$.
+
+\begin{lemma}[Shifts]\label{lem:shift}
+Let $v$ be an address.
+\begin{enumerate}[label=(\alph*)]
+\item Whether $v$ is clean, whether $v$ has a successor, and which $i$ gives
+it depend only on $v\bmod K$.
+\item If the successor of $v$ is given by $i$, then $\nextaddr(v)$ is
+$N$-marked if and only if $C_1^N(v)$ and $C_{-1}^N(v+b_i)$ hold.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) These properties depend only on divisibility of $v$ by $3Q$, by the
+$g_i$ and by the odd primes in $S$, all of which divide $K$.
+(b) Every $r\in R_{\pm1}$ is coprime to $K$. So multiplying by $Qg_i$ and
+dividing by $f_i$ are invertible modulo $r$. Hence $r\mid\nextaddr(v)$ if and
+only if $r\mid v$, and $r\mid\nextaddr(v)+L$ if and only if $r\mid
+f_iv+LQg_i$, that is, if and only if $r\mid v+b_i$.
+\end{proof}
+
+\begin{definition}[Accepting witness]\label{def:witness}
+A shaped number $N$ is an \emph{accepting witness} if every split $(t,y)$ of
+$N$ with address $v$ satisfies the following two rules.
 \begin{enumerate}[label=(M\arabic*)]
-\item for every split whose $y$ has all odd prime factors $\equiv1\pmod4$,
-the address $v$ lies in $G_N$ and $w_N(v)$ is active, initial and last, and
-\item for every inspected $v\in G_N$ the word $w_N(v)$ is not illegal and, if
-it is active, satisfies (R1)--(R4) with $w=w_N$.
+\item If all odd prime factors of $y$ are $1\bmod4$, then $v$ is clean and
+$N$-marked, and $v$ has an $N$-marked successor.
+\item If $v$ is $N$-marked and not clean, then $v$ has an $N$-marked
+successor.
 \end{enumerate}
 \end{definition}
 
-\begin{lemma}\label{lem:miss-sound}
-If $N$ is an accepting witness, then $\M$ accepts $\nu_2(m_N)$.
+\begin{lemma}[Constructibility]\label{lem:constr}
+The set $\W$ of accepting witnesses is decidable, and $\{\W\}$ is
+$(2,1)$-constructible.
 \end{lemma}
 
 \begin{proof}
-Let $N=2^z+2P_u$ and $m=m_N$. The split with $t=u$ has $y=2^z+P_u$. Here $z$
-and $2^u$ are distinct even numbers, since $3$ divides $z$ but not $2^u$. So
-$y=2^{k}(1+4^{k'})$ with $k'\ge1$. Every odd prime $q$ dividing $4^{k'}+1$ has
-$(2^{k'})^2\equiv-1\pmod q$, so $q\equiv1\pmod4$. By (M1), $m\in G_N$ and $w_N(m)$
-is active, initial and last. Every address $v\le m$ is inspected, since
-$P_t\le P_u<N$. So (M2) shows that $(G_N,w_N)$ verifies $m$, and
-Lemma~\ref{lem:sound} applies.
+A shaped number has finitely many splits, and each rule involves only tests
+$C_\sigma^N(n)$ with $n\le v+\max\mathcal B$. So $\W$ is decidable. By
+Lemmas~\ref{lem:clock}(d) and~\ref{lem:free}, the family consisting of
+$\Pow$, $\PP$,
+\[
+ Y_{\sigma,b}=\{y:2(y+P_{T-10b})\in\cD_{R_\sigma}\times V\}\quad
+ (\sigma=\pm1,\ b\in\mathcal B),\qquad
+ Y_*=V\setminus(Q_3\times V)
+\]
+is $(2,0)$-constructible. Let $(t,y)$ be a split of a shaped $N$ with
+address $v$. The elements of $R_\sigma$ are coprime to $10$, so by
+Lemma~\ref{lem:tests}, $C_\sigma^N(v+b)$ holds if and only if $y\in
+Y_{\sigma,b}$. By Lemma~\ref{lem:clock}(a), the odd prime factors of $y$ are
+all $1\bmod4$ if and only if $y\in Y_*$. By Lemma~\ref{lem:shift}, the rules
+(M1) and (M2) for this split are therefore a Boolean function of $v\bmod K$
+and of the memberships of $y$ in these sets. For example, $v$ is marked if
+and only if $y\in Y_{1,0}\cap Y_{-1,L}$. Proposition~\ref{prop:rules}
+completes the proof.
 \end{proof}
 
-\paragraph{Fixing the input.}
-The factor $J=2^{2^T-1}$ in the next lemma makes $JN=2^\alpha+2^\beta$ with
-$\alpha$ odd and $\beta=2^T(2^{u-T}+1)$.
-
-\begin{lemma}[Step]\label{lem:step}
-Let $\lambda\ge4$ be even, let $e\in\N$ with $d=2^{2^{e+1}}+1>\lambda+3$, and
-put $J=2^{2^T-1}$, $c=2^\lambda-1$ and $h_e=2^d+1$. For $N=2^z+2P_u$ with
-$z$ even and $u>T$,
-\[
- h_e\mid JN+c \iff 2^{e+1}\,\|\,u-T \ \text{ and }\ z\equiv2^u+1+\lambda\pmod d .
-\]
+\begin{lemma}[Soundness]\label{lem:miss-sound}
+If $N$ is an accepting witness, then $\nu_2(m_N)\in E$.
 \end{lemma}
 
 \begin{proof}
-We have $JN=2^\alpha+2^\beta$ with $\alpha=z+2^T-1$ and $\beta=2^u+2^T$.
-Modulo $h_e$ we have $2^d\equiv-1$, so each $2^x$ is congruent to
-$\pm2^{x\bmod d}$, with sign $+$ exactly when $x\bmod 2d<d$. The sum $s$ of
-the two signed powers lies in $[-2^d,2^d]$ and must be congruent to
-$1-2^\lambda$, so $s$ is $1-2^\lambda$ or $2^d+2-2^\lambda$. The second value
-exceeds $2^{d-1}$, so both signs would be positive. But it has $d-\lambda+1>2$
-binary ones. Hence $s=1-2^\lambda$. Two negative terms are impossible, since
-$2^\lambda-1$ has more than two binary ones. A difference
-$2^{x}-2^{x'}=1-2^\lambda$ forces $x=0$ and $x'=\lambda$. Since $\beta$ is
-even, $\alpha$ is odd, and $d+\lambda$ is odd, we get
-\[
- h_e\mid JN+c\iff \beta\equiv0\pmod{2d}\ \text{ and }\ \alpha\equiv d+\lambda\pmod{2d}.
-\]
-As $d$ is odd and $\ord_d(2)=2^{e+2}$, $2d\mid\beta$ holds if and only if $d\mid
-2^{u-T}+1$, that is, if and only if $u-T$ is an odd multiple of $2^{e+1}$. In that case
-$2^T\equiv-2^u\pmod d$, so $\alpha\equiv z-2^u-1\pmod d$. Since $\alpha$ and
-$d+\lambda$ are odd, the congruence for $\alpha$ is equivalent to
-$z-2^u-1\equiv\lambda\pmod d$.
+Let $M$ be the set of $N$-marked addresses and $m=m_N$. Every address $v\le
+m$ is the address of a split, since $t=T+10v$ satisfies $P_t\le P_u<N$. At
+$t=u$ we have $y=2^z+2^{2^u}$. The exponents are even and distinct, since
+$3$ divides $z$ but not $2^u$. So the odd part of $y$ is $1+4^w$ for some
+$w\ge1$, and its prime factors are $1\bmod4$ because $-1$ is a square
+modulo each of them. By (M1), $m$ is clean and in $M$, and
+$\nextaddr(m)\in M$. By (M2), Lemma~\ref{lem:sound} applies.
 \end{proof}
 
 \begin{lemma}[Realization]\label{lem:real}
-Let $\lambda$ and $e$ be as in Lemma~\ref{lem:step}, and suppose $e\in E$. Then
-there is an accepting witness $N=2^z+2P_u$ with $h_e\mid JN+c$.
+Let $e\in E$, let $\lambda\ge4$ be even, and let $d=2^{2^{e+1}}+1$. Then
+some accepting witness $N=2^z+2P_u$ satisfies $2^{e+1}\,\|\,u-T$ and
+$z\equiv2^u+1+\lambda\pmod d$.
 \end{lemma}
 
 \begin{proof}
-\textbf{Words.} Let $\M$ be in an accepting state after $H$ steps on input $e$,
-and put $\mu=2^e3^{H+1}$. For $1\le j\le\mu$ define $\omega_j=0^\ell$ unless
-$j=2^i3^{H+1-h}$ with $0\le h\le H$ and $0\le i\le e+h$. In that case let
-$\omega_j$ be the active word with center cell $i$ of $\Phi_h$, left and right
-entries cells $i\pm1$ of $\Phi_h$ (or $\#$ if $i=0$ or $i=e+h$), initial flag
-$[h=0]$ and last flag $[i=e+h]$.
+\textbf{The run.} Let $n_0=2^e,n_1,\ldots,n_H$ be the run from $2^e$ up to
+its first power of two after the start, so $H\ge1$. Put
+$\gamma_j=3Q^{H-j}n_j$ and $\mu=\gamma_0$. For every $p$ coprime to $3$ and
+to the primes in $S$, the address $\gamma_jp$ has configuration $n_j$, and
+$\nextaddr(\gamma_jp)=\gamma_{j+1}p$ for $j<H$.
 
-\textbf{Primes.} For each pair $(j,i)$ for which bit $i$ of $\omega_j$
-is one, choose a distinct prime $q_{j,i}>\max(\mu+6,K,T+5)$ with
-$q_{j,i}\equiv g_i\pmod K$. This is possible by Dirichlet's
-theorem~\cite{Apostol}, since each $g_i$ is prime to $K$. Write
-$\Sigma_q=\sum q_{j,i}$. Choose a prime $p>\Sigma_q+\log_2 d+\mu+T+5$
-satisfying
-\[
- p\equiv g_0\pmod K,\qquad
- p\equiv-6j^{-1}\pmod{q_{j,i}}\quad\text{for all chosen pairs}.
-\]
-The moduli are pairwise coprime and each prescribed residue is a unit.
-Thus the Chinese remainder theorem and Dirichlet's theorem give such a
-prime. For $1\le j\le\mu$ we have $q_{j',i}\mid jp+6$ exactly when
-$j=j'$, since $q_{j',i}>\mu+6$. Let $\mathcal S$ consist of $p$ and all
-the $q_{j,i}$, and put $m=\mu p$ and $u=T+10m$.
+\textbf{Primes.} By Dirichlet's theorem~\cite{Apostol} there are distinct
+primes $q_0,\ldots,q_H$ with $q_j\equiv-1\pmod K$ and $q_j>\mu+L+T$. Let
+$\Sigma_q=\sum_jq_j$ and $B_0=\max\mathcal B$. Again by Dirichlet's theorem
+and the Chinese remainder theorem there is a prime
+$p>\Sigma_q+\log_2d+\mu+B_0+T$ with $p\equiv1\pmod K$ and
+$\gamma_jp\equiv-L\pmod{q_j}$ for all $j$. Then for $1\le w\le\mu$ we have
+$q_j\mid wp+L$ exactly when $w=\gamma_j$. Let $\mathcal
+S=\{p,q_0,\ldots,q_H\}$, $m=\mu p$ and $u=T+10m$.
 
-\textbf{The exponent.} We choose an integer $A$ such that
+\textbf{The exponent.} We choose an integer $A$ with
 \begin{enumerate}[label=(\roman*)]
 \item $1<A<2^{u-1}$, $A\equiv5\pmod6$ and $A\equiv-\lambda\pmod d$,
 \item $R_s\mid A$ for every $s\in\mathcal S$, and
-\item $R_r\nmid A$ for every $r>T+5$ outside $\mathcal S$ with $r\le m+18$
-and $\gcd(r,30)=1$.
+\item $R_r\nmid A$ for every $r\notin\mathcal S$ with $T+5<r\le m+B_0$ and
+$r\equiv\pm1\pmod K$.
 \end{enumerate}
-The numbers $R_s$ for distinct primes $s$ are pairwise coprime. For odd $r$,
-$R_r$ is prime to $6$ and to $d$, since a common prime factor with $d$ would
-have an order dividing both $r$ and $2^{e+2}$. So (i) and (ii) define a
-residue class modulo $L=6d\prod_{s\in\mathcal S}R_s$, and $\log_2L<\log_2d+3+
-p+\Sigma_q$. For $r$ as in (iii), $\gcd(L,R_r)=\prod_{s\in\mathcal S,\,s\mid
-r}R_s$. If no $s$ divides $r$, this is $1$. Otherwise $r$ is composite with
-prime factors at least $7$, so the sum of its distinct prime factors is at
-most $r/2$, and $\gcd(L,R_r)<2^{r/2}$. So among any $n$ consecutive members of
-the residue class at most $n2^{r/2}/R_r+1$ violate (iii) for this $r$. Since
-$\sum_{r>205}2^{r/2}/R_r<1/2$, fewer than $n/2+m+18$ members violate (iii).
-The interval in (i) contains $n\ge2^{u-1}/L-2$ members, and by the choice of
-$p$ this exceeds $2(m+18)$. So a suitable $A$ exists.
+The numbers $6$, $d$ and $R_s$ for $s\in\mathcal S$ are pairwise coprime;
+a common prime factor of $R_s$ and $d$ would have an order for $2$ that
+divides both $s$ and $2^{e+2}$. So (i) and (ii) define a residue class
+modulo $M=6d\prod_{s\in\mathcal S}R_s$, where $\log_2M<\log_2d+3+p+\Sigma_q$.
+Let $r$ be as in (iii). Then $\gcd(M,R_r)=\prod_{s\in\mathcal S,\,s\mid
+r}R_s$. This is $1$ if no $s$ divides $r$. Otherwise $r$ is composite, its
+prime factors are coprime to $K$ and hence at least $7$, and so
+$\gcd(M,R_r)<2^{r/2}$. In both cases, among $n$ consecutive members of the
+residue class at most $n2^{r/2}/R_r+1$ are divisible by $R_r$. As
+$\sum_{r>200}2^{r/2}/R_r<1/2$, fewer than $n/2+m+B_0$ members violate (iii).
+The interval in (i) contains at least $2^{u-1}/M-2$ members, which by the
+choice of $p$ exceeds $2(m+B_0)$. So $A$ exists.
 
-\textbf{Checking $N$.} Put $z=2^u+1-A$ and $N=2^z+2P_u$. Then $z$ is even, $3\mid
-z$ because $A\equiv2\pmod3$, and $2^{u-1}<z<2^u$. So $N$ is shaped with
-$m_N=m$, and $N=2^z(2^A+1)$. As $\ord_{D_r}(2)=2R_r$ and $A$ is odd, $D_r\mid
-N$ if and only if $R_r\mid A$. By (ii) and (iii), for $n\le m+18$, $C_i^N(n)$
-holds exactly when some $s\in\mathcal S$ with $s\equiv g_i\pmod K$ divides $n$.
-Thus the guarded addresses up to $m$ are exactly the multiples of $p$
-that are divisible by three, and $w_N(jp)=\omega_j$ for $3\mid j$,
-$1\le j\le\mu$.
+\textbf{The marks.} Put $z=2^u+1-A$ and $N=2^z+2P_u$. As $u$ is even,
+$2^u+1\equiv2\pmod3$, so $z$ is divisible by $6$. Moreover
+$2^{u-1}<z<2^u$, and $3\mid\mu$, so $N$ is shaped with $m_N=m$. Since
+$N=2^z(2^A+1)$ with $A$ odd, and the order of $2$ modulo $2^{R_r}+1$ is
+$2R_r$, we have $2^{R_r}+1\mid N$ if and only if $R_r\mid A$. By (ii) and
+(iii), for $n\le m+B_0$ the test $C_1^N(n)$ holds exactly when $p\mid n$,
+and $C_{-1}^N(n)$ holds exactly when some $q_j$ divides $n$. Hence an
+address $v\le m$ is $N$-marked if and only if $v=wp$ with $w\le\mu$ and
+$q_j\mid wp+L$ for some $j$, that is, if and only if $v=\gamma_jp$ for some
+$j$.
 
-Since $N<P_{u+1}$, every split has $t\le u$. If $t<u$, then $z\ge2^t+2$ and
-$y\equiv-P_t\pmod{4P_t}$. So the odd part of $y$ is $3\bmod4$, and $y$ has a
-prime factor that is $3\bmod4$. Thus (M1) concerns only $v=m=\mu p$, where
-$w_N(m)=\omega_\mu$ is the last cell of the initial row. Condition (M2) holds
-because the words $\omega_j$ describe the actual computation. In particular,
-(R3) applies exactly to the rows $h<H$, and (R4) to row $H$, which is
-accepting. Finally, $u-T=10\mu p$ has $2$-adic valuation $e+1$, and
-$z-2^u-1=-A\equiv\lambda\pmod d$, so $h_e\mid JN+c$ by Lemma~\ref{lem:step}.
+\textbf{The rules.} Every split has address at most $m$. If $t<u$, then
+$z\ge2^t+2$, so $y\equiv-P_t\pmod{4P_t}$ and the odd part of $y$ is
+$3\bmod4$. So (M1) concerns only $t=u$, with address $m=\gamma_0p$, which is
+clean and marked and has the marked successor $\gamma_1p$. The marked
+addresses that are not clean are the $\gamma_jp$ with $0<j<H$, and their
+successors $\gamma_{j+1}p$ are marked. This proves (M2). Finally,
+$u-T=10\mu p$ has $2$-adic valuation $e+1$, and $z-2^u-1=-A\equiv\lambda
+\pmod d$.
 \end{proof}
-
-\section{The witness circuit}\label{sec:circuits}
-
-\paragraph{Accepting witnesses are available.}
-Suppose that $\Pow$, $\PP$, $Q_3\times V$ and all $\cD_i\times V$ are
-available, with scales that are products of powers of $2$ and $7$. We show
-that one further complex addition gate makes the set $\W$ of accepting
-witnesses available. By Lemmas~\ref{lem:free} and~\ref{lem:clock}, the
-sets $Z_1=\{2^z:6\mid z\}=\Pow\cap(63\N+1)$,
-$Z_2=\{2P_u:u>T,\ u\equiv T\pmod{30}\}$,
-$X_\kappa=\{P_t:t>T,\ (t-T)/10\equiv\kappa\pmod{18}\}$ for
-$\kappa\in\{0,3,\ldots,15\}$, $Y_{i,b}=\{y:2(y+P_{a_b})\in\cD_i\times V\}$ and
-$Y_*=\{y\in\Np:y\notin Q_3\times V\}$ are available. By~\eqref{eq:neighbours} and~\eqref{eq:tests}, whether a split at an address
-$v\equiv\kappa\pmod{18}$ violates (M1) or (M2) is a fixed Boolean function of
-$\kappa$ and of the memberships of $y$ in the sets $Y_{i,b}$ and $Y_*$ (for
-example, $y\in Y_*\setminus Y_{0,0}$ violates (M1)). Let $\mathrm{Bad}_\kappa$,
-available by Lemma~\ref{lem:free}(b), be the set of positive $y$ reported as violating. Then
-\[
- \W=(Z_1+Z_2)\setminus\bigcup_\kappa(X_\kappa+\mathrm{Bad}_\kappa).
-\]
-Lemma~\ref{lem:sum} makes these seven sums available with one complex
-addition gate. Lemma~\ref{lem:free}(b) then makes $\W$ available with some
-scale $D$ and offset $\theta$. By Lemmas~\ref{lem:free},~\ref{lem:product}
-and~\ref{lem:sum}, and since Lemma~\ref{lem:free}(c) is used only with $a=2$,
-$D$ is a product of powers of $2$ and $7$. In particular, $3$ does not
-divide $D$, although it divides every $h_e$.
-
-\paragraph{The output gate.}
-We want divisibility by the query label to select the input of the
-machine. The offset $\theta$ introduced by the addition gate need not
-have the form required by Lemma~\ref{lem:step}. Choose an even
-$\lambda\ge4$ with $D(2^\lambda-1)\ge J\theta$, where $J=2^{2^T-1}$, and
-put $c=2^\lambda-1$. Dilating $D\W+\theta$ by $J$ and translating by the
-nonnegative integer $Dc-J\theta$ gives the desired output
-\[
- I(B)=D(J\W+c)=\{D(JN+c):N\in\W\}.
-\]
 
 \begin{proof}[Proof of Lemma~\ref{lem:witness}]
-The first complex multiplication gives $\Pow$, $\PP$ and $Q_3\times V$
-by Lemma~\ref{lem:clock}. Each $\cD_i$ is a translate of the intersection
-of $\PP$ with a UP set, again by Lemma~\ref{lem:clock}. The second
-complex multiplication gives all the $\cD_i\times V$ by
-Lemma~\ref{lem:product}. The construction above uses one complex
-addition. Both operands of each complex product consist of positive
-integers, and the construction of $B$ uses only positive dilation
-factors. Thus membership in $I(B)$ is decidable by recursively testing
-the finitely many possible summands or factors. In particular $H_B$ is
-computably enumerable by searching the multiples of $h$.
+Apply Proposition~\ref{prop:select} to the set $\W$ of accepting
+witnesses, which is possible by Lemma~\ref{lem:constr}. This gives a circuit
+$B$ with two complex multiplications and one complex addition, and an even
+$\lambda\ge4$. Since $\W$ is decidable, so is $I(B)$, and $H_B$ is
+computably enumerable.
 
-For $e\in\N$ put $d=2^{2^{e+1}}+1$ and $h_e=2^d+1$. Suppose first that
-$d>\lambda+3$. Since $h_e$ is odd and $2^d\not\equiv-1\pmod7$, we have
-$\gcd(h_e,D)=1$. Consequently
-\[
- h_e\in H_B\iff \exists N\in\W\quad h_e\mid JN+c .
-\]
-If $e\in E$, Lemma~\ref{lem:real} supplies such an $N$. Conversely, for
-any such $N$, Lemma~\ref{lem:step} gives
-$2^{e+1}\,\|\,u-T=10m_N$, whence $\nu_2(m_N)=e$. By
-Lemma~\ref{lem:miss-sound}, the machine accepts $e$.
-
-This gives $e\in E\iff h_e\in H_B$ for all but finitely many $e$.
-Since $E$ and its complement are infinite, $H_B$ and its complement in
-$\Np$ are both nonempty. For the finitely many remaining inputs we may
-hardwire a yes-instance or a no-instance as appropriate. Thus
-$E$ many-one reduces to $H_B$.
+Let $e\in\N$ with $d=2^{2^{e+1}}+1>\lambda+3$, and put $h_e=2^d+1$. If
+$e\in E$, Lemma~\ref{lem:real} and Proposition~\ref{prop:select} give
+$h_e\in H_B$. Conversely, if $h_e\in H_B$, Proposition~\ref{prop:select}
+gives $N\in\W$ with $2^{e+1}\,\|\,u-T=10m_N$. So $\nu_2(m_N)=e$, and $e\in
+E$ by Lemma~\ref{lem:miss-sound}. Map the finitely many $e$ with
+$d\le\lambda+3$ to fixed elements of $H_B$ and of its complement. This is a
+many-one reduction from $E$ to $H_B$, and $E$ is $\Sigma_1$-complete by
+Lemma~\ref{lem:conway}.
 \end{proof}
+
+\input{sec-mc13}
 
 \section{Towards the Goldbach circuit}\label{sec:open}
 
 \paragraph{One complex multiplication.}
-Table~\ref{tab:frontier} leaves open whether $\MC_{1,1}$ is decidable.
-Our first multiplication produces the double powers $P_r$, and the
-second tests divisibility by $P_r+2$ for indices $r$ in specified
-residue classes. The subcircuits feeding the first complex multiplication
-contain no complex multiplication. By the proof of
-Proposition~\ref{prop:pspace}, both operands are therefore ultimately
-periodic. The infinite sets $\cD_i$ have unbounded gaps, so
-none can occur as an operand of the first complex multiplication.
+Table~\ref{tab:frontier} leaves open whether $\MC_{1,1}$ and $\MC_{1,2}$
+are decidable. The operands of the only complex multiplication are
+computed without complex multiplications, so by the proof of
+Proposition~\ref{prop:pspace} they are ultimately periodic. In the proof of
+Theorem~\ref{thm:main} the second complex multiplication tests divisibility
+by the numbers $P_r+2$, and the sets $\cD_{R_\sigma}$ are infinite with
+unbounded gaps, so they cannot be such operands. The proof of
+Theorem~\ref{thm:mc13} avoids a second multiplication by spending one
+complex addition on the masks and one on collecting errors.
 
 \paragraph{Questions.}
-Can one complex multiplication and one complex addition suffice for
-undecidability? A decision procedure for $\MC_{1,1}$ would in particular
-decide the instance in the introduction. Even the case $\MC_{1,0}$
-appears interesting. It permits the construction of $\mathbb P$ and
-arbitrary Boolean combinations of its translates and dilates. For
-example, testing whether a given even number $d>0$ is a difference of
-two primes amounts to asking whether
+Do one complex multiplication and one or two complex additions suffice
+for undecidability? A decision procedure for $\MC_{1,1}$ would decide the
+Goldbach instance from the introduction. Even $\MC_{1,0}$ is interesting.
+It allows $\mathbb P$ and arbitrary Boolean combinations of its translates
+and dilates. For example, an even number $d>0$ is a difference of two
+primes if and only if
 \[
  0\in\{0\}\times\bigl(\mathbb P\cap(\mathbb P+d)\bigr).
 \]
-Here the only complex arithmetic gate is the product used to form
-$\mathbb P$. We do not know whether $\MC_{1,0}$ is decidable.
+The only complex gate here is the product that forms $\mathbb P$. We do not
+know whether $\MC_{1,0}$ is decidable.
 
 \providecommand{\etalchar}[1]{$^{#1}$}
 \begin{small}\begin{thebibliography}{BBD{\etalchar{+}}20}
@@ -899,6 +993,10 @@ Computer Science} 824--825 (2020), 11--35.
 \bibitem[Bre03]{Bre} H.~Breunig. \emph{Die Komplexität von
 Auswertungsproblemen für Schaltkreise über Mengen positiver natürlicher
 Zahlen}. Diploma thesis, Universität Würzburg, 2003.
+
+\bibitem[Con87]{Con} J.~H.~Conway. \textsc{Fractran}: a simple universal
+programming language for arithmetic. In T.~M.~Cover and B.~Gopinath, editors,
+\emph{Open Problems in Communication and Computation}, Springer, 1987, 4--26.
 
 \bibitem[DP09]{DPH} I.~Düntsch and I.~Pratt-Hartmann. Complex algebras
 of arithmetic. arXiv:0911.5246, 2009.
@@ -922,9 +1020,15 @@ numbers. \emph{Discrete Applied Mathematics} 158 (2010), 1394--1403.
 Technical report version:
 \url{https://www1.pub.informatik.uni-wuerzburg.de/pub/TRs/glretrwa07.pdf}
 
+\bibitem[HR74]{HR} H.~Halberstam and H.-E.~Richert. \emph{Sieve Methods}.
+Academic Press, 1974.
+
 \bibitem[JO14]{JO} A.~Je\.z and A.~Okhotin. Computational completeness
 of equations over sets of natural numbers. \emph{Information and
 Computation} 237 (2014), 56--94.
+
+\bibitem[Min67]{Min} M.~L.~Minsky. \emph{Computation: Finite and Infinite
+Machines}. Prentice-Hall, 1967.
 
 \bibitem[MW07]{MW} P.~McKenzie and K.~W.~Wagner. The complexity of membership
 problems for circuits over sets of natural numbers. \emph{Computational
@@ -949,6 +1053,9 @@ graphs with regularities. In \emph{Proc.\ 11th MFCS}, LNCS 176, Springer,
 PSPACE-complete. \emph{Journal of Computer and System Sciences} 63 (2001),
 288--303.
 \end{thebibliography}\end{small}
+
+\appendix
+\input{app-cover}
 
 
 \end{document}
